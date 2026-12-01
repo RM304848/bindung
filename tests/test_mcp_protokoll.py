@@ -81,15 +81,16 @@ def test_fassungen_werden_ausgehandelt():
 def test_tools_list():
     antwort = rohr(zeile(1, "tools/list"))[0]
     werkzeug = {w["name"]: w for w in antwort["result"]["tools"]}
-    assert list(werkzeug) == ["personen_suchen", "person", "wer_wartet", "diese_woche", "tags",
-                              "person_anlegen", "touchpoint_eintragen", "profilnotiz_setzen",
-                              "stichtag_anlegen"]
+    assert list(werkzeug) == ["personen_suchen", "person", "touchpoints_suchen", "wer_wartet",
+                              "diese_woche", "tags", "person_anlegen", "touchpoint_eintragen",
+                              "profilnotiz_setzen", "stichtag_anlegen"]
     for w in werkzeug.values():
         assert w["inputSchema"]["type"] == "object" and w["description"]
         assert w["inputSchema"]["additionalProperties"] is False
         assert set(w["inputSchema"]["required"]) <= set(w["inputSchema"]["properties"])
     lesend = {n for n, w in werkzeug.items() if w["annotations"]["readOnlyHint"]}
-    assert lesend == {"personen_suchen", "person", "wer_wartet", "diese_woche", "tags"}
+    assert lesend == {"personen_suchen", "person", "touchpoints_suchen", "wer_wartet",
+                      "diese_woche", "tags"}
     # Die Beschreibung sagt, was ein Werkzeug aendert.
     assert all(w["description"].startswith("SCHREIBT") for n, w in werkzeug.items()
                if n not in lesend)

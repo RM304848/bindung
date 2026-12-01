@@ -193,6 +193,40 @@ def test_fremde_person_und_fremder_kontakt_gibt_es_nicht(con, nid, fremder):
 
 # ------------------------------------------------------------- Schaetzung
 
+def test_suchen_in_den_notizen_aller_personen(con, nid, anna, fremder):
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    alt = kontakte.eintragen(con, nid, anna, datum="2026-09-01", art="anruf",
+                             notiz="Erzählt vom UMZUG nach Lübeck.")
+    neu = kontakte.eintragen(con, nid, ben, datum="2026-11-02", art="treffen",
+                             notiz="Hilft beim Umzug.")
+    kontakte.eintragen(con, nid, ben, datum="2026-11-03", art="anruf", notiz="Chorprobe.")
+    kontakte.eintragen(con, nid, ben, datum="2026-11-04", art="anruf")
+    kontakte.schaetzung_eintragen(con, nid, anna, "diesen_monat")
+    andere = personen.anlegen(con, fremder, "Cleo Test")
+    kontakte.eintragen(con, fremder, andere, datum="2026-11-05", art="anruf", notiz="Umzug")
+    personen.archivieren(con, nid, anna)
+
+    treffer = kontakte.suchen(con, nid, "  umzug ")
+    assert [z["id"] for z in treffer] == [neu, alt]          # juengster zuerst, nur eigene
+    assert treffer[1]["person_name"] == "Anna Beispiel"
+    assert treffer[1]["person_archiviert_am"] is not None
+    assert treffer[0]["person_archiviert_am"] is None
+    assert [z["id"] for z in kontakte.suchen(con, nid, "lübeck")] == [alt]   # nicht nur ASCII
+    assert [z["id"] for z in kontakte.suchen(con, nid, "umzug", person_id=anna)] == [alt]
+    assert [z["id"] for z in kontakte.suchen(con, nid, "umzug", art="treffen")] == [neu]
+    assert kontakte.suchen(con, nid, "Urlaub") == []
+
+
+def test_suchen_lehnt_ab(con, nid, anna, fremder):
+    with pytest.raises(personen.EingabeFehler, match="Suchtext"):
+        kontakte.suchen(con, nid, "   ")
+    with pytest.raises(personen.EingabeFehler, match="ausgetauscht"):
+        kontakte.suchen(con, nid, "x", art="brief")
+    andere = personen.anlegen(con, fremder, "Cleo Test")
+    with pytest.raises(personen.NichtGefunden):
+        kontakte.suchen(con, nid, "x", person_id=andere)
+
+
 def test_schaetzung_eintragen_wie_mehrere_hinzufuegen(con, nid, anna):
     kontakt_id = kontakte.schaetzung_eintragen(con, nid, anna, "vor_monaten")
     zeile = kontakte.laden(con, nid, kontakt_id)

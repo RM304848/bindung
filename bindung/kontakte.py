@@ -155,6 +155,34 @@ def liste(con: sqlite3.Connection, nutzer_id: int, person_id: int) -> list[sqlit
         "ORDER BY datum DESC, id DESC", (person_id, nutzer_id)).fetchall()
 
 
+def suchen(con: sqlite3.Connection, nutzer_id: int, text: str, *,
+           person_id: int | None = None, art: str | None = None) -> list[sqlite3.Row]:
+    """Die Kontakte, deren Notiz `text` enthaelt, juengster zuerst -- ueber alle Personen.
+
+    Gross- und Kleinschreibung zaehlen nicht (`casefold` statt SQL: `LIKE` kennt nur
+    ASCII). Aktive und archivierte Personen; jede Zeile traegt dazu `person_name` und
+    `person_archiviert_am`. `person_id` und `art` schraenken ein. Eine Schaetzung hat
+    keine Notiz und wird nie gefunden.
+    """
+    begriff = str(text or "").strip().casefold()
+    if not begriff:
+        raise EingabeFehler("Gib einen Suchtext ein.")
+    bedingungen, werte = ["k.nutzer_id = ?", "k.notiz IS NOT NULL"], [nutzer_id]
+    if person_id is not None:
+        if personen.laden(con, nutzer_id, person_id) is None:
+            raise NichtGefunden(f"Person {person_id}")
+        bedingungen.append("k.person_id = ?")
+        werte.append(person_id)
+    if art is not None:
+        bedingungen.append("k.art = ?")
+        werte.append(_art(art))
+    zeilen = con.execute(
+        "SELECT k.*, p.name AS person_name, p.archiviert_am AS person_archiviert_am "
+        "FROM kontakt k JOIN person p ON p.id = k.person_id AND p.nutzer_id = k.nutzer_id "
+        f"WHERE {' AND '.join(bedingungen)} ORDER BY k.datum DESC, k.id DESC", werte).fetchall()
+    return [z for z in zeilen if begriff in z["notiz"].casefold()]
+
+
 def letzter_kontakt(con: sqlite3.Connection, nutzer_id: int, person_id: int) -> dt.date | None:
     """Das Datum des juengsten Kontakts, oder `None`."""
     zeile = con.execute(

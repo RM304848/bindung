@@ -65,7 +65,7 @@ Sache (Person, Kontakt, Zustand, Stichtag ...).
 | `bindung/db.py`, `schema.sql` | Verbindung (`verbinden()` ist der einzige Weg), Schema, Migrationen |
 | `bindung/auth.py` | Nutzer, scrypt-Passwoerter, Sitzungen, Fehlversuche, Cookie-Optionen |
 | `bindung/personen.py` | Personen und Tags als Funktionen auf der Verbindung (Suche, Archiv, "Mehrere hinzufuegen") |
-| `bindung/kontakte.py` | Kontakte als Funktionen: eintragen (loescht den naechsten Termin, keine Zukunft), `schaetzung_eintragen`, aendern, loeschen, Zuletzt besprochen, letzte Notizen |
+| `bindung/kontakte.py` | Kontakte als Funktionen: eintragen (loescht den naechsten Termin, keine Zukunft), `schaetzung_eintragen`, aendern, loeschen, Zuletzt besprochen, letzte Notizen, `suchen` (Text in den Notizen ueber alle Personen) |
 | `bindung/angehoerige.py` | Angehoerige als Funktionen: anlegen, aendern, loeschen, verknuepfen und entknuepfen mit Gegenstueck (umgekehrte Rolle), Geburtstag als Stichtag mitgefuehrt, Auswahl der verknuepfbaren Personen |
 | `bindung/stichtage.py` | Stichtage als Funktionen: Datum mit oder ohne Jahr (`bauen`, `pruefen`, `text_de`), `naechstes_vorkommen` (29. Februar), `im_vorlauf`, `Vorkommen` (Tage, Alter, Plakettentext) |
 | `bindung/faelligkeit.py` | Faelligkeit und Zustand nach PLAN.md 6: reine Regeln (`zustand`, `faellig_am`, `kaelte_grenze`), `bindungen()` rechnet alle Personen in einer Abfrage, Karten, Sortierung, Worte (`vor_text`, `plakette`) |
@@ -76,7 +76,7 @@ Sache (Person, Kontakt, Zustand, Stichtag ...).
 | `bindung/tagesaufgabe.py` | `tick(con, jetzt)` (je Nutzer: Uhrzeit erreicht, Tag in `digest_protokoll` beansprucht, senden) und die Schleife im Server (`laufen()`, jede Minute); `BINDUNG_TAGESAUFGABE=0` schaltet sie aus, die Tests tun das |
 | `bindung/cli.py` | Typer: `serve`, `app`, `mcp`, `ort`, `nutzer anlegen/passwort/liste` |
 | `bindung/mcp/protokoll.py` | MCP ueber stdio ohne Bibliothek (nach finctl): JSON-RPC 2.0, eine Zeile je Nachricht, `initialize`, `tools/list`, `tools/call`, `resources/list`, `resources/read`; ein Werkzeugfehler ist `isError`, stdout waehrend eines Aufrufs geht nach stderr; `laufen(ein, aus, nutzer)` |
-| `bindung/mcp/werkzeuge.py` | die Werkzeuge (lesen: `personen_suchen`, `person`, `wer_wartet`, `diese_woche`, `tags`; schreiben: `person_anlegen`, `touchpoint_eintragen`, `profilnotiz_setzen`, `stichtag_anlegen`) und Ressourcen (`bindung://glossar`, `bindung://heute`); nur ueber die Funktionen der Seiten, nie SQL; `nutzer_waehlen`, `aufrufen`, `Meldung` |
+| `bindung/mcp/werkzeuge.py` | die Werkzeuge (lesen: `personen_suchen`, `person`, `touchpoints_suchen`, `wer_wartet`, `diese_woche`, `tags`; schreiben: `person_anlegen`, `touchpoint_eintragen`, `profilnotiz_setzen`, `stichtag_anlegen`) und Ressourcen (`bindung://glossar`, `bindung://heute`); nur ueber die Funktionen der Seiten, nie SQL; `nutzer_waehlen`, `aufrufen`, `Meldung` |
 | `bindung/starter.py` | die Mac-App und `bindung app`: Server auf `127.0.0.1:8788` ohne Neuladen, Browser oeffnen; antwortet dort schon Bindung, nur der Browser; laeuft `bindung serve` mit denselben Daten, bleibt die Tagesaufgabe aus; setzt `basis.BEENDEN` |
 | `bindung/menueleiste.py` | Symbol in der Menueleiste (pyobjc, nur macOS): Bindung oeffnen, Datenordner zeigen, Beenden; Bild `statisch/symbol-menue.png` als Vorlage |
 | `bindung/web/server.py` | App, Tuer (Sitzungspruefung), Anmeldung und Abmeldung, `/einrichten` (erster Nutzer, nur in der Mac-App und nur solange es keinen gibt) |

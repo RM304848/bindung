@@ -188,6 +188,54 @@ def test_person_archiviert(welt, con, nid):
     assert "(archiviert)" in ok("person", person=welt["ben"])
 
 
+def test_touchpoints_suchen_ueber_alle_personen(welt, con, nid):
+    kontakte.eintragen(con, nid, welt["ben"], datum="2026-11-05", art="treffen",
+                       notiz="Hilft beim UMZUG.")
+    personen.archivieren(con, nid, welt["ben"])
+    text = ok("touchpoints_suchen", text="umzug")
+    assert text.startswith("2 Touchpoints mit „umzug“ in der Notiz:")
+    ben, anna = text.split("\n- ")[1:]
+    assert ben.startswith(f"2026-11-05 · Treffen · Ben Muster [{welt['ben']}] (archiviert) "
+                          "[Touchpoint ")
+    assert ben.endswith("]:\n    Hilft beim UMZUG.")
+    assert anna.startswith(f"2026-11-01 · Anruf · Anna Beispiel [{welt['anna']}] [Touchpoint ")
+    assert anna.endswith(":\n    Über den Umzug gesprochen.\n    Sie sucht eine Wohnung.")
+
+
+def test_touchpoints_suchen_nach_person_und_art(welt, con, nid):
+    kontakte.eintragen(con, nid, welt["anna2"], datum="2026-11-05", art="treffen",
+                       notiz="Umzugskartons gebracht.")
+    nur_anna = ok("touchpoints_suchen", text="umzug", person=welt["anna"])
+    assert nur_anna.startswith(f"1 Touchpoint mit „umzug“ in der Notiz bei Anna Beispiel "
+                               f"[{welt['anna']}]:")
+    assert "Anna Probe" not in nur_anna
+    nur_treffen = ok("touchpoints_suchen", text="umzug", art="Treffen")
+    assert ", nur Treffen:" in nur_treffen and "Anna Probe" in nur_treffen
+    assert "Anruf" not in nur_treffen.split("\n", 1)[1]
+    assert "passt auf 2 Personen" in fehler("touchpoints_suchen", text="umzug", person="Anna")
+    assert "ausgetauscht" in fehler("touchpoints_suchen", text="umzug", art="brief")
+
+
+def test_touchpoints_suchen_ohne_treffer_leer_und_limit(welt, con, nid):
+    assert ok("touchpoints_suchen", text="Urlaub") == "0 Touchpoints mit „Urlaub“ in der Notiz."
+    assert "Pflichtfeld fehlt: text" in fehler("touchpoints_suchen")
+    assert "Suchtext" in fehler("touchpoints_suchen", text="  ")
+    for tag in ("2026-10-01", "2026-10-02", "2026-10-03"):
+        kontakte.eintragen(con, nid, welt["cleo"], datum=tag, art="nachricht",
+                           notiz="Umzug geplant.")
+    text = ok("touchpoints_suchen", text="umzug", limit=2)
+    assert text.startswith("4 Touchpoints mit „umzug“ in der Notiz (die neuesten 2):")
+    assert text.count("[Touchpoint") == 2 and "Anna Beispiel" in text
+
+
+def test_touchpoints_suchen_kuerzt_lange_notizen(welt, con, nid):
+    kontakte.eintragen(con, nid, welt["cleo"], datum="2026-11-02", art="anruf",
+                       notiz="Umzug " + "lang " * 100)
+    text = ok("touchpoints_suchen", text="umzug", person=welt["cleo"])
+    assert "(gekürzt; die ganze Notiz zeigt `person`)" in text
+    assert len(text) < 500
+
+
 def test_wer_wartet_sortiert_wie_die_app(welt):
     text = ok("wer_wartet")
     aufmerksamkeit = text.split("Braucht Aufmerksamkeit (2):")[1].split("Erkaltet (")[0]

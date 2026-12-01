@@ -11,6 +11,12 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
   Deine Personen und Touchpoints bleiben dabei auf dem Server; auf dem Telefon wird
   nichts davon gespeichert. Das braucht eine HTTPS-Adresse (oder den Rechner selbst).
 - **Auf dem iPhone quer gehalten** rutscht nichts mehr unter die Kamera-Aussparung.
+- **Der Bot findet, worüber ihr gesprochen habt.** Der Bot kann jetzt in den
+  Notizen aller Touchpoints suchen und beantwortet damit Fragen wie „Wann haben
+  wir über den Umzug gesprochen?“ oder „Mit wem habe ich über das Konzert
+  gesprochen?“. Er sieht dabei Datum, Art und Person, auch bei Personen im
+  Archiv, und kann die Suche auf eine Person oder eine Art (Anruf, Treffen …)
+  beschränken. Wie bei allen Fragen ändert er dabei nichts.
 
 ## 0.2.0 (2026-11-12)
 
