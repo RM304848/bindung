@@ -37,11 +37,6 @@ def test_base_page_loads_the_dictation_script_once_before_the_other_script(angem
     assert text.index("/statisch/diktat.js") < text.index("/statisch/bindung.js")
 
 
-def test_login_page_also_carries_a_language(client):
-    """Ohne Nutzer gilt die Vorgabe, die Seite soll deshalb nicht ohne Attribut sein."""
-    assert sprache(client.get("/anmeldung").text) == "de-DE"
-
-
 def test_the_script_is_served(angemeldet):
     antwort = angemeldet.get("/statisch/diktat.js")
     assert antwort.status_code == 200
@@ -60,14 +55,14 @@ def test_language_follows_the_setting_and_changes_after_saving_it(angemeldet):
 def test_language_is_each_users_own(angemeldet, con, nid):
     from fastapi.testclient import TestClient
 
-    from bindung import auth
-    from bindung.web.server import app
+    from bindung import konten
+    from bindung.web.server import bauen
 
-    auth.nutzer_anlegen(con, "Zweite Person", "ein-anderes-passwort")
+    konten.anlegen(con, "Zweite Person", "ein-anderes-passwort")
     angemeldet.post("/einstellungen/diktat", data={"diktat_sprache": "en-US"}, headers=HX)
-    with TestClient(app, follow_redirects=False) as zweiter:
+    with TestClient(bauen(), follow_redirects=False) as zweiter:
         zweiter.post("/anmeldung",
-                     data={"name": "Zweite Person", "passwort": "ein-anderes-passwort"})
+                     data={"name": "Zweite Person", "password": "ein-anderes-passwort"})
         assert sprache(zweiter.get("/").text) == "de-DE"
     assert sprache(angemeldet.get("/").text) == "en-US"
 

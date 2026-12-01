@@ -7,8 +7,8 @@ import re
 
 import pytest
 
-from bindung import auth, personen
-from bindung.web.server import app
+from bindung import konten, personen
+from bindung.web.server import bauen
 
 from .conftest import PASSWORT
 
@@ -28,7 +28,7 @@ def nid(con, nutzer) -> int:
 @pytest.fixture
 def fremder(con) -> int:
     """Ein zweiter Nutzer mit einer Person und einem Tag."""
-    return auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    return konten.anlegen(con, "Anderer", PASSWORT)
 
 
 @pytest.fixture
@@ -559,8 +559,8 @@ def test_mehrere_behaelt_den_text_bei_einem_fehler(angemeldet, con, nid):
 def anderer_client(fremder):
     from fastapi.testclient import TestClient
 
-    with TestClient(app, follow_redirects=False) as c:
-        assert c.post("/anmeldung", data={"name": "Anderer", "passwort": PASSWORT}
+    with TestClient(bauen(), follow_redirects=False) as c:
+        assert c.post("/anmeldung", data={"name": "Anderer", "password": PASSWORT}
                       ).status_code == 303
         yield c
 

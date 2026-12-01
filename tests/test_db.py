@@ -8,11 +8,12 @@ import pytest
 
 from bindung import db, pfade
 
-TABELLEN = {"nutzer", "sitzung", "person", "tag", "person_tag", "kontakt", "angehoeriger",
+TABELLEN = {"nutzer", "zugang_user", "zugang_role", "zugang_session", "zugang_setting",
+            "person", "tag", "person_tag", "kontakt", "angehoeriger",
             "stichtag", "push_abo", "digest_protokoll", "schema_version"}
 
 # Tabellen mit Nutzerdaten: alle ausser der Versionstabelle.
-NUTZERTABELLEN = TABELLEN - {"nutzer", "schema_version"}
+NUTZERTABELLEN = {t for t in TABELLEN if not t.startswith("zugang_")} - {"nutzer", "schema_version"}
 
 
 def _tabellen(con) -> set[str]:
@@ -30,7 +31,7 @@ def test_frische_datenbank_hat_alle_tabellen(con):
 
 
 def test_frische_datenbank_steht_auf_der_aktuellen_version(con):
-    assert db.version(con) == db.aktuelle_version() == 2
+    assert db.version(con) == db.aktuelle_version() == 4
 
 
 def test_datenbank_liegt_im_datenordner_des_tests(con, daten):
@@ -40,7 +41,7 @@ def test_datenbank_liegt_im_datenordner_des_tests(con, daten):
 
 def test_zweites_verbinden_aendert_nichts(con):
     db.verbinden().close()
-    assert db.version(con) == 2
+    assert db.version(con) == 4
     assert con.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 1
 
 
@@ -55,7 +56,7 @@ def test_jede_tabelle_mit_nutzerdaten_traegt_nutzer_id(con, tabelle):
 
 
 def test_spalten_laut_plan(con):
-    assert {"name", "passwort_hash", "tagesmeldung_zeit", "zeitzone", "vorgabe_intervall_tage",
+    assert {"name", "zugang_id", "tagesmeldung_zeit", "zeitzone", "vorgabe_intervall_tage",
             "vorgabe_vorlauf_tage", "kalender_token", "diktat_sprache"} <= _spalten(con, "nutzer")
     assert {"name", "firma", "rolle", "telefon", "email", "ort", "herkunft", "profilnotiz",
             "intervall_tage", "naechster_termin", "archiviert_am"} <= _spalten(con, "person")
@@ -67,7 +68,7 @@ def test_spalten_laut_plan(con):
 
 
 def test_vorgaben_des_nutzers(con):
-    con.execute("INSERT INTO nutzer (name, passwort_hash, kalender_token) VALUES ('a', 'x', 't')")
+    con.execute("INSERT INTO nutzer (name, kalender_token) VALUES ('a', 't')")
     zeile = con.execute("SELECT * FROM nutzer").fetchone()
     assert zeile["tagesmeldung_zeit"] == "08:00"
     assert zeile["zeitzone"] == "Europe/Berlin"
@@ -78,7 +79,7 @@ def test_vorgaben_des_nutzers(con):
 
 
 def test_kontaktart_wird_geprueft(con):
-    con.execute("INSERT INTO nutzer (name, passwort_hash, kalender_token) VALUES ('a', 'x', 't')")
+    con.execute("INSERT INTO nutzer (name, kalender_token) VALUES ('a', 't')")
     con.execute("INSERT INTO person (nutzer_id, name) VALUES (1, 'Anna Beispiel')")
     for art in ("anruf", "nachricht", "email", "treffen", "sonstiges", "schaetzung"):
         con.execute("INSERT INTO kontakt (nutzer_id, person_id, datum, art) "
@@ -89,7 +90,7 @@ def test_kontaktart_wird_geprueft(con):
 
 
 def test_nutzer_loeschen_nimmt_seine_daten_mit(con):
-    con.execute("INSERT INTO nutzer (name, passwort_hash, kalender_token) VALUES ('a', 'x', 't')")
+    con.execute("INSERT INTO nutzer (name, kalender_token) VALUES ('a', 't')")
     con.execute("INSERT INTO person (nutzer_id, name) VALUES (1, 'Anna Beispiel')")
     con.execute("INSERT INTO tag (nutzer_id, name) VALUES (1, 'Familie')")
     con.execute("INSERT INTO person_tag (nutzer_id, person_id, tag_id) VALUES (1, 1, 1)")
@@ -99,7 +100,7 @@ def test_nutzer_loeschen_nimmt_seine_daten_mit(con):
 
 
 def test_tagnamen_sind_je_nutzer_eindeutig_ohne_gross_klein(con):
-    con.execute("INSERT INTO nutzer (name, passwort_hash, kalender_token) VALUES ('a', 'x', 't')")
+    con.execute("INSERT INTO nutzer (name, kalender_token) VALUES ('a', 't')")
     con.execute("INSERT INTO tag (nutzer_id, name) VALUES (1, 'Familie')")
     with pytest.raises(sqlite3.IntegrityError):
         con.execute("INSERT INTO tag (nutzer_id, name) VALUES (1, 'familie')")
@@ -124,7 +125,7 @@ def test_alte_datenbank_bekommt_die_spalte_darstellung(tmp_path):
     assert "darstellung" not in [z[1] for z in alt.execute("PRAGMA table_info(nutzer)")]
     alt.close()
     con = db.verbinden(pfad)
-    assert db.version(con) == 2
+    assert db.version(con) == 4
     # Wer schon da war, folgt weiter dem Geraet; die Daten bleiben.
     assert con.execute("SELECT name, darstellung FROM nutzer").fetchone()[:] == ("a", "system")
     with pytest.raises(sqlite3.IntegrityError):

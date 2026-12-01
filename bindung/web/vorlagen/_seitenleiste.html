@@ -35,9 +35,11 @@
   <div class="seitenleiste-fuss">
     <span class="nutzername">{{ nutzer["name"] }}</span>
     <a class="eintrag" href="/einstellungen"><span class="eintrag-name">Einstellungen</span></a>
+    {% if not kein_login %}
     <form method="post" action="/abmelden">
       <button type="submit" class="knopf knopf-text">Abmelden</button>
     </form>
+    {% endif %}
     {% if app_modus() %}
     <button type="button" class="knopf knopf-text" data-beenden>Beenden</button>
     {% endif %}

@@ -9,11 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from bindung import auth, tagesmeldung
+from bindung import tagesmeldung
 from bindung.web import basis
 from bindung.web.routen import anwendung
-
-from .conftest import PASSWORT
 
 WURZEL = Path(__file__).resolve().parent.parent
 STATISCH = WURZEL / "bindung" / "web" / "statisch"
@@ -211,45 +209,3 @@ def test_quit_refuses_a_foreign_origin(angemeldet, app_modus):
     assert app_modus == []
     gleich = angemeldet.post("/api/beenden", headers={"Origin": "http://testserver"})
     assert gleich.status_code == 200
-
-
-# ----------------------------------------------------- Erster Start der Mac-App
-
-def test_setup_does_not_exist_on_a_server(client):
-    assert client.get("/einrichten").status_code == 404
-    assert client.post("/einrichten", data={"name": "x", "passwort": "abcdefgh",
-                                            "wiederholung": "abcdefgh"}).status_code == 404
-    assert client.get("/anmeldung").status_code == 200   # kein Umleiten
-
-
-def test_the_first_start_of_the_mac_app_leads_to_setup_and_logs_in(client, app_modus, con):
-    assert client.get("/anmeldung").headers["location"] == "/einrichten"
-    assert client.get("/einrichten").status_code == 200
-    antwort = client.post("/einrichten", data={"name": "Anna", "passwort": PASSWORT,
-                                               "wiederholung": PASSWORT})
-    assert antwort.status_code == 303 and antwort.headers["location"] == "/"
-    assert [n["name"] for n in auth.nutzer_liste(con)] == ["Anna"]
-    assert client.get("/").status_code == 200   # das Cookie ist gesetzt
-    # Mit dem ersten Nutzer ist die Tuer zu.
-    assert client.get("/einrichten").status_code == 404
-    assert client.post("/einrichten", data={"name": "Zweiter", "passwort": PASSWORT,
-                                            "wiederholung": PASSWORT}).status_code == 404
-
-
-def test_setup_asks_for_the_same_password_twice_and_keeps_the_name(client, app_modus, con):
-    antwort = client.post("/einrichten", data={"name": "Anna", "passwort": PASSWORT,
-                                               "wiederholung": PASSWORT + "x"})
-    assert antwort.status_code == 422
-    assert "nicht gleich" in antwort.text and 'value="Anna"' in antwort.text
-    assert auth.nutzer_liste(con) == []
-
-
-def test_setup_refuses_a_short_password(client, app_modus, con):
-    antwort = client.post("/einrichten", data={"name": "Anna", "passwort": "kurz",
-                                               "wiederholung": "kurz"})
-    assert antwort.status_code == 422 and "mindestens 8 Zeichen" in antwort.text
-    assert auth.nutzer_liste(con) == []
-
-
-def test_with_users_the_mac_app_shows_the_normal_login(client, app_modus, nutzer):
-    assert client.get("/anmeldung").status_code == 200

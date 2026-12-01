@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from bindung import auth, db, kontakte, personen, push, tagesaufgabe, tagesmeldung
+from bindung import db, kontakte, konten, personen, push, tagesaufgabe, tagesmeldung
 
 from .conftest import PASSWORT
 from .test_push import ENDPUNKT, Webpush, antwort, browser_schluessel
@@ -139,7 +139,7 @@ def test_the_day_and_the_hour_are_the_users_not_the_servers(con, bereit, ersatz)
 
 
 def test_two_zones_get_their_digest_at_their_own_hour(con, bereit, ersatz):
-    kalifornien = auth.nutzer_anlegen(con, "Westkueste", PASSWORT)
+    kalifornien = konten.anlegen(con, "Westkueste", PASSWORT)
     einstellen(con, kalifornien, zone="America/Los_Angeles")
     wartende(con, kalifornien, "Ben Muster")
     abo(con, kalifornien, "https://push.example.test/westkueste")
@@ -185,7 +185,7 @@ def test_no_subscription_means_no_push_but_the_day_is_recorded(con, nid, ersatz)
 # ------------------------------------------------------------ mehrere Nutzer und Abos
 
 def test_two_users_get_their_own_digest(con, bereit, ersatz):
-    zweiter = auth.nutzer_anlegen(con, "Zweiter", PASSWORT)
+    zweiter = konten.anlegen(con, "Zweiter", PASSWORT)
     wartende(con, zweiter, "Ben Muster")
     abo(con, zweiter, "https://push.example.test/zweiter")
     tagesaufgabe.tick(con, utc(7, 0))
@@ -237,7 +237,7 @@ def test_claiming_the_day_is_one_atomic_step(con, nid):
 
 
 def test_one_failing_user_does_not_stop_the_others(con, bereit, ersatz, monkeypatch, caplog):
-    zweiter = auth.nutzer_anlegen(con, "Zweiter", PASSWORT)
+    zweiter = konten.anlegen(con, "Zweiter", PASSWORT)
     wartende(con, zweiter, "Ben Muster")
     abo(con, zweiter, "https://push.example.test/zweiter")
     echt = tagesmeldung.bauen
@@ -311,7 +311,7 @@ def test_the_loop_can_be_switched_off(monkeypatch):
 def test_the_app_starts_and_stops_the_task(monkeypatch):
     from fastapi.testclient import TestClient
 
-    from bindung.web.server import app
+    from bindung.web.server import bauen
 
     aufrufe = []
     monkeypatch.setenv("BINDUNG_TAGESAUFGABE", "1")
@@ -319,7 +319,7 @@ def test_the_app_starts_and_stops_the_task(monkeypatch):
     monkeypatch.setattr(tagesaufgabe, "INTERVALL_SEKUNDEN", 0.01)
     import time
 
-    with TestClient(app):
+    with TestClient(bauen()):
         for _ in range(200):
             if aufrufe:
                 break

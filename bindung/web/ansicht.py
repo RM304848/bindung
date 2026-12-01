@@ -174,6 +174,7 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
     karten = faelligkeit.karten_nummern(bindungen, set(vorlauf))
     return {
         "nutzer": nutzer,
+        "kein_login": basis.kein_login(request),
         "ansicht": ansicht,
         "neue_ansicht": Ansicht,
         "heute": heute,

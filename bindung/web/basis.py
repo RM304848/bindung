@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import sqlite3
 from collections.abc import Callable
@@ -19,7 +20,7 @@ from pathlib import Path
 from fastapi import HTTPException, Request
 from fastapi.templating import Jinja2Templates
 
-from bindung import angehoerige, auth, faelligkeit, stichtage
+from bindung import angehoerige, faelligkeit, stichtage
 
 PAKET = Path(__file__).resolve().parent
 VORLAGEN = PAKET / "vorlagen"
@@ -152,8 +153,9 @@ TEMPLATES.env.filters["stichtag_de"] = stichtage.text_de
 #: abrufen muss, wenn gerade keine Sitzung im Spiel ist.
 #: `/manifest.webmanifest` holt der Browser ohne Cookies ab (kein `use-credentials`), und
 #: `/healthz` fragt der Starter der Mac-App, ob schon eine Bindung antwortet. Keines enthaelt Daten.
-#: `/einrichten` (erster Nutzer der Mac-App) antwortet 404, sobald es einen Nutzer gibt.
-OFFENE_PFADE = ("/anmeldung", "/sw.js", "/manifest.webmanifest", "/healthz", "/einrichten")
+#: Die Seiten von zugang (`/einrichten`, `/anmeldung`, `/abmelden`, `/auth/*`) regelt zugang selbst.
+OFFENE_PFADE = ("/anmeldung", "/sw.js", "/manifest.webmanifest", "/healthz", "/einrichten",
+                "/abmelden", "/auth/login", "/auth/callback")
 OFFENE_PRAEFIXE = ("/statisch/",)
 #: Die Kalenderadresse (`/kalender/<geheimnis>.ics`) traegt ihr Geheimnis in der URL und
 #: ist offen. `/kalender/herunterladen` (ohne `.ics`) bleibt hinter der Anmeldung.
@@ -184,7 +186,7 @@ def aussenadresse(request: Request) -> tuple[str, str]:
     faellt auf den der Anfrage zurueck.
     """
     weitergeleitet = _kopf(request, "x-forwarded-proto").lower()
-    if auth.cookie_sicher():
+    if os.environ.get("BINDUNG_SICHER") == "1":
         schema = "https"
     elif weitergeleitet in ("http", "https"):
         schema = weitergeleitet
@@ -214,6 +216,16 @@ def con(request: Request) -> sqlite3.Connection:
 def nutzer(request: Request) -> sqlite3.Row | None:
     """Der angemeldete Nutzer, sonst `None`."""
     return request.state.nutzer
+
+
+def zugang(request: Request):
+    """Das `Zugang` dieser App (Modus, Nutzer, Rollen)."""
+    return request.app.state.zugang
+
+
+def kein_login(request: Request) -> bool:
+    """Gilt "kein Login"? Dann gibt es nichts abzumelden."""
+    return zugang(request).mode == "none"
 
 
 def seite(request: Request, vorlage: str, status_code: int = 200, **kontext):

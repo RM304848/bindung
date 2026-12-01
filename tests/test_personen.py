@@ -6,7 +6,7 @@ import datetime as dt
 
 import pytest
 
-from bindung import auth, personen
+from bindung import konten, personen
 
 from .conftest import PASSWORT
 
@@ -18,7 +18,7 @@ def nid(con, nutzer) -> int:
 
 @pytest.fixture
 def anderer(con) -> int:
-    return auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    return konten.anlegen(con, "Anderer", PASSWORT)
 
 
 def _namen(zeilen) -> list[str]:

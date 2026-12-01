@@ -163,12 +163,12 @@ def test_bindungen_nimmt_die_vorgabe_des_nutzers(con, nutzer):
 
 
 def test_bindungen_sieht_nur_die_eigenen_personen(con, nutzer):
-    from bindung import auth
+    from bindung import konten
 
     from .conftest import PASSWORT
 
     nid = con.execute("SELECT id FROM nutzer").fetchone()["id"]
-    fremder = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    fremder = konten.anlegen(con, "Anderer", PASSWORT)
     fremd = personen.anlegen(con, fremder, "Fremd Beispiel")
     assert fremd not in f.bindungen(con, nid, HEUTE)
     assert f.bindungen(con, nid, HEUTE, person_id=fremd) == {}

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from bindung import auth, cli, db, pfade
+from bindung import cli, db, pfade
 
 runner = CliRunner()
 
@@ -41,8 +42,9 @@ def test_passwort_wird_gehasht_gespeichert(daten):
     runner.invoke(cli.app, ["nutzer", "anlegen", "Anna"], input=_eingabe("ein-gutes-passwort"))
     con = db.verbinden()
     try:
-        gespeichert = con.execute("SELECT passwort_hash FROM nutzer").fetchone()[0]
-        assert auth.passwort_pruefen("ein-gutes-passwort", gespeichert)
+        gespeichert = con.execute("SELECT password_hash FROM zugang_user").fetchone()[0]
+        assert gespeichert.startswith("$argon2")
+        assert "ein-gutes-passwort" not in gespeichert
     finally:
         con.close()
 
@@ -70,11 +72,11 @@ def test_passwort_aendern(daten):
     ergebnis = runner.invoke(cli.app, ["nutzer", "passwort", "Anna"],
                              input=_eingabe("ein-neues-passwort"))
     assert ergebnis.exit_code == 0, ergebnis.output
-    con = db.verbinden()
-    try:
-        assert auth.anmelden(con, "Anna", "ein-neues-passwort")
-    finally:
-        con.close()
+    from bindung.web.server import bauen
+
+    with TestClient(bauen(), follow_redirects=False) as c:
+        assert c.post("/anmeldung", data={"name": "Anna", "password": "ein-neues-passwort"}
+                      ).status_code == 303
 
 
 def test_passwort_fuer_unbekannten_nutzer(daten):
@@ -89,6 +91,7 @@ def test_serve_liest_host_und_port_aus_der_umgebung(daten, monkeypatch):
     monkeypatch.setattr("uvicorn.run", lambda *a, **k: aufrufe.update(k))
     monkeypatch.setenv("BINDUNG_HOST", "0.0.0.0")
     monkeypatch.setenv("BINDUNG_PORT", "9001")
+    monkeypatch.setenv("BINDUNG_ONLY_THIS_COMPUTER", "1")    # der Container-Fall
     assert runner.invoke(cli.app, ["serve"]).exit_code == 0
     assert (aufrufe["host"], aufrufe["port"], aufrufe["reload"]) == ("0.0.0.0", 9001, False)
 

@@ -15,7 +15,7 @@ import sys
 
 import pytest
 
-from bindung import auth, kontakte, personen
+from bindung import kontakte, konten, personen
 from bindung.mcp import protokoll, werkzeuge
 from tests.conftest import PASSWORT
 
@@ -205,7 +205,7 @@ def zwei(con) -> dict[str, int]:
     """Zwei Nutzer; jeder hat eine Person mit Touchpoint, Notiz und Stichtag."""
     ergebnis = {}
     for name, person in (("Eins", "Erika Eins"), ("Zwei", "Zacharias Zwei")):
-        nid = auth.nutzer_anlegen(con, name, PASSWORT)
+        nid = konten.anlegen(con, name, PASSWORT)
         pid = personen.anlegen(con, nid, person, profilnotiz=f"Geheim von {name}")
         kontakte.eintragen(con, nid, pid, datum="2026-11-01", art="anruf",
                            notiz=f"Notiz von {name}")

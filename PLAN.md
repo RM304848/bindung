@@ -73,14 +73,12 @@ calendar feed only work while the server runs.
 
 - Each user's data is private. Every table that holds user data carries
   `nutzer_id`; every query filters by it; there is no cross-user view.
-- No self-signup. The CLI creates and resets users:
-  `bindung nutzer anlegen <name>` (asks for the password twice),
-  `bindung nutzer passwort <name>`, `bindung nutzer liste`.
-- Passwords are hashed with stdlib `hashlib.scrypt` and a per-user salt.
-- Login sets a session cookie: random token in a `sitzung` table with expiry
-  (30 days, renewed on use). `HttpOnly`, `SameSite=Lax`, `Secure` when
-  `BINDUNG_SICHER=1`. Logout deletes the row. Failed logins get a growing delay
-  per user name.
+- No self-signup. Login is the shared building block `zugang` (since 0.3.0, §13):
+  a start screen on first run (no login / own passwords), Pocket ID by
+  environment variable on the server. `bindung nutzer anlegen/passwort/liste/
+  verknuepfen/exportieren/entfernen` look after users. Passwords: argon2, with
+  a growing wait after wrong ones; sessions last 30 days (24 h with Pocket ID).
+- Roles `user` and `admin`. `admin` runs the app and never reads others' data.
 - The calendar feed is the one route without login; it is protected by a
   per-user secret in the URL (§9).
 - **Settings page** (`/einstellungen`): change password, digest time, default
@@ -957,3 +955,14 @@ real**, because the user asked for it.
   the protocol over pipes with recorded JSON-RPC lines, plus unit tests per
   tool including user isolation; a page in `docs/` shows the client
   configuration; CHANGELOG entry for users.
+
+### Login by the shared building block `zugang` (2026-12-02)
+
+Decision: Bindung's own login (`auth.py`, scrypt, `sitzung` table) is replaced by
+`zugang` (homeserver/docs/access.md). Reasons: one identity service for all apps, no
+app stores passwords of its own. Consequences: `nutzer.zugang_id` links each user to
+zugang's UUID; Bindung's integer `nutzer.id` stays the key of all data. Old users
+move over in migration 3 (old scrypt hashes carry over and become argon2 on the first
+login; a copy of the database is made first), migration 4 drops `passwort_hash` and
+`sitzung`. No sharing between users (unchanged); rules for each table: owner column
+`nutzer_id`, checked by `tests/test_zugriff.py`. Reopens when: sharing with a group is wanted.

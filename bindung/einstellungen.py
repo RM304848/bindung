@@ -2,7 +2,7 @@
 
 Gelesen und geschrieben wird nur die Zeile des angemeldeten Nutzers in `nutzer`.
 Das Passwort und die Kalenderadresse haben ihre eigenen Funktionen
-(`auth.passwort_aendern`, `kalender.token_erneuern`).
+(`konten.passwort_aendern`, `kalender.token_erneuern`).
 
 Abgelehnte Werte werfen `EingabeFehler`, deren Text fuer den Nutzer gedacht ist.
 """

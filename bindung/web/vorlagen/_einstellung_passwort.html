@@ -1,4 +1,5 @@
 {# Einstellungen: Passwort ändern. Ein Formular, ein Abschnitt; die Antwort tauscht den Abschnitt (#einstellung-passwort). #}
+{% if s_passwort.moeglich %}
 <section id="einstellung-passwort" class="einstellung" aria-labelledby="einstellung-passwort-titel">
   <h2 id="einstellung-passwort-titel" class="einstellung-titel">Passwort ändern</h2>
   <form class="formular" method="post" action="/einstellungen/passwort" hx-post="/einstellungen/passwort" hx-target="#einstellung-passwort" hx-swap="outerHTML">
@@ -22,3 +23,4 @@
     </div>
   </form>
 </section>
+{% endif %}

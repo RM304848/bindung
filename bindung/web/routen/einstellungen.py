@@ -14,16 +14,18 @@ from __future__ import annotations
 import json
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from zugang import ModeError
 
-from bindung import auth, einstellungen, kalender, push
+from bindung import einstellungen, export, kalender, konten, push, zugriff
 from bindung.personen import EingabeFehler
 from bindung.web import basis
 from bindung.web.ansicht import formular_lesen, teil_rendern
 
 router = APIRouter()
 
-ABSCHNITTE = ("passwort", "erinnern", "benachrichtigungen", "kalender", "diktat", "darstellung")
+ABSCHNITTE = ("passwort", "erinnern", "benachrichtigungen", "kalender", "diktat", "darstellung",
+              "zugang", "daten")
 
 
 def kontext(request: Request, **abweichend: dict) -> dict:
@@ -33,7 +35,11 @@ def kontext(request: Request, **abweichend: dict) -> dict:
     schema, host = basis.aussenadresse(request)
     pfad = kalender.pfad(e["kalender_token"])
     standard = {
-        "passwort": {},
+        "passwort": {"moeglich": basis.zugang(request).mode == "local"},
+        "zugang": {"modus": basis.zugang(request).mode,
+                   "verwalter": zugriff.darf(request.state.identitaet, "verwalten"),
+                   "einzige": len(basis.zugang(request).users.list()) == 1},
+        "daten": {},
         "erinnern": {
             "werte": {name: e[name] for name in (
                 "vorgabe_intervall_tage", "vorgabe_vorlauf_tage", "zeitzone",
@@ -81,10 +87,10 @@ def passwort(request: Request, formular: dict = Depends(formular_lesen)):
         return abschnitt_antwort(request, "passwort", 422,
                         meldung="Die beiden neuen Passwörter sind nicht gleich.")
     try:
-        auth.passwort_aendern(basis.con(request), basis.nutzer(request)["id"],
-                              formular.get("aktuell", ""), formular.get("neu", ""),
-                              request.cookies.get(auth.COOKIE))
-    except auth.AuthFehler as fehler:  # auch ZuVieleVersuche
+        konten.passwort_aendern(basis.con(request), basis.nutzer(request)["id"],
+                                formular.get("aktuell", ""), formular.get("neu", ""),
+                                request.cookies.get(basis.zugang(request).cookie))
+    except konten.KontoFehler as fehler:  # auch "Zu viele Versuche"
         return abschnitt_antwort(request, "passwort", 422, meldung=str(fehler))
     return abschnitt_antwort(request, "passwort", gespeichert=True)
 
@@ -130,3 +136,25 @@ def darstellung(request: Request, formular: dict = Depends(formular_lesen)):
     # bindung.js tauscht `data-darstellung` auf der offenen Seite aus, ohne Neuladen.
     antwort.headers["HX-Trigger"] = json.dumps({"darstellung": wert})
     return antwort
+
+
+@router.post("/einstellungen/zugang/modus")
+def modus(request: Request, formular: dict = Depends(formular_lesen)):
+    """Zwischen "kein Login" und "eigene Passwoerter" wechseln (access.md, Login-Modi, Regel 2)."""
+    if not zugriff.darf(request.state.identitaet, "verwalten"):
+        return Response(status_code=403)
+    z = basis.zugang(request)
+    try:
+        z.set_mode(formular.get("modus", ""), password=formular.get("passwort") or None)
+    except ModeError as fehler:
+        return abschnitt_antwort(request, "zugang", 422, meldung=str(fehler))
+    return abschnitt_antwort(request, "zugang", gespeichert=True)
+
+
+@router.get("/einstellungen/export")
+def datenexport(request: Request):
+    """Alle eigenen Daten als Datei (access.md, Punkt 7). Nur die des Angemeldeten."""
+    inhalt = json.dumps(export.fuer_nutzer(basis.con(request), basis.nutzer(request)["id"]),
+                        ensure_ascii=False, indent=2)
+    return Response(inhalt, media_type="application/json", headers={
+        "Content-Disposition": 'attachment; filename="bindung-export.json"'})

@@ -9,7 +9,7 @@ import datetime as dt
 
 import pytest
 
-from bindung import auth, kalender, kontakte, personen, stichtage
+from bindung import kalender, kontakte, konten, personen, stichtage
 
 from .conftest import PASSWORT
 from .test_kalender import entfalten, lesen
@@ -84,7 +84,7 @@ def test_logged_in_user_gets_a_404_for_a_wrong_token_too(angemeldet):
 
 def test_token_without_ics_is_not_an_open_door(client, con, nid):
     antwort = client.get(f"/kalender/{token_von(con, nid)}")
-    assert antwort.status_code == 303 and antwort.headers["location"] == "/anmeldung"
+    assert antwort.status_code == 303 and antwort.headers["location"].startswith("/anmeldung")
 
 
 def test_feed_follows_changes(client, con, nid, anna):
@@ -98,7 +98,7 @@ def test_feed_follows_changes(client, con, nid, anna):
 
 def test_download_needs_login(client):
     antwort = client.get("/kalender/herunterladen")
-    assert antwort.status_code == 303 and antwort.headers["location"] == "/anmeldung"
+    assert antwort.status_code == 303 and antwort.headers["location"].startswith("/anmeldung")
 
 
 def test_download_is_an_attachment_with_the_same_content(angemeldet, con, nid, anna):
@@ -135,7 +135,7 @@ def test_rotated_address_kills_the_old_one(angemeldet, con, nid, anna):
 # ------------------------------------------------------------ Trennung der Nutzer
 
 def test_each_token_shows_only_its_own_people(client, con, nid, anna):
-    fremd = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    fremd = konten.anlegen(con, "Anderer", PASSWORT)
     bea = personen.anlegen(con, fremd, "Bea Fremd")
     stichtage.anlegen(con, fremd, bea, bezeichnung="", art="geburtstag", datum="--05-05")
     kontakte.eintragen(con, fremd, bea, datum=HEUTE - dt.timedelta(days=80), art="anruf",

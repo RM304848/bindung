@@ -6,7 +6,7 @@ import datetime as dt
 
 import pytest
 
-from bindung import auth, kontakte, personen
+from bindung import kontakte, konten, personen
 
 from .conftest import PASSWORT
 
@@ -30,7 +30,7 @@ def anna(con, nid) -> int:
 
 @pytest.fixture
 def fremder(con) -> int:
-    return auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    return konten.anlegen(con, "Anderer", PASSWORT)
 
 
 def test_eintragen_und_lesen(con, nid, anna):

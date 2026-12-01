@@ -114,7 +114,7 @@ def main() -> None:
     import uvicorn
 
     from bindung.web import basis
-    from bindung.web.server import app
+    from bindung.web.server import bauen
 
     if serve_teilt_die_daten():
         os.environ[tagesaufgabe.UMGEBUNG] = "0"
@@ -124,7 +124,7 @@ def main() -> None:
 
     # `log_config=None`: eine App ohne Terminal hat kein stdout, auf das uvicorns Formatierer
     # sich verlassen duerfte.
-    server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=port, log_level="warning",
+    server = uvicorn.Server(uvicorn.Config(bauen(), host=HOST, port=port, log_level="warning",
                                            log_config=None))
 
     def beenden() -> None:

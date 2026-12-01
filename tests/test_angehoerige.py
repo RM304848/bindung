@@ -9,7 +9,7 @@ import datetime as dt
 
 import pytest
 
-from bindung import angehoerige, auth, personen, stichtage
+from bindung import angehoerige, konten, personen, stichtage
 from bindung.personen import EingabeFehler, NichtGefunden
 
 from .conftest import PASSWORT
@@ -38,7 +38,7 @@ def ben(con, nid) -> int:
 
 @pytest.fixture
 def fremder(con) -> int:
-    return auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    return konten.anlegen(con, "Anderer", PASSWORT)
 
 
 def eintrag(con, nid, aid):

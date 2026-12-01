@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from py_vapid import Vapid02
 from pywebpush import WebPushException
 
-from bindung import auth, pfade, push
+from bindung import konten, pfade, push
 from bindung.personen import EingabeFehler
 
 from .conftest import PASSWORT
@@ -121,7 +121,7 @@ def test_saving_the_same_endpoint_twice_keeps_one_row(con, nid):
 
 
 def test_a_browser_that_changes_user_changes_owner(con, nid):
-    anderer = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    anderer = konten.anlegen(con, "Anderer", PASSWORT)
     p256dh, auth_ = browser_schluessel()
     push.abo_speichern(con, nid, ENDPUNKT, p256dh, auth_)
     push.abo_speichern(con, anderer, ENDPUNKT, p256dh, auth_)
@@ -129,7 +129,7 @@ def test_a_browser_that_changes_user_changes_owner(con, nid):
 
 
 def test_deleting_only_touches_the_own_subscription(con, nid):
-    anderer = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    anderer = konten.anlegen(con, "Anderer", PASSWORT)
     p256dh, auth_ = browser_schluessel()
     push.abo_speichern(con, anderer, ENDPUNKT, p256dh, auth_)
     assert push.abo_loeschen(con, nid, ENDPUNKT) is False
