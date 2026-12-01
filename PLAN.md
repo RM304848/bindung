@@ -190,7 +190,7 @@ decoration. One page; HTMX swaps panes.
 **Responsive:** below 768 px the three panes become a stack with navigation:
 sidebar → list → person, with a back arrow. Touch targets ≥ 44 px. A
 `manifest.webmanifest` and icons make it installable on iPhone and in the Dock.
-No offline mode in v1; the service worker exists for push only.
+No offline mode in v1; the service worker handles push and shows a page "server unreachable" when the server does not answer (section 13, 2026-12-01).
 
 **Design conventions** live in `docs/design_conventions.yaml` (pattern from
 finctl) and `tests/test_design.py` checks what it can: colours only from the
@@ -896,6 +896,18 @@ Decisions while building the MCP server (section 14):
   the user sees the same list they were in, and clearing would also lose a tag or card
   context. **Not offered in the Archiv**, because a new person is active and would
   vanish from the list that is open; the same sentence there stays text only.
+
+- **Phone as the main device (2026-12-01).** Bindung moves to a home server and is used
+  mostly from the phone as an installed app. The service worker is now registered on every
+  visit (not only when push is switched on) and has a `fetch` listener for page navigations
+  only: if the server does not answer, it shows `/statisch/offline.html`, a static page
+  without data. That page is the only thing in a cache; HTMX requests, forms and the push
+  calls pass the worker untouched. Still no offline mode: people, Touchpoints and pages are
+  never cached on the phone. `apple-mobile-web-app-status-bar-style` is `default` (content
+  starts below the status bar), and the body keeps `env(safe-area-inset-left/right)` for
+  the notch in landscape. Installing on Android, the offline page and push on iOS need HTTPS
+  (iOS 16.4+, installed app only); over plain http on the home network the phone still
+  adds Bindung to the home screen, without them.
 
 ## 14. MCP server (planned and built 2026-11-12)
 

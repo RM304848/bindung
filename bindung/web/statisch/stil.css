@@ -105,6 +105,9 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  /* viewport-fit=cover: quer liegt die Kamera-Aussparung seitlich; 0 ohne Aussparung.
+     Unten tragen Blatt und Einstellungen ihren Abstand selbst. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   background: var(--grund);
   color: var(--text);
   font: 1rem/1.45 var(--schrift);
@@ -716,6 +719,11 @@ a.posten-name { color: var(--text); text-decoration-color: var(--linie); }
     border-right: 0;
   }
   .personenseite { padding: var(--abstand); }
+  /* Die Spalte endet am unteren Rand: ihr Fuss (Nutzer, Einstellungen) nicht unter den
+     Home-Balken des iPhones. */
+  .seitenleiste, .liste, .personenseite {
+    padding-bottom: calc(var(--abstand) + env(safe-area-inset-bottom));
+  }
   .app[data-ansicht="seitenleiste"] > .liste,
   .app[data-ansicht="seitenleiste"] > .personenseite,
   .app[data-ansicht="liste"] > .seitenleiste,

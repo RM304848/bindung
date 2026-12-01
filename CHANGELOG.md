@@ -5,6 +5,13 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Server nicht erreichbar.** Läuft der Rechner mit Bindung gerade nicht, oder ist
+  das Telefon nicht im Heimnetz, zeigt die installierte App jetzt „Bindung ist gerade
+  nicht erreichbar“ mit „Erneut versuchen“ statt einer Fehlerseite des Browsers.
+  Deine Personen und Touchpoints bleiben dabei auf dem Server; auf dem Telefon wird
+  nichts davon gespeichert. Das braucht eine HTTPS-Adresse (oder den Rechner selbst).
+- **Auf dem iPhone quer gehalten** rutscht nichts mehr unter die Kamera-Aussparung.
+
 ## 0.2.0 (2026-11-12)
 
 Bindung lässt sich jetzt auch von einem Bot wie Claude Desktop bedienen, eine Suche ohne Treffer legt die Person gleich an, und dazu kommen die ersten Rückmeldungen aus dem Alltag: klarere Worte, die Profilnotiz gleich oben, Hell oder Dunkel nach eigener Wahl. Die Datenbank wird beim ersten Start erweitert, alle Daten bleiben erhalten.

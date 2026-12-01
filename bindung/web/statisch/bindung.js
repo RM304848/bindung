@@ -257,6 +257,11 @@
     });
   }
 
+  // Bei jedem Besuch, nicht erst beim Einschalten der Mitteilungen: so zeigt auch ein
+  // Telefon ohne Push "nicht erreichbar" statt der Fehlerseite des Browsers. Nur ueber
+  // HTTPS oder auf diesem Rechner; sonst gibt es `serviceWorker` nicht.
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function () {}); }
+
   // Eins von: nicht_unterstuetzt, verweigert, offen, ohne_abo, aktiv.
   function pushZustand() {
     if (!pushMoeglich) { return Promise.resolve("nicht_unterstuetzt"); }

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 
 import pytest
 
@@ -129,11 +130,17 @@ def test_the_worker_is_served_from_the_root_without_cache(client):
     assert 'addEventListener("notificationclick"' in antwort_.text
 
 
-def test_the_worker_only_handles_push(client):
-    """Kein Offline-Betrieb in v1: kein `fetch`-Ereignis, kein Cache (PLAN.md, Abschnitt 7)."""
+def test_the_worker_caches_only_the_page_server_unreachable(client):
+    """Kein Offline-Betrieb: im Cache liegt nur `offline.html`, und der Worker faengt nur
+    Seitenaufrufe ab (PLAN.md, Abschnitt 7 und 13)."""
     text = client.get("/sw.js").text
-    assert 'addEventListener("fetch"' not in text and "caches." not in text
+    assert re.findall(r"\.add(?:All)?\(([^)]*)\)", text) == ["OFFLINE"]
+    assert 'var OFFLINE = "/statisch/offline.html";' in text
+    assert 'if (ereignis.request.mode !== "navigate") { return; }' in text
+    assert "caches.put" not in text and ".put(" not in text
     assert 'tag: daten.tag || "tagesmeldung"' in text
+    offline = client.get("/statisch/offline.html")    # ohne Anmeldung, ohne Daten
+    assert offline.status_code == 200 and "nicht erreichbar" in offline.text
 
 
 # --------------------------------------------------------------------- Hinweis
