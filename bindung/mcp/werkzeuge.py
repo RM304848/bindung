@@ -6,7 +6,7 @@ dieselben Regeln: kein Touchpoint in der Zukunft, ein Touchpoint loescht den nae
 Termin, jede Abfrage filtert nach der `nutzer_id` -- ein Modell sieht und schreibt nur fuer
 den einen Nutzer, als der `bindung mcp` laeuft.
 
-LESEN: `personen_suchen`, `person`, `wer_wartet`, `diese_woche`, `tags`.
+LESEN: `personen_suchen`, `person`, `touchpoints_suchen`, `wer_wartet`, `diese_woche`, `tags`.
 SCHREIBEN: `person_anlegen`, `touchpoint_eintragen`, `profilnotiz_setzen`,
 `stichtag_anlegen`. Archivieren, Loeschen, Tags verwalten und Einstellungen gibt es hier
 nicht: ein falscher Schreibzug dort faellt nicht auf.
@@ -45,6 +45,8 @@ LISTE_HOECHSTENS = 100
 VERLAUF_VORGABE = 10
 #: So viele Kandidaten nennt eine Ablehnung wegen eines mehrdeutigen Namens.
 KANDIDATEN_HOECHSTENS = 8
+#: So viele Zeichen einer Notiz zeigt `touchpoints_suchen`; den Rest zeigt `person`.
+NOTIZ_HOECHSTENS = 300
 
 KARTEN_TITEL = {faelligkeit.KARTE_AUFMERKSAMKEIT: "Braucht Aufmerksamkeit",
                 faelligkeit.KARTE_ERKALTET: "Erkaltet",
@@ -325,6 +327,39 @@ def _verlauf_zeilen(k: Kontext, person_id: int, grenze: int | None) -> list[str]
     return zeilen
 
 
+def _notiz_kurz(notiz: str) -> str:
+    if len(notiz) <= NOTIZ_HOECHSTENS:
+        return notiz
+    return notiz[:NOTIZ_HOECHSTENS].rstrip() + " … (gekürzt; die ganze Notiz zeigt `person`)"
+
+
+def _touchpoints_suchen(k: Kontext, args: dict) -> list[str]:
+    text = (_text_arg(args, "text") or "").strip()
+    p = _person(k, args["person"]) if args.get("person") is not None else None
+    art = _art_normalisieren(args["art"]) if args.get("art") is not None else None
+    gefunden = kontakte.suchen(k.con, k.nutzer_id, text,
+                               person_id=p["id"] if p else None, art=art)
+    grenze = _grenze(args)
+    kopf = (f"{len(gefunden)} {'Touchpoint' if len(gefunden) == 1 else 'Touchpoints'} "
+            f"mit „{text}“ in der Notiz")
+    if p is not None:
+        kopf += f" bei {_kurz(p)}"
+    if art is not None:
+        kopf += f", nur {kontakte.ARTEN[art]}"
+    if len(gefunden) > grenze:
+        kopf += f" (die neuesten {grenze})"
+    if not gefunden:
+        return [kopf + "."]
+    zeilen = [kopf + ":"]
+    for t in gefunden[:grenze]:
+        wer = f"{t['person_name']} [{t['person_id']}]"
+        if t["person_archiviert_am"]:
+            wer += " (archiviert)"
+        zeilen.append(f"- {t['datum']} · {kontakte.ART_NAMEN[t['art']]} · {wer} "
+                      f"[Touchpoint {t['id']}]:\n" + _eingerueckt(_notiz_kurz(t["notiz"]), "    "))
+    return zeilen
+
+
 def _angehoerige_zeilen(k: Kontext, person_id: int) -> list[str]:
     familie = angehoerige.liste(k.con, k.nutzer_id, person_id)
     if not familie:
@@ -581,6 +616,20 @@ WERKZEUGE: dict[str, Werkzeug] = {w.name: w for w in (
         {"person": (_PERSON, _PERSON_BESCHREIBUNG, True),
          "touchpoints": ("integer", (f"Wie viele Touchpoints aus „Zuletzt besprochen“, "
                                     f"Standard {VERLAUF_VORGABE}."), False)}),
+    Werkzeug(
+        "touchpoints_suchen",
+        "Sucht in den Notizen der Touchpoints aller Personen, aktiver und archivierter "
+        "(Groß-/Kleinschreibung egal): „Wann haben wir über X gesprochen?“, „Mit wem habe ich "
+        "über X gesprochen?“. Liefert die Treffer, jüngster zuerst, je Zeile Datum, Art, Person "
+        "mit Nummer (archivierte mit „(archiviert)“), Touchpoint-Nummer und die Notiz (lange "
+        "gekürzt; ganz zeigt sie `person`). Ändert nichts.",
+        _touchpoints_suchen,
+        {"text": ("string", "Was in der Notiz stehen soll, ein Wort oder ein Teil davon.", True),
+         "person": (_PERSON, "Nur bei dieser Person. " + _PERSON_BESCHREIBUNG, False),
+         "art": ("string", "Nur Touchpoints dieser Art.", False),
+         "limit": ("integer", (f"Wie viele Zeilen, höchstens {LISTE_HOECHSTENS} "
+                              f"(Standard {LISTE_VORGABE})."), False)},
+        {"art": {"enum": list(kontakte.ARTEN)}}),
     Werkzeug(
         "wer_wartet",
         "Die drei Karten der App mit Namen, sortiert wie dort (erkaltet zuerst, dann nach "

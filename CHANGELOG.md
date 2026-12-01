@@ -5,6 +5,13 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Der Bot findet, worüber ihr gesprochen habt.** Der Bot kann jetzt in den
+  Notizen aller Touchpoints suchen und beantwortet damit Fragen wie „Wann haben
+  wir über den Umzug gesprochen?“ oder „Mit wem habe ich über das Konzert
+  gesprochen?“. Er sieht dabei Datum, Art und Person, auch bei Personen im
+  Archiv, und kann die Suche auf eine Person oder eine Art (Anruf, Treffen …)
+  beschränken. Wie bei allen Fragen ändert er dabei nichts.
+
 ## 0.2.0 (2026-11-12)
 
 Bindung lässt sich jetzt auch von einem Bot wie Claude Desktop bedienen, eine Suche ohne Treffer legt die Person gleich an, und dazu kommen die ersten Rückmeldungen aus dem Alltag: klarere Worte, die Profilnotiz gleich oben, Hell oder Dunkel nach eigener Wahl. Die Datenbank wird beim ersten Start erweitert, alle Daten bleiben erhalten.

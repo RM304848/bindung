@@ -920,7 +920,9 @@ real**, because the user asked for it.
 - **Tools, read:** `personen_suchen` (text over name, firma, ort, tag; returns
   id, name, firma, tags, Zustand, letzter Touchpoint), `person` (everything the
   Personenseite shows: fields, Zuletzt besprochen, Angehörige, Stichtage, Fällig
-  am), `wer_wartet` (the three cards with names, sorted like the app),
+  am), `touchpoints_suchen` (text in the notes of all Touchpoints, active and
+  archived persons, optionally one person or one art; newest first with date,
+  art, person and the note), `wer_wartet` (the three cards with names, sorted like the app),
   `diese_woche` (due people and Stichtage in their window), `tags`.
 - **Tools, write:** `person_anlegen` (name, optional firma, rolle, telefon,
   email, ort, herkunft, profilnotiz, tags by name, optional rough last

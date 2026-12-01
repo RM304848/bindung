@@ -85,6 +85,7 @@ Lesen (ändert nichts):
 |---|---|
 | `personen_suchen` | Personen nach Text (Name, Firma, Ort, Tag), Tag, „Noch kein Touchpoint“ oder Archiv: Nummer, Name, Firma, Tags, Zustand, letzter Touchpoint |
 | `person` | alles, was die Personenseite zeigt: Felder, Profilnotiz, Zustand, Fällig am, Zuletzt besprochen mit den Notizen, Angehörige, Stichtage |
+| `touchpoints_suchen` | sucht einen Text in den Notizen aller Touchpoints („Wann haben wir über den Umzug gesprochen?“, „Mit wem habe ich über das Konzert gesprochen?“), auch bei archivierten Personen; optional nur bei einer Person (Nummer oder eindeutiger Name) oder nur eine Art. Jüngster zuerst: Datum, Art, Person mit Nummer (archivierte mit „(archiviert)“), Nummer des Touchpoints und die Notiz, lange gekürzt |
 | `wer_wartet` | die drei Karten (Braucht Aufmerksamkeit, Erkaltet, Diese Woche) mit Namen, sortiert wie in der App |
 | `diese_woche` | wer in den nächsten sieben Tagen fällig wird und welche Stichtage im Vorlauf liegen |
 | `tags` | die Tags mit der Zahl ihrer Personen |
