@@ -57,6 +57,25 @@ Sache (Person, Kontakt, Zustand, Stichtag ...).
 - Jeder Release (Tag) bekommt vor dem Taggen einen Abschnitt in `CHANGELOG.md`,
   geschrieben fuer die Nutzer.
 
+## Nutzer, Zugang und Eigentum (Regel fuer alle Apps)
+
+Seit dem 01.12.2026 gilt fuer Nutzer, Zugang zu Apps und Eigentum an Daten
+eine gemeinsame Regel fuer rezepte, Rezeptologie, Bindung und finctl:
+`../homeserver/docs/access.md` (Repository `homeserver`). Kurz: ein
+Anmeldedienst fuer alle Apps (OIDC), Gruppen `app-bindung-user`,
+`-superuser`, `-admin`, Rechte addieren sich, jeder Datensatz gehoert einem
+Nutzer oder einer Gruppe, nichts ist sichtbar, was nicht freigegeben ist.
+
+Fuer Bindung heisst das, spaeter und in eigenen Schritten:
+- Die eigene Anmeldung (`bindung/auth.py`: Passwoerter, Sitzungen) wird
+  durch den Anmeldedienst ersetzt; `nutzer` bekommt dessen Nutzer-ID.
+- Bindung haelt Menschen, die man kennt, nicht Konten. Bindung ist nicht
+  mehr die Quelle dafuer, wer jemand in anderen Apps ist.
+- Heute gilt: keine Sicht ueber Nutzer hinweg. Teilen mit einer Gruppe
+  waere eine neue Entscheidung in `PLAN.md`, kein stiller Nebeneffekt.
+
+Bis der Anmeldedienst laeuft, aendert sich am Code nichts.
+
 ## Wo was liegt
 
 | Ort | Inhalt |
