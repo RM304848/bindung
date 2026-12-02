@@ -137,3 +137,7 @@ im Gesamtlauf.
 Vor einer Aenderung an Vorlagen oder Stylesheet in
 `docs/design_conventions.yaml` nachschlagen; eine neue Konvention kommt dort
 hinein.
+
+## Parallele Sessions
+- Memory-Repo: `~/dev/_memory/bindung` (BOARD.md, DECISIONS.md, tasks/). Rollen: `/parallel-sessions plan|work|integrate`.
+- Der Haupt-Checkout wird nicht von Hand bearbeitet (muss für `merge --ff-only` sauber bleiben).
