@@ -28,8 +28,8 @@ def serve(
     """Startet den Server (Vorgabe http://127.0.0.1:8785)."""
     import uvicorn
 
-    z = konten.zugang()
     try:
+        z = konten.zugang()
         z.check_startup(host)
     except StartupError as fehler:
         typer.echo(str(fehler), err=True)
