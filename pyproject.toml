@@ -43,7 +43,7 @@ include = ["bindung*"]
 # Vorlagen und Stylesheet im installierten Paket.
 [tool.setuptools.package-data]
 "bindung" = ["schema.sql"]
-"bindung.web" = ["vorlagen/*.html", "statisch/*"]
+"bindung.web" = ["vorlagen/*.html", "statisch/*", "texte/*.json"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
