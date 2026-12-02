@@ -9,7 +9,7 @@ import datetime as dt
 
 import pytest
 
-from bindung import angehoerige, auth, faelligkeit, kontakte, personen, stichtage
+from bindung import angehoerige, faelligkeit, kontakte, konten, personen, stichtage
 from bindung.mcp import werkzeuge
 from tests.conftest import PASSWORT
 
@@ -83,7 +83,7 @@ def test_nutzer_waehlen(con, nutzer):
     assert werkzeuge.nutzer_waehlen(con, "beispiel")["name"] == nutzer
     with pytest.raises(werkzeuge.Meldung, match=r"gibt es nicht\. Vorhanden: Beispiel"):
         werkzeuge.nutzer_waehlen(con, "Niemand")
-    auth.nutzer_anlegen(con, "Zweite", PASSWORT)
+    konten.anlegen(con, "Zweite", PASSWORT)
     with pytest.raises(werkzeuge.Meldung, match="mehrere Nutzer"):
         werkzeuge.nutzer_waehlen(con, None)
 

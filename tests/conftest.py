@@ -32,10 +32,17 @@ for _name in ("BINDUNG_SICHER", "BINDUNG_HOST", "BINDUNG_PORT", "BINDUNG_PUSH_KO
     os.environ.pop(_name, None)
 
 import pytest  # noqa: E402
+from argon2 import PasswordHasher  # noqa: E402
+from zugang import passwords as _zugang_passwoerter  # noqa: E402
 
-from bindung import auth, pfade  # noqa: E402
+from bindung import konten, pfade  # noqa: E402
 
 PASSWORT = "geheimes-passwort"
+
+# argon2 mit Absicht billig: in den Tests wuerde es die Laufzeit vervielfachen. Die Form des
+# Hashes (`$argon2id$...`) bleibt dieselbe.
+_zugang_passwoerter._hasher = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
+_zugang_passwoerter._DUMMY = _zugang_passwoerter._hasher.hash("dummy-password-for-timing")
 
 
 @pytest.fixture(autouse=True)
@@ -46,7 +53,7 @@ def daten(tmp_path, monkeypatch) -> Path:
     monkeypatch.setattr(pfade, "DB_PATH", wurzel / "bindung.db")
     monkeypatch.setattr(pfade, "VAPID_PATH", wurzel / "vapid.json")
     monkeypatch.setattr(pfade, "SICHERUNG_DIR", wurzel / "sicherung")
-    auth.fehlversuche_vergessen()
+    konten.vergessen()
     return wurzel
 
 
@@ -63,24 +70,29 @@ def con(daten):
 @pytest.fixture
 def nutzer(con) -> str:
     """Ein erfundener Nutzer; gibt seinen Namen zurueck."""
-    auth.nutzer_anlegen(con, "Beispiel", PASSWORT)
+    konten.anlegen(con, "Beispiel", PASSWORT)
     return "Beispiel"
 
 
 @pytest.fixture
-def client():
-    """Ein Testclient ohne Anmeldung."""
+def client(nutzer):
+    """Ein Testclient ohne Anmeldung (es gibt einen Nutzer, also gilt "eigene Passwoerter")."""
     from fastapi.testclient import TestClient
 
-    from bindung.web.server import app
+    from bindung.web.server import bauen
 
-    with TestClient(app, follow_redirects=False) as c:
+    with TestClient(bauen(), follow_redirects=False) as c:
         yield c
+
+
+def bremse_loesen(app) -> None:
+    """Die Wartezeit nach falschen Passwoertern zuruecksetzen (sie lebt im Speicher von zugang)."""
+    app.state.zugang._throttle._entries.clear()
 
 
 @pytest.fixture
 def angemeldet(client, nutzer):
     """Ein Testclient mit gueltiger Sitzung."""
-    antwort = client.post("/anmeldung", data={"name": nutzer, "passwort": PASSWORT})
+    antwort = client.post("/anmeldung", data={"name": nutzer, "password": PASSWORT})
     assert antwort.status_code == 303
     return client

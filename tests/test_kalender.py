@@ -9,7 +9,7 @@ import datetime as dt
 
 import pytest
 
-from bindung import angehoerige, auth, kalender, kontakte, personen, stichtage
+from bindung import angehoerige, kalender, kontakte, konten, personen, stichtage
 
 from .conftest import PASSWORT
 
@@ -384,7 +384,7 @@ def test_the_time_zone_decides_what_today_is(con, nid, anna, monkeypatch):
 # ------------------------------------------------------------ Trennung der Nutzer
 
 def test_only_the_own_people_come_along(con, nid, anna):
-    fremd = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    fremd = konten.anlegen(con, "Anderer", PASSWORT)
     bea = personen.anlegen(con, fremd, "Bea Fremd")
     stichtage.anlegen(con, fremd, bea, bezeichnung="", art="geburtstag", datum="--03-24")
     kontakt_vor(con, fremd, bea, 70)

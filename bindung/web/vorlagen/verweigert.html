@@ -1,0 +1,12 @@
+{% extends "basis.html" %}
+{% block titel %}Kein Zugang · Bindung{% endblock %}
+{% block koerper %}seite-anmeldung{% endblock %}
+{% block inhalt %}
+<main class="anmeldung">
+  <h1 class="anmeldung-titel">Kein Zugang zu Bindungs Daten</h1>
+  <p class="anmeldung-text">Dein Konto hat nicht die Rolle „Nutzer“ (Gruppe app-bindung-user). Ohne sie gibt es hier keine eigenen Daten. Wende dich an die Person, die Bindung verwaltet.</p>
+  <form method="post" action="/abmelden">
+    <button type="submit" class="knopf knopf-primaer">Abmelden</button>
+  </form>
+</main>
+{% endblock %}

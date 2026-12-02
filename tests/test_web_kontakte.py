@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from bindung import auth, kontakte, personen
+from bindung import kontakte, konten, personen
 
 from .conftest import PASSWORT
 
@@ -35,7 +35,7 @@ def nid(con, nutzer) -> int:
 
 @pytest.fixture
 def fremder(con) -> int:
-    return auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    return konten.anlegen(con, "Anderer", PASSWORT)
 
 
 def vor(tage: int) -> str:

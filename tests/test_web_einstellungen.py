@@ -13,9 +13,9 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi.testclient import TestClient
 
-from bindung import auth, einstellungen, kalender, personen
+from bindung import einstellungen, kalender, konten, personen
 
-from .conftest import PASSWORT
+from .conftest import PASSWORT, bremse_loesen
 
 JETZT = dt.datetime(2026, 11, 11, 12, 0, tzinfo=dt.UTC)
 HX = {"HX-Request": "true"}
@@ -51,7 +51,7 @@ def erinnern(**ueberschreibe) -> dict:
 
 def test_page_needs_login(client):
     antwort = client.get("/einstellungen")
-    assert antwort.status_code == 303 and antwort.headers["location"] == "/anmeldung"
+    assert antwort.status_code == 303 and antwort.headers["location"].startswith("/anmeldung")
 
 
 @pytest.mark.parametrize("pfad", ["/einstellungen/passwort", "/einstellungen/erinnern",
@@ -59,7 +59,7 @@ def test_page_needs_login(client):
                                   "/einstellungen/kalender/neu"])
 def test_every_save_needs_login(client, pfad):
     antwort = client.post(pfad, data={})
-    assert antwort.status_code == 303 and antwort.headers["location"] == "/anmeldung"
+    assert antwort.status_code == 303 and antwort.headers["location"].startswith("/anmeldung")
 
 
 def test_sidebar_links_to_the_page_and_the_page_links_back(angemeldet):
@@ -110,8 +110,7 @@ def passwort_senden(client, aktuell=PASSWORT, neu=NEUES_PASSWORT, wiederholung=N
 def test_password_change_saves_and_keeps_the_user_logged_in(angemeldet, con):
     antwort = passwort_senden(angemeldet)
     assert antwort.status_code == 200 and gespeichert(antwort.text)
-    assert auth.passwort_pruefen(NEUES_PASSWORT,
-                                 con.execute("SELECT passwort_hash FROM nutzer").fetchone()[0])
+    assert con.execute("SELECT password_hash FROM zugang_user").fetchone()[0].startswith("$argon2")
     # Weiter angemeldet, ohne dass ein neues Cookie noetig waere.
     assert angemeldet.get("/einstellungen").status_code == 200
     assert angemeldet.get("/").status_code == 200
@@ -120,7 +119,7 @@ def test_password_change_saves_and_keeps_the_user_logged_in(angemeldet, con):
 def test_password_change_ends_the_other_sessions(angemeldet, nutzer):
     zweiter = TestClient(angemeldet.app, follow_redirects=False)
     try:
-        assert zweiter.post("/anmeldung", data={"name": nutzer, "passwort": PASSWORT}
+        assert zweiter.post("/anmeldung", data={"name": nutzer, "password": PASSWORT}
                             ).status_code == 303
         assert zweiter.get("/einstellungen").status_code == 200
         passwort_senden(angemeldet)
@@ -134,43 +133,42 @@ def test_old_password_stops_working_and_the_new_one_logs_in(angemeldet, nutzer):
     passwort_senden(angemeldet)
     neu = TestClient(angemeldet.app, follow_redirects=False)
     try:
-        assert neu.post("/anmeldung", data={"name": nutzer, "passwort": PASSWORT}
+        assert neu.post("/anmeldung", data={"name": nutzer, "password": PASSWORT}
                         ).status_code == 401
-        auth.fehlversuche_vergessen()
-        assert neu.post("/anmeldung", data={"name": nutzer, "passwort": NEUES_PASSWORT}
+        bremse_loesen(angemeldet.app)
+        assert neu.post("/anmeldung", data={"name": nutzer, "password": NEUES_PASSWORT}
                         ).status_code == 303
     finally:
         neu.close()
 
 
 def test_wrong_current_password_is_rejected_and_nothing_changes(angemeldet, con):
-    vorher = con.execute("SELECT passwort_hash FROM nutzer").fetchone()[0]
+    vorher = con.execute("SELECT password_hash FROM zugang_user").fetchone()[0]
     antwort = passwort_senden(angemeldet, aktuell="falsch-falsch")
     assert antwort.status_code == 422
     assert "Das aktuelle Passwort stimmt nicht." in antwort.text
     assert not gespeichert(antwort.text)
-    assert con.execute("SELECT passwort_hash FROM nutzer").fetchone()[0] == vorher
+    assert con.execute("SELECT password_hash FROM zugang_user").fetchone()[0] == vorher
 
 
 def test_a_wrong_current_password_slows_the_next_try_down(angemeldet, nutzer):
     passwort_senden(angemeldet, aktuell="falsch-falsch")
-    assert auth.wartezeit(nutzer) > 0
     antwort = passwort_senden(angemeldet)  # diesmal richtig, aber zu frueh
     assert antwort.status_code == 422 and "Zu viele Versuche" in antwort.text
 
 
 def test_two_different_new_passwords_are_rejected(angemeldet, con):
-    vorher = con.execute("SELECT passwort_hash FROM nutzer").fetchone()[0]
+    vorher = con.execute("SELECT password_hash FROM zugang_user").fetchone()[0]
     antwort = passwort_senden(angemeldet, wiederholung="etwas-anderes-123")
     assert antwort.status_code == 422
     assert "nicht gleich" in antwort.text
-    assert con.execute("SELECT passwort_hash FROM nutzer").fetchone()[0] == vorher
+    assert con.execute("SELECT password_hash FROM zugang_user").fetchone()[0] == vorher
 
 
 def test_a_short_new_password_is_rejected(angemeldet):
     antwort = passwort_senden(angemeldet, neu="kurz")
     assert antwort.status_code == 422
-    assert f"mindestens {auth.MIN_LAENGE} Zeichen" in antwort.text
+    assert "mindestens 8 Zeichen" in antwort.text
 
 
 def test_the_form_never_echoes_a_password(angemeldet):
@@ -389,7 +387,7 @@ def test_rotating_changes_the_token_and_the_page_shows_the_new_one(angemeldet, c
 # ------------------------------------------------------------- Trennung, Telefon
 
 def test_settings_belong_to_the_user_who_saves_them(angemeldet, con, nid):
-    fremd = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    fremd = konten.anlegen(con, "Anderer", PASSWORT)
     vorher = tuple(zeile(con, fremd))
     angemeldet.post("/einstellungen/erinnern", data=erinnern(), headers=HX)
     angemeldet.post("/einstellungen/diktat", data={"diktat_sprache": "en-US"}, headers=HX)
@@ -400,7 +398,7 @@ def test_settings_belong_to_the_user_who_saves_them(angemeldet, con, nid):
 
 
 def test_the_page_never_shows_another_users_address(angemeldet, con):
-    fremd = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    fremd = konten.anlegen(con, "Anderer", PASSWORT)
     assert zeile(con, fremd)["kalender_token"] not in angemeldet.get("/einstellungen").text
 
 
@@ -485,7 +483,7 @@ def test_darstellung_lehnt_unbekannte_werte_ab(angemeldet, con, nid, wert):
 
 
 def test_darstellung_gehoert_dem_nutzer(angemeldet, con, nid):
-    anderer = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    anderer = konten.anlegen(con, "Anderer", PASSWORT)
     angemeldet.post("/einstellungen/darstellung", data={"darstellung": "hell"}, headers=HX)
     assert zeile(con, anderer)["darstellung"] == "system"
 

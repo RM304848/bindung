@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from bindung import angehoerige, auth, faelligkeit, kontakte, personen, stichtage
+from bindung import angehoerige, faelligkeit, kontakte, konten, personen, stichtage
 from bindung.web import ansicht
 
 from .conftest import PASSWORT
@@ -45,7 +45,7 @@ def ben(con, nid) -> int:
 
 @pytest.fixture
 def fremder(con) -> int:
-    return auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    return konten.anlegen(con, "Anderer", PASSWORT)
 
 
 def datum_in(tage: int, jahr: int | None = None) -> dict[str, str]:

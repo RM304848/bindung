@@ -5,6 +5,34 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+## 0.3.0 (2026-12-02)
+
+Bindung hat jetzt dieselbe Anmeldung wie die anderen Apps zu Hause, du kannst deine Daten mitnehmen, und die App sagt es ehrlich, wenn der Server gerade nicht erreichbar ist. Die Datenbank wird beim ersten Start erweitert, alle Daten und Passwörter bleiben erhalten.
+
+- **Neue Anmeldung.** Bindung benutzt jetzt dieselbe Anmeldung wie die anderen Apps
+  zu Hause. Beim allerersten Öffnen einer neuen Bindung fragt ein Startbildschirm,
+  ob die App **ohne Anmeldung** (nur auf diesem Computer) oder mit **eigenen
+  Passwörtern** laufen soll; das lässt sich unter „Einstellungen › Anmeldung“
+  ändern. Auf dem Heimserver meldest du dich später mit Pocket ID an (Passkey,
+  Face ID); das stellt der Server ein, nicht die App.
+- **Nichts geht verloren.** Wer Bindung schon benutzt, behält Namen, Passwort und
+  alle Daten. Einmal musst du dich neu anmelden, mit dem alten Passwort; danach
+  wird es von selbst sicherer abgelegt. Vor dem Umbau legt Bindung eine Kopie der
+  Datenbank in den Ordner „sicherung“ im Datenordner. Die älteste Person ist
+  danach auch Verwalterin (Anmeldeart ändern); die Verwaltung gibt aber keinen
+  Zugriff auf fremde Daten.
+- **Deine Daten mitnehmen.** Unter „Einstellungen › Meine Daten“ lädst du alles
+  herunter, was zu dir gehört (Personen, Touchpoints, Angehörige, Stichtage), in
+  einer Datei. Die geheime Kalenderadresse und die Schlüssel deiner Geräte sind
+  nicht darin. Auf der Kommandozeile: `bindung nutzer exportieren`.
+- **Konto entfernen.** `bindung nutzer entfernen <name>` löscht eine Person samt
+  allen ihren Daten, aber nur mit einer vorher erstellten Exportdatei und der
+  Bestätigung mit dem Namen. Der letzte Verwalter lässt sich nicht entfernen.
+  Wird ein Konto nur gesperrt, bleiben die Daten erhalten.
+- **Kleine Änderungen.** Ohne Anmeldung gibt es keinen „Abmelden“-Knopf. Die
+  Sitzung läuft 30 Tage ab der Anmeldung und wird nicht mehr bei jeder Benutzung
+  verlängert. Das Passwort ändern geht nur mit eigenen Passwörtern.
+
 - **Server nicht erreichbar.** Läuft der Rechner mit Bindung gerade nicht, oder ist
   das Telefon nicht im Heimnetz, zeigt die installierte App jetzt „Bindung ist gerade
   nicht erreichbar“ mit „Erneut versuchen“ statt einer Fehlerseite des Browsers.

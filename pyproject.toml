@@ -16,11 +16,12 @@ dependencies = [
     "jinja2>=3.1",
     "python-multipart>=0.0.9",   # FastAPI-Formulare (Anmeldung)
     "pywebpush>=2.0",            # Push mit VAPID
+    "zugang==0.2.0",             # Anmeldung; gebautes Paket in vendor/ (docs/release.md)
     "pyobjc-framework-Cocoa>=10; sys_platform == 'darwin'",  # Symbol in der Menueleiste
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6", "httpx>=0.27"]  # httpx: FastAPI TestClient
+dev = ["pytest>=8.0", "ruff>=0.6", "httpx>=0.27", "respx>=0.22"]  # httpx: TestClient; respx: falscher Pocket-ID-Dienst
 # Nur fuer die Mac-App (werkzeuge/paket/bauen.sh).
 paket = ["pyinstaller>=6.0"]
 

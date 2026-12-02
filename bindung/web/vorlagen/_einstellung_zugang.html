@@ -1,0 +1,31 @@
+{# Einstellungen: Art der Anmeldung. Nur für die Rolle „Verwalter“; mit Pocket ID steht sie auf dem Server. #}
+{% if s_zugang.verwalter %}
+<section id="einstellung-zugang" class="einstellung" aria-labelledby="einstellung-zugang-titel">
+  <h2 id="einstellung-zugang-titel" class="einstellung-titel">Anmeldung</h2>
+  {% if s_zugang.modus == "pocket-id" %}
+  <p class="hilfe">Die Anmeldung läuft über Pocket ID. Das stellt der Server ein, nicht diese Seite.</p>
+  {% else %}
+  <form class="formular" method="post" action="/einstellungen/zugang/modus" hx-post="/einstellungen/zugang/modus" hx-target="#einstellung-zugang" hx-swap="outerHTML">
+    {% if s_zugang.meldung %}<p class="meldung meldung-fehler" role="alert">{{ s_zugang.meldung }}</p>{% endif %}
+    <fieldset class="gruppe">
+      <legend>Wie meldet man sich an?</legend>
+      <div class="segmente">
+        <label class="segment"><input type="radio" name="modus" value="none"{% if s_zugang.modus == "none" %} checked{% endif %}><span>Ohne Anmeldung</span></label>
+        <label class="segment"><input type="radio" name="modus" value="local"{% if s_zugang.modus == "local" %} checked{% endif %}><span>Eigene Passwörter</span></label>
+      </div>
+      <p class="hilfe">Ohne Anmeldung: Jeder, der diesen Computer benutzt, kann die App öffnen; geht nur mit einer einzigen Person. Eigene Passwörter: Jede Person hat ihr eigenes Passwort.</p>
+    </fieldset>
+    {% if s_zugang.modus == "none" %}
+    <div class="feld">
+      <label for="zugang-passwort">Passwort (nur beim Wechsel zu eigenen Passwörtern)</label>
+      <input type="password" id="zugang-passwort" name="passwort" autocomplete="new-password" minlength="8">
+    </div>
+    {% endif %}
+    <div class="einstellung-fuss">
+      <button type="submit" class="knopf knopf-primaer">Speichern</button>
+      <span class="speicherstatus" role="status">{% if s_zugang.gespeichert %}Gespeichert{% endif %}</span>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endif %}

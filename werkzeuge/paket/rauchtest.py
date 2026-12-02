@@ -72,17 +72,20 @@ def pruefen() -> int:
 
     status, kopf, _ = _holen("/healthz")
     ok(status == 200, f"/healthz: {status}")
-    # Erster Start: noch kein Nutzer, die Anmeldung fuehrt zum Einrichten.
-    status, kopf, _ = _holen("/anmeldung")
-    ok(status == 303 and kopf.get("location") == "/einrichten", f"/anmeldung: {status}")
+    # Erster Start: noch keine Anmeldeart gewaehlt, alles fuehrt zum Startbildschirm (zugang).
+    status, kopf, _ = _holen("/")
+    ok(status == 303 and kopf.get("location", "").startswith("/einrichten"), f"/: {status}")
     status, _, text = _holen("/einrichten")
-    ok(status == 200 and "Einrichten" in text.decode(), f"/einrichten: {status}")
-    status, kopf, _ = _holen("/einrichten", methode="POST",
-                             daten={"name": NAME, "passwort": PASSWORT, "wiederholung": PASSWORT})
-    ok(status == 303 and "set-cookie" in {k.lower() for k in kopf}, f"Einrichten: {status}")
+    ok(status == 200 and "Willkommen" in text.decode(), f"/einrichten: {status}")
+    status, _, _ = _holen("/einrichten", methode="POST",
+                          daten={"mode": "local", "name": NAME, "password": PASSWORT})
+    ok(status == 303, f"Einrichten: {status}")
+    status, kopf, _ = _holen("/anmeldung", methode="POST",
+                             daten={"name": NAME, "password": PASSWORT})
+    ok(status == 303 and "set-cookie" in {k.lower() for k in kopf}, f"Anmelden: {status}")
     cookie = kopf.get("Set-Cookie", kopf.get("set-cookie", "")).split(";")[0]
-    # Danach ist die Seite zu: es gibt jetzt einen Nutzer.
-    ok(_holen("/einrichten")[0] == 404, "/einrichten blieb offen")
+    # Danach ist der Startbildschirm zu: die Anmeldeart ist gewaehlt.
+    ok(_holen("/einrichten")[0] in (303, 403), "/einrichten blieb offen")
 
     status, _, seite = _holen("/", cookie=cookie)
     html = seite.decode("utf-8", "replace")
@@ -185,7 +188,7 @@ def main() -> None:
             _erwarte((daten / "bindung.db").exists(), "Die Datenbank liegt nicht im Datenordner.")
             # Beenden braucht eine Sitzung; `pruefen` gibt ihren Cookie nicht heraus: neu anmelden.
             status, kopf, _ = _holen("/anmeldung", methode="POST",
-                                     daten={"name": NAME, "passwort": PASSWORT})
+                                     daten={"name": NAME, "password": PASSWORT})
             cookie = kopf.get("Set-Cookie", kopf.get("set-cookie", "")).split(";")[0]
             _erwarte(status == 303 and cookie, f"Anmeldung: {status}")
             _erwarte(_holen("/api/beenden", methode="POST", daten={}, cookie=cookie)[0] == 200,

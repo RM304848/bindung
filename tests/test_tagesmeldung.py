@@ -106,9 +106,9 @@ def test_exactly_three_names_have_no_ellipsis(con, nid):
 
 
 def test_other_users_people_do_not_count(con, nid):
-    from bindung import auth
+    from bindung import konten
 
-    fremd = auth.nutzer_anlegen(con, "Anderer", "geheimes-passwort")
+    fremd = konten.anlegen(con, "Anderer", "geheimes-passwort")
     person(con, fremd, "Fremde Person", 200)
     assert tagesmeldung.bauen(con, nid, HEUTE) is None
     assert tagesmeldung.bauen(con, fremd, HEUTE).wartende == 1

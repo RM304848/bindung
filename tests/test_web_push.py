@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from bindung import auth, kontakte, personen, push, tagesmeldung
+from bindung import kontakte, konten, personen, push, tagesmeldung
 
 from .conftest import PASSWORT
 from .test_push import ENDPUNKT, Webpush, antwort, browser_schluessel
@@ -63,7 +63,7 @@ def abo_anlegen(con, nid: int, endpunkt: str = ENDPUNKT) -> None:
     ("get", "/einstellungen/benachrichtigungen")])
 def test_everything_but_the_worker_needs_login(client, methode, pfad):
     antwort_ = getattr(client, methode)(pfad)
-    assert antwort_.status_code == 303 and antwort_.headers["location"] == "/anmeldung"
+    assert antwort_.status_code == 303 and antwort_.headers["location"].startswith("/anmeldung")
 
 
 def test_the_public_key_is_served(angemeldet):
@@ -109,7 +109,7 @@ def test_a_body_that_is_not_json_is_refused(angemeldet):
 
 
 def test_one_user_neither_counts_nor_removes_the_others_browsers(angemeldet, con, nid):
-    anderer = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    anderer = konten.anlegen(con, "Anderer", PASSWORT)
     abo_anlegen(con, anderer, "https://push.example.test/anderer")
     abo_anlegen(con, nid)
     assert "<strong>1</strong>" in angemeldet.get("/einstellungen").text
@@ -176,7 +176,7 @@ def test_dismissing_without_script_goes_back_to_the_start(angemeldet, con, nid):
 
 
 def test_dismissal_belongs_to_the_user(angemeldet, con, nid):
-    anderer = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    anderer = konten.anlegen(con, "Anderer", PASSWORT)
     angemeldet.post("/hinweis/weggeklickt", headers=HX)
     assert not tagesmeldung.hinweis_weggeklickt(con, anderer, HEUTE)
 
@@ -250,7 +250,7 @@ def test_the_test_message_goes_to_every_browser(angemeldet, con, nid, ersatz):
 
 
 def test_the_test_message_goes_only_to_the_own_browsers(angemeldet, con, nid, ersatz):
-    anderer = auth.nutzer_anlegen(con, "Anderer", PASSWORT)
+    anderer = konten.anlegen(con, "Anderer", PASSWORT)
     abo_anlegen(con, anderer, "https://push.example.test/anderer")
     abo_anlegen(con, nid)
     angemeldet.post("/push/test", headers=HX)

@@ -69,7 +69,7 @@ def test_every_exception_is_listed_as_open():
 
 
 def test_there_are_templates_and_a_stylesheet_to_check():
-    assert {v.name for v in _vorlagen()} >= {"basis.html", "anmeldung.html", "start.html",
+    assert {v.name for v in _vorlagen()} >= {"basis.html", "login.html", "start.html",
                                              "_personenseite.html", "_liste.html"}
     assert CSS.exists()
 

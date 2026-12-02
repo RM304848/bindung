@@ -13,6 +13,11 @@ WORKDIR /app
 COPY requirements.lock ./
 RUN pip install --no-deps -r requirements.lock
 
+# Die gemeinsame Anmeldung (zugang) als gebautes Paket, genau diese Version; die Pruefsumme
+# steht in vendor/SHA256SUMS und wird hier geprueft.
+COPY vendor ./vendor
+RUN cd vendor && sha256sum -c SHA256SUMS && pip install --no-deps ./zugang-*.whl
+
 # Dann die App selbst, ohne etwas ausserhalb der Sperrliste nachzuladen.
 COPY pyproject.toml LICENSE.md ./
 COPY bindung ./bindung

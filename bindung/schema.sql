@@ -33,15 +33,8 @@ CREATE TABLE IF NOT EXISTS nutzer (
     erstellt_am           TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
-CREATE TABLE IF NOT EXISTS sitzung (
-    id             INTEGER PRIMARY KEY,
-    nutzer_id      INTEGER NOT NULL REFERENCES nutzer (id) ON DELETE CASCADE,
-    -- SHA-256 des Tokens im Cookie: die Datenbank hat nie den Token selbst.
-    token_hash     TEXT    NOT NULL UNIQUE,
-    erstellt_am    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-    laeuft_ab_am   TEXT    NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_sitzung_nutzer ON sitzung (nutzer_id);
+-- Die Tabelle `sitzung` gab es bis Version 3 (eigene Anmeldung); Sitzungen haelt jetzt zugang.
+-- Migration 4 loescht sie, wo sie noch da ist.
 
 CREATE TABLE IF NOT EXISTS person (
     id              INTEGER PRIMARY KEY,

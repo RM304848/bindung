@@ -1,0 +1,9 @@
+{% extends "basis.html" %}
+{% block titel %}{{ title }} · Bindung{% endblock %}
+{% block koerper %}seite-anmeldung{% endblock %}
+{% block inhalt %}
+<main class="anmeldung">
+  <h1 class="anmeldung-titel">{{ title }}</h1>
+  <p class="anmeldung-text">{{ message }}</p>
+</main>
+{% endblock %}

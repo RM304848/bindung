@@ -28,10 +28,10 @@ from pathlib import Path
 
 from bindung import (
     angehoerige,
-    auth,
     db,
     faelligkeit,
     kontakte,
+    konten,
     personen,
     stichtage,
     tagesmeldung,
@@ -111,7 +111,7 @@ def nutzer_waehlen(con: sqlite3.Connection, name: str | None) -> sqlite3.Row:
 
     Wirft `Meldung` mit dem Satz, der dem Menschen sagt, was zu tun ist.
     """
-    alle = auth.nutzer_liste(con)
+    alle = konten.liste(con)
     if not alle:
         raise Meldung("Es gibt noch keinen Nutzer. Lege einen an: bindung nutzer anlegen <name>")
     namen = ", ".join(z["name"] for z in alle)

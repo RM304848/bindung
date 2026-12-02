@@ -33,8 +33,7 @@ Sache (Person, Kontakt, Zustand, Stichtag ...).
   Die Wurzel ist der Datenordner (`bindung ort`), `BINDUNG_DATEN` stellt ihn
   um. `tests/test_pfade.py` haelt die Zahl der eigenen Pfade auf null.
 - Containertauglich von Anfang an: `BINDUNG_HOST` (Vorgabe `127.0.0.1`),
-  `BINDUNG_PORT` (Vorgabe `8785`), `BINDUNG_SICHER=1` macht das Cookie
-  `Secure`, `BINDUNG_PUSH_KONTAKT` ist der `sub` der Push-Schluessel
+  `BINDUNG_PORT` (Vorgabe `8785`), `BINDUNG_SICHER=1` sagt der Seite "Adresse zum Kopieren", dass https davorsteht (das Cookie von zugang wird mit `BINDUNG_PUBLIC_URL=https://...` `Secure`), `BINDUNG_PUSH_KONTAKT` ist der `sub` der Push-Schluessel
   (Vorgabe `mailto:bindung@localhost`), `BINDUNG_TAGESAUFGABE=0` schaltet die
   Tagesaufgabe aus. Nichts im Code darf einen Mac voraussetzen; nur die Mac-App
   (`starter.py`, `menueleiste.py`, `werkzeuge/paket/`) darf es, und sie importiert
@@ -44,7 +43,7 @@ Sache (Person, Kontakt, Zustand, Stichtag ...).
   Es gibt keine Sicht ueber Nutzer hinweg.
 - Zeiten stehen als UTC-Text in der Datenbank, Tage als ISO-Tag in der
   Zeitzone des Nutzers (Vorgabe Europe/Berlin).
-- Eine Schemaaenderung ist ein neuer Eintrag in `db.MIGRATIONEN`, nicht eine
+- Eine Schemaaenderung ist ein neuer Eintrag in `db.MIGRATIONEN` (SQL-Text oder eine Funktion; eine Funktion laeuft in einer Transaktion), nicht eine
   Aenderung an `schema.sql` allein.
 - Code, Kommentare, Vorlagen, CLI-Text und Commit-Nachrichten sind deutsch;
   im Code ASCII-Umlaute (ae/oe/ue), in Vorlagen und Oberflaechentexten echte.
@@ -66,15 +65,20 @@ Anmeldedienst fuer alle Apps (OIDC), Gruppen `app-bindung-user`,
 `-superuser`, `-admin`, Rechte addieren sich, jeder Datensatz gehoert einem
 Nutzer oder einer Gruppe, nichts ist sichtbar, was nicht freigegeben ist.
 
-Fuer Bindung heisst das, spaeter und in eigenen Schritten:
-- Die eigene Anmeldung (`bindung/auth.py`: Passwoerter, Sitzungen) wird
-  durch den Anmeldedienst ersetzt; `nutzer` bekommt dessen Nutzer-ID.
-- Bindung haelt Menschen, die man kennt, nicht Konten. Bindung ist nicht
-  mehr die Quelle dafuer, wer jemand in anderen Apps ist.
-- Heute gilt: keine Sicht ueber Nutzer hinweg. Teilen mit einer Gruppe
-  waere eine neue Entscheidung in `PLAN.md`, kein stiller Nebeneffekt.
-
-Bis der Anmeldedienst laeuft, aendert sich am Code nichts.
+Fuer Bindung heisst das (umgesetzt am 02.12.2026, Version 0.3.0):
+- Die Anmeldung kommt aus dem Paket `zugang` (`vendor/`): drei Arten (ohne
+  Anmeldung, eigene Passwoerter, Pocket ID per `BINDUNG_LOGIN=pocket-id`).
+  `nutzer.zugang_id` ist zugangs UUID; Bindungs ganzzahlige `nutzer.id` bleibt der
+  Schluessel der Daten (`nutzer_id`). Rollen: `user` und `admin`, kein `superuser`
+  (Bindung teilt nichts). `admin` verwaltet, liest nie fremde Daten.
+- Bindung haelt Menschen, die man kennt, nicht Konten. Bindung ist nicht mehr die
+  Quelle dafuer, wer jemand in anderen Apps ist.
+- Es gibt keine Sicht ueber Nutzer hinweg. Teilen mit einer Gruppe waere eine neue
+  Entscheidung in `PLAN.md`, kein stiller Nebeneffekt.
+- Jede Tabelle hat einen Besitzer (`nutzer_id`); `tests/test_zugriff.py` haelt das fest
+  (SQLite kennt keine Row-Level-Security, das ersetzen Filter plus Zugriffsfunktion).
+- zugang aktualisieren: neues Paket in `vendor/` legen, `SHA256SUMS` und die Version in
+  `pyproject.toml` anpassen, `requirements.lock` neu erzeugen.
 
 ## Wo was liegt
 
@@ -82,7 +86,10 @@ Bis der Anmeldedienst laeuft, aendert sich am Code nichts.
 |---|---|
 | `bindung/pfade.py` | die eine Wurzel und alle Pfade daraus |
 | `bindung/db.py`, `schema.sql` | Verbindung (`verbinden()` ist der einzige Weg), Schema, Migrationen |
-| `bindung/auth.py` | Nutzer, scrypt-Passwoerter, Sitzungen, Fehlversuche, Cookie-Optionen |
+| `bindung/konten.py` | die Verbindung zu zugang: `zugang()`, Nutzerzeile je Anmeldung (`fuer_identitaet`), `anlegen`, `entfernen`, Uebernahme der alten Nutzer (Migration 3), Pruefung der alten scrypt-Hashes |
+| `bindung/zugriff.py` | die eine Zugriffsfunktion `darf(identitaet, aktion, besitzer=)` und `nutzer_fuer`; verweigert ist die Vorgabe |
+| `bindung/export.py` | alle Daten eines Nutzers als Dokument (Gehen, access.md Punkt 7) |
+| `vendor/` | das gebaute Paket `zugang` (Wheel + `SHA256SUMS`); Docker installiert es von dort |
 | `bindung/personen.py` | Personen und Tags als Funktionen auf der Verbindung (Suche, Archiv, "Mehrere hinzufuegen") |
 | `bindung/kontakte.py` | Kontakte als Funktionen: eintragen (loescht den naechsten Termin, keine Zukunft), `schaetzung_eintragen`, aendern, loeschen, Zuletzt besprochen, letzte Notizen, `suchen` (Text in den Notizen ueber alle Personen) |
 | `bindung/angehoerige.py` | Angehoerige als Funktionen: anlegen, aendern, loeschen, verknuepfen und entknuepfen mit Gegenstueck (umgekehrte Rolle), Geburtstag als Stichtag mitgefuehrt, Auswahl der verknuepfbaren Personen |
@@ -93,12 +100,12 @@ Bis der Anmeldedienst laeuft, aendert sich am Code nichts.
 | `bindung/tagesmeldung.py` | die Tagesmeldung als reine Regeln: `bauen(con, nutzer_id, heute)` gibt Titel, Zeilen, Ziel (`/?karte=...`) und Nutzlast oder `None`; `hinweis` und `hinweis_wegklicken` (einmal am Tag, `digest_protokoll`) |
 | `bindung/push.py` | VAPID-Schluessel (erzeugt beim ersten Bedarf, `pfade.VAPID_PATH` = `vapid.json` im Datenordner, Modus 0600; `BINDUNG_PUSH_KONTAKT` setzt den `sub`), Abos (`abo_speichern`, `abo_loeschen`, nur https-Endpunkte mit Namen) und `senden` ueber `pywebpush.webpush` (404/410 loescht das Abo, sonst nur Protokoll) |
 | `bindung/tagesaufgabe.py` | `tick(con, jetzt)` (je Nutzer: Uhrzeit erreicht, Tag in `digest_protokoll` beansprucht, senden) und die Schleife im Server (`laufen()`, jede Minute); `BINDUNG_TAGESAUFGABE=0` schaltet sie aus, die Tests tun das |
-| `bindung/cli.py` | Typer: `serve`, `app`, `mcp`, `ort`, `nutzer anlegen/passwort/liste` |
+| `bindung/cli.py` | Typer: `serve`, `app`, `mcp`, `ort`, `nutzer anlegen/passwort/liste/verknuepfen/exportieren/entfernen` |
 | `bindung/mcp/protokoll.py` | MCP ueber stdio ohne Bibliothek (nach finctl): JSON-RPC 2.0, eine Zeile je Nachricht, `initialize`, `tools/list`, `tools/call`, `resources/list`, `resources/read`; ein Werkzeugfehler ist `isError`, stdout waehrend eines Aufrufs geht nach stderr; `laufen(ein, aus, nutzer)` |
 | `bindung/mcp/werkzeuge.py` | die Werkzeuge (lesen: `personen_suchen`, `person`, `touchpoints_suchen`, `wer_wartet`, `diese_woche`, `tags`; schreiben: `person_anlegen`, `touchpoint_eintragen`, `profilnotiz_setzen`, `stichtag_anlegen`) und Ressourcen (`bindung://glossar`, `bindung://heute`); nur ueber die Funktionen der Seiten, nie SQL; `nutzer_waehlen`, `aufrufen`, `Meldung` |
 | `bindung/starter.py` | die Mac-App und `bindung app`: Server auf `127.0.0.1:8788` ohne Neuladen, Browser oeffnen; antwortet dort schon Bindung, nur der Browser; laeuft `bindung serve` mit denselben Daten, bleibt die Tagesaufgabe aus; setzt `basis.BEENDEN` |
 | `bindung/menueleiste.py` | Symbol in der Menueleiste (pyobjc, nur macOS): Bindung oeffnen, Datenordner zeigen, Beenden; Bild `statisch/symbol-menue.png` als Vorlage |
-| `bindung/web/server.py` | App, Tuer (Sitzungspruefung), Anmeldung und Abmeldung, `/einrichten` (erster Nutzer, nur in der Mac-App und nur solange es keinen gibt) |
+| `bindung/web/server.py` | `bauen()`: App und Tuer (fragt `z.require` und `zugriff.nutzer_fuer`); Anmeldung, Startbildschirm und Abmeldung kommen von zugang, mit Bindungs Seiten `login.html`, `setup.html`, `denied.html` |
 | `bindung/web/basis.py` | Vorlagen, Verbindung und Nutzer der Anfrage, offene Pfade, Filter (`datum_de`, `vor_datum`), `palette()` (Farben aus `stil.css`), Manifest, `BEENDEN`, `nur_eigener_ursprung` |
 | `bindung/web/ansicht.py` | die Ansicht in der Adresse (`?tag=&filter=&karte=&suche=&person=`), Kontext fuer Seitenleiste, Karten und Liste, die Teile-Helfer (`antwort`, `aktualisierung`, `spalte_bauen`); `stichtag_personen` (Personen mit Stichtag im Vorlauf, die Karte "Diese Woche"), `familie_teile` (Angehoerige und Stichtage zusammen neu zeichnen) |
 | `bindung/web/routen/` | je Seitengruppe ein Router (`anwendung.py`: `/healthz`, `/manifest.webmanifest`, `POST /api/beenden` nur in der Mac-App; `personen.py`: Seite, Liste, Personenseite, Tags; `kontakte.py`: Blatt Kontakt eintragen, Zuletzt besprochen; `angehoerige.py`: Abschnitt Angehoerige und die Auswahl beim Verknuepfen; `stichtage.py`: Abschnitt Stichtage; `kalender.py`: `/kalender/<geheimnis>.ics` offen, `/kalender/herunterladen` mit Anmeldung; `einstellungen.py`: Seite `/einstellungen`, je Abschnitt ein Formular; `push.py`: `/push/schluessel`, `/push/abo`, `/push/test`, `/sw.js` offen, `/hinweis/weggeklickt`) |
