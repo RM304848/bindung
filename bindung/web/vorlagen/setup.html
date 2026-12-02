@@ -19,15 +19,15 @@
       <p class="hilfe">Jede Person hat ein eigenes Passwort und sieht nur die eigenen Daten. Gut für gemeinsam genutzte Computer oder mehrere Personen.</p>
     </fieldset>
     <p class="hilfe">Nur für eigene Passwörter:</p>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="name">Name</label>
       <input type="text" id="name" name="name" autocomplete="username" autocapitalize="none">
     </div>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="passwort">Passwort (mindestens {{ min_length }} Zeichen)</label>
       <input type="password" id="passwort" name="password" autocomplete="new-password" minlength="{{ min_length }}">
     </div>
-    <button type="submit" class="knopf knopf-primaer">Weiter</button>
+    <button type="submit" class="gf-knopf gf-knopf--haupt">Weiter</button>
   </form>
 </main>
 {% endblock %}

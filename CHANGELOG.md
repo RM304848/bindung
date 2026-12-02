@@ -5,6 +5,23 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+## 0.4.0 (2026-12-02)
+
+Bindung sieht jetzt aus wie die anderen Apps zu Hause und ist standardmäßig dunkel. Die Datenbank bleibt unverändert, alle Daten bleiben erhalten.
+
+- **Neues Aussehen.** Bindung benutzt dasselbe Design wie die übrigen Apps: ruhige
+  Farben, runde Karten, einheitliche Knöpfe.
+- **Dunkel ist die Vorgabe.** Oben rechts im Menü (dein Konto) wählst du **Dunkel**,
+  **Hell** oder **System**. Die Wahl gilt jetzt für alle Apps zu Hause auf diesem
+  Gerät, nicht mehr für Bindung allein; in „Einstellungen“ gibt es dafür keinen
+  eigenen Abschnitt mehr.
+- **Leiste unten auf dem Telefon.** Personen, Diese Woche, Neu und Einstellungen
+  erreichst du mit einem Tipp; am Computer steht dieselbe Auswahl links in der
+  Seitenleiste. Auf einer Person bringt dich der Pfeil oben links zurück zur Liste.
+- **Direkt zu „Neu“ und „Diese Woche“.** Wenn du Bindung auf dem Home-Bildschirm
+  hast, öffnet langes Drücken auf das Symbol diese beiden Seiten direkt.
+- **Wie bisher.** Die Tagesmeldung als Benachrichtigung funktioniert unverändert.
+
 ## 0.3.0 (2026-12-02)
 
 Bindung hat jetzt dieselbe Anmeldung wie die anderen Apps zu Hause, du kannst deine Daten mitnehmen, und die App sagt es ehrlich, wenn der Server gerade nicht erreichbar ist. Die Datenbank wird beim ersten Start erweitert, alle Daten und Passwörter bleiben erhalten.

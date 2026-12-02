@@ -8,6 +8,7 @@ import struct
 from pathlib import Path
 
 import pytest
+from gefuehl import tokens
 
 from bindung import tagesmeldung
 from bindung.web import basis
@@ -15,17 +16,11 @@ from bindung.web.routen import anwendung
 
 WURZEL = Path(__file__).resolve().parent.parent
 STATISCH = WURZEL / "bindung" / "web" / "statisch"
-CSS = (STATISCH / "stil.css").read_text(encoding="utf-8")
 
 
-def _css_farben(dunkel: bool) -> dict[str, str]:
-    """Die Farben aus stil.css, unabhaengig von `basis.palette` gelesen."""
-    css = re.sub(r"/\*.*?\*/", " ", CSS, flags=re.S)
-    if dunkel:
-        block = re.search(r"prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^{}]*)\}", css).group(1)
-    else:
-        block = re.search(r":root\s*\{([^{}]*)\}", css).group(1)
-    return dict(re.findall(r"--([\w-]+):\s*(#[0-9a-f]{6});", block))
+def _farben(modus: str) -> dict[str, str]:
+    """Die Farben von gefuehl (`Dunkel` oder `Hell`): dort stehen sie, nicht in Bindung."""
+    return tokens.MODES[modus]
 
 
 def _png_kante(pfad: Path) -> tuple[int, int, int]:
@@ -56,16 +51,22 @@ def test_the_manifest_is_open_and_valid_json(client):
     assert manifest["display"] == "standalone" and manifest["lang"] == "de"
 
 
-def test_the_manifest_colours_come_from_the_palette(client):
+def test_the_manifest_colours_come_from_gefuehl(client):
     manifest = client.get("/manifest.webmanifest").json()
-    assert manifest["background_color"] == _css_farben(False)["grund"]
-    assert manifest["theme_color"] == _css_farben(False)["grund"]
+    assert manifest["background_color"] == _farben("Dunkel")["grund"]
+    assert manifest["theme_color"] == _farben("Dunkel")["grund"]
 
 
-def test_the_palette_helper_reads_both_themes():
-    assert basis.palette()["hell"]["akzent"] == _css_farben(False)["akzent"]
-    assert basis.palette()["dunkel"]["akzent"] == _css_farben(True)["akzent"]
-    assert basis.palette()["hell"]["grund"] != basis.palette()["dunkel"]["grund"]
+def test_the_manifest_has_the_main_pages_as_shortcuts(client):
+    kurzwege = client.get("/manifest.webmanifest").json()["shortcuts"]
+    assert [(k["name"], k["url"]) for k in kurzwege] == [
+        ("Personen", "/"), ("Diese Woche", "/?karte=woche"), ("Neu", "/?neu=1"),
+        ("Einstellungen", "/einstellungen")]
+
+
+def test_every_shortcut_is_a_page_that_exists(angemeldet):
+    for k in angemeldet.get("/manifest.webmanifest").json()["shortcuts"]:
+        assert angemeldet.get(k["url"]).status_code == 200, k["url"]
 
 
 def test_the_manifest_icons_exist_and_are_served(client):
@@ -94,9 +95,9 @@ def test_the_icon_files_are_the_sizes_the_pages_promise():
     assert b"tRNS" not in daten
 
 
-def test_the_svg_symbol_uses_the_accent_of_the_stylesheet():
+def test_the_svg_symbol_uses_the_accent_of_gefuehl():
     svg = (STATISCH / "symbol.svg").read_text(encoding="utf-8")
-    assert _css_farben(False)["akzent"] in svg and _css_farben(True)["akzent"] in svg
+    assert _farben("Hell")["akzent"] in svg and _farben("Dunkel")["akzent"] in svg
     assert "<text" not in svg
 
 
@@ -134,37 +135,24 @@ def _kopf_pruefen(html: str) -> None:
             in kopf)
     assert (f'rel="apple-touch-icon" href="/statisch/symbol-180.png?v={kennung("symbol-180.png")}"'
             in kopf)
-    assert f'rel="manifest" href="{basis.manifest_adresse()}"' in kopf
-    assert re.search(r'href="/manifest\.webmanifest\?v=[0-9a-f]{10}"', kopf)
-    assert '<meta name="apple-mobile-web-app-capable" content="yes">' in kopf
-    assert '<meta name="apple-mobile-web-app-title" content="Bindung">' in kopf
+    assert re.search(r'href="/gefuehl/static/gefuehl\.css\?v=[0-9a-f]{8}"', kopf)
+    assert f'href="/statisch/bindung.css?v={kennung("bindung.css")}"' in kopf
 
 
-def test_the_login_page_carries_the_icon_manifest_and_theme_links(client):
+def test_the_login_page_carries_the_icon_and_stylesheets(client):
     _kopf_pruefen(client.get("/anmeldung").text)
 
 
 def test_the_app_page_carries_the_icon_manifest_and_theme_links(angemeldet):
-    _kopf_pruefen(angemeldet.get("/").text)
-
-
-def test_the_theme_colour_is_set_for_light_and_dark_from_the_palette(client):
-    kopf = _kopf(client.get("/anmeldung").text)
-    hell, dunkel = _css_farben(False)["grund"], _css_farben(True)["grund"]
-    for farbe, thema in ((hell, "light"), (dunkel, "dark")):
-        assert (f'<meta name="theme-color" content="{farbe}" '
-                f'media="(prefers-color-scheme: {thema})">') in kopf
-
-
-def test_the_manifest_link_follows_the_manifest(monkeypatch):
-    """Der Fingerabdruck haengt am Inhalt: ein anderes Manifest, eine andere Adresse."""
-    vorher = basis.manifest_adresse()
-    basis.manifest_adresse.cache_clear()
-    monkeypatch.setattr(basis, "manifest", lambda: {"name": "Anders"})
-    try:
-        assert basis.manifest_adresse() != vorher
-    finally:
-        basis.manifest_adresse.cache_clear()
+    html = angemeldet.get("/").text
+    _kopf_pruefen(html)
+    kopf = _kopf(html)
+    assert 'rel="manifest" href="/manifest.webmanifest"' in kopf
+    assert '<meta name="apple-mobile-web-app-capable" content="yes">' in kopf
+    assert '<meta name="apple-mobile-web-app-title" content="Bindung">' in kopf
+    for modus, farbe in (("Hell", "light"), ("Dunkel", "dark")):
+        assert (f'<meta name="theme-color" content="{_farben(modus)["grund"]}" '
+                f'media="(prefers-color-scheme: {farbe})">') in kopf
 
 
 # ---------------------------------------------------------------- Lebenszeichen

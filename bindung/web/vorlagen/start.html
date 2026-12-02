@@ -1,9 +1,7 @@
-{% extends "basis.html" %}
-{% block titel %}Bindung{% endblock %}
-{% block koerper %}seite-start{% endblock %}
+{% extends "rahmen.html" %}
 {% block inhalt %}
 {% if hinweis %}{% include "_hinweis.html" %}{% endif %}
-<div class="app" id="app" data-ansicht="{{ spalte }}">
+<div class="app" id="app" data-ansicht="{{ spalte }}" data-diktat-sprache="{{ nutzer.diktat_sprache }}">
   {% include "_seitenleiste.html" %}
   {% include "_liste.html" %}
   {{ pane|safe }}

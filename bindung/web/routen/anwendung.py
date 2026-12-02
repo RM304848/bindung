@@ -1,7 +1,6 @@
 """Was die App zum Doppelklicken braucht: Lebenszeichen, Manifest, Beenden.
 
 - `GET /healthz`               sagt dem Starter und dem Rauchtest, dass hier Bindung antwortet
-- `GET /manifest.webmanifest`  das Web-App-Manifest (Installieren auf dem Telefon, im Dock)
 - `POST /api/beenden`          der Knopf "Beenden" in der Seitenleiste, nur in der Mac-App
 """
 
@@ -32,12 +31,6 @@ def daten_kennung() -> str:
 def healthz():
     return JSONResponse({"ok": True, "app": "Bindung", "version": __version__,
                          "daten": daten_kennung()}, headers={"Cache-Control": "no-store"})
-
-
-@router.get("/manifest.webmanifest")
-def manifest():
-    return JSONResponse(basis.manifest(), media_type="application/manifest+json",
-                        headers={"Cache-Control": "no-cache"})
 
 
 @router.post("/api/beenden", dependencies=[Depends(basis.nur_eigener_ursprung)])

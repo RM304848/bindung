@@ -15,14 +15,14 @@
 
   {% set w = neu_werte or {"rolle": "partner"} %}
   <details class="hinzufuegen"{% if neu_offen %} open{% endif %}>
-    <summary class="knopf knopf-text">Angehörigen hinzufügen</summary>
+    <summary class="gf-knopf gf-knopf--zweit">Angehörigen hinzufügen</summary>
     <form class="posten-formular" hx-post="/personen/{{ person.id }}/angehoerige" hx-target="#angehoerige" hx-swap="outerHTML">
       <div class="felder">
-        <div class="feld">
+        <div class="gf-feld">
           <label for="angehoeriger-neu-name">Name</label>
           <input type="text" id="angehoeriger-neu-name" name="name" value="{{ w.name }}" maxlength="200" autocomplete="off">
         </div>
-        <div class="feld">
+        <div class="gf-feld">
           <label for="angehoeriger-neu-rolle">Rolle</label>
           <select id="angehoeriger-neu-rolle" name="rolle">
             {% for schluessel, wort in rollen.items() %}
@@ -30,19 +30,19 @@
             {% endfor %}
           </select>
         </div>
-        <div class="feld feld-breit">
+        <div class="gf-feld feld-breit">
           <label for="angehoeriger-neu-rolle-text">Bei „Sonstiges“: was ist die Person für sie?</label>
           <input type="text" id="angehoeriger-neu-rolle-text" name="rolle_text" value="{{ w.rolle_text }}" maxlength="100" placeholder="zum Beispiel Patenkind" autocomplete="off">
         </div>
       </div>
       {{ datumsfelder("angehoeriger-neu", w, monate, "Geburtstag (optional)") }}
-      <div class="feld">
+      <div class="gf-feld">
         <label for="angehoeriger-neu-suche">In der App: Person suchen (optional)</label>
         <input type="search" id="angehoeriger-neu-suche" name="suche" data-ohne-enter autocomplete="off" placeholder="Name der Person in Bindung" hx-get="/personen/{{ person.id }}/kandidaten?ziel=neu" hx-trigger="input changed delay:250ms" hx-target="#kandidaten-neu" hx-swap="outerHTML">
         <div id="kandidaten-neu" class="kandidaten"><p class="hilfe">Ist der Angehörige auch eine Person in der App, verknüpfst du ihn hier. Bei der anderen Person entsteht dann das Gegenstück.</p></div>
       </div>
       <div class="knopfreihe">
-        <button type="submit" class="knopf knopf-primaer">Hinzufügen</button>
+        <button type="submit" class="gf-knopf gf-knopf--haupt">Hinzufügen</button>
       </div>
     </form>
   </details>

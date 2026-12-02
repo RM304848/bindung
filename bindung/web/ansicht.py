@@ -79,12 +79,8 @@ class Ansicht:
 
     @property
     def spalte(self) -> str:
-        """Welche Spalte auf dem Telefon zuerst offen ist."""
-        if self.person is not None:
-            return "person"
-        if self.tag is not None or self.filter or self.karte or self.suche:
-            return "liste"
-        return "seitenleiste"
+        """Welche Spalte auf dem Telefon zuerst offen ist: die Person oder die Liste."""
+        return "person" if self.person is not None else "liste"
 
 
 def gepruefte_ansicht(request: Request, ansicht: Ansicht, *, streng: bool) -> Ansicht:
@@ -174,6 +170,7 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
     karten = faelligkeit.karten_nummern(bindungen, set(vorlauf))
     return {
         "nutzer": nutzer,
+        "t": basis.texte(request),
         "kein_login": basis.kein_login(request),
         "ansicht": ansicht,
         "neue_ansicht": Ansicht,

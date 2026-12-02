@@ -130,17 +130,21 @@ def test_the_worker_is_served_from_the_root_without_cache(client):
     assert 'addEventListener("notificationclick"' in antwort_.text
 
 
-def test_the_worker_caches_only_the_page_server_unreachable(client):
-    """Kein Offline-Betrieb: im Cache liegt nur `offline.html`, und der Worker faengt nur
-    Seitenaufrufe ab (PLAN.md, Abschnitt 7 und 13)."""
+def test_the_worker_caches_only_public_pages_and_the_offline_page(client):
+    """Kein Offline-Betrieb: im Cache liegen nur die Seite "nicht erreichbar" und das
+    Stylesheet (aus gefuehls Vorlage), und der Worker faengt nur Seitenaufrufe ab."""
     text = client.get("/sw.js").text
-    assert re.findall(r"\.add(?:All)?\(([^)]*)\)", text) == ["OFFLINE"]
-    assert 'var OFFLINE = "/statisch/offline.html";' in text
+    assert re.findall(r"\.add(?:All)?\(([^)]*)\)", text) == ["KONFIG.pages"]
+    konfig = json.loads(re.search(r"var KONFIG = (\{.*?\});", text).group(1))
+    assert konfig["offline"] == "/gefuehl/offline"
+    assert konfig["pages"][0] == "/gefuehl/offline"
+    assert all(p.startswith("/gefuehl/") for p in konfig["pages"])
     assert 'if (ereignis.request.mode !== "navigate") { return; }' in text
     assert "caches.put" not in text and ".put(" not in text
     assert 'tag: daten.tag || "tagesmeldung"' in text
-    offline = client.get("/statisch/offline.html")    # ohne Anmeldung, ohne Daten
-    assert offline.status_code == 200 and "nicht erreichbar" in offline.text
+    offline = client.get("/gefuehl/offline")    # ohne Anmeldung, ohne Daten
+    assert offline.status_code == 200
+    assert client.get(konfig["pages"][1]).status_code == 200
 
 
 # --------------------------------------------------------------------- Hinweis
@@ -214,7 +218,7 @@ def test_the_settings_block_shows_the_count_and_a_disabled_test_button(angemelde
     assert "Angemeldete Browser: <strong>0</strong>" in seite
     assert "In diesem Browser aktivieren" in seite and "Deaktivieren" in seite
     assert "data-push-status" in seite
-    assert 'class="knopf" disabled>Testmeldung senden' in seite
+    assert 'class="gf-knopf gf-knopf--rand" disabled>Testmeldung senden' in seite
     assert "Dock" in seite
 
 

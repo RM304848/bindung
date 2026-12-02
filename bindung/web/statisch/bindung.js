@@ -88,29 +88,28 @@
   });
 
   // Der Server sagt mit HX-Trigger {"spalte": ...}, wohin die Antwort fuehrt.
+  // Die Kopfzeile der Shell zieht mit: ist eine Person oder ein Formular offen, steht oben links
+  // der Pfeil zurueck statt des Knopfs zum Launch pad (wie beim Laden der Seite vom Server).
+  var START = null;
+  function kopfAnpassen(spalte) {
+    var kopf = document.querySelector(".gf-kopf");
+    if (!kopf) { return; }
+    var links = kopf.querySelector(".gf-start-oben, .gf-zurueck");
+    if (!START && links && links.classList.contains("gf-start-oben")) { START = links.cloneNode(true); }
+    if (spalte === "person" && links && links.classList.contains("gf-start-oben")) {
+      var zurueck = document.createElement("a");
+      zurueck.className = "gf-rund gf-zurueck";
+      zurueck.setAttribute("href", "/");
+      zurueck.setAttribute("aria-label", START.getAttribute("data-zurueck") || "Zurück");
+      zurueck.innerHTML = '<svg class="gf-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-zurueck"/></svg>';
+      links.replaceWith(zurueck);
+    } else if (spalte !== "person" && links && links.classList.contains("gf-zurueck") && START) {
+      links.replaceWith(START.cloneNode(true));
+    }
+  }
   document.addEventListener("spalte", function (ereignis) {
     zeigen(ereignis.detail.value);
-  });
-
-  // Die Darstellung (Einstellungen): der Server sagt mit HX-Trigger {"darstellung": ...}, was
-  // gespeichert wurde. Die offene Seite zieht nach, ohne neu zu laden: `data-darstellung` am
-  // <html> (das Stylesheet haengt daran), das color-scheme und die beiden theme-color-Zeilen
-  // (erst hell, dann dunkel; wie in basis.html).
-  var FARBSCHEMA = { hell: "light", dunkel: "dark", system: "light dark" };
-  var MEDIEN = {
-    hell: ["all", "not all"],
-    dunkel: ["not all", "all"],
-    system: ["(prefers-color-scheme: light)", "(prefers-color-scheme: dark)"]
-  };
-  document.addEventListener("darstellung", function (ereignis) {
-    var wert = ereignis.detail.value;
-    if (!FARBSCHEMA[wert]) { return; }
-    document.documentElement.setAttribute("data-darstellung", wert);
-    var schema = document.querySelector('meta[name="color-scheme"]');
-    if (schema) { schema.setAttribute("content", FARBSCHEMA[wert]); }
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta, i) {
-      if (MEDIEN[wert][i]) { meta.setAttribute("media", MEDIEN[wert][i]); }
-    });
+    kopfAnpassen(ereignis.detail.value);
   });
 
   // ------------------------------------------------------------------ Diktat
@@ -193,7 +192,7 @@
     if (!feld) { return; }
     // Von der Tastatur (detail 0) hat der Knopf den Fokus: zurueck ins Feld, an den alten Cursor.
     if (ereignis.detail === 0) { feld.focus(); }
-    window.Diktat.starten(feld, document.body.dataset.diktatSprache || "de-DE");
+    window.Diktat.starten(feld, (document.querySelector("[data-diktat-sprache]") || { dataset: {} }).dataset.diktatSprache || "de-DE");
   });
   document.addEventListener("diktat:start", function (ereignis) {
     var teile = diktatFelder.get(ereignis.target);

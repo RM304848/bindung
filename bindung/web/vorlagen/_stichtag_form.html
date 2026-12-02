@@ -11,18 +11,18 @@
         {% endfor %}
       </div>
     </fieldset>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="stichtag-bezeichnung-{{ s.id }}">Bezeichnung</label>
       <input type="text" id="stichtag-bezeichnung-{{ s.id }}" name="bezeichnung" value="{{ werte.bezeichnung }}" maxlength="100" autocomplete="off">
     </div>
     {{ datumsfelder("stichtag-" ~ s.id, werte, monate, "Datum") }}
-    <div class="feld">
+    <div class="gf-feld">
       <label for="stichtag-vorlauf-{{ s.id }}">Vorlauf in Tagen</label>
       <input type="number" id="stichtag-vorlauf-{{ s.id }}" name="vorlauf_tage" value="{{ werte.vorlauf_tage }}" min="0" max="365" inputmode="numeric" placeholder="{{ nutzer['vorgabe_vorlauf_tage'] }} (Vorgabe)">
     </div>
     <div class="knopfreihe">
-      <button type="submit" class="knopf knopf-primaer">Speichern</button>
-      <button type="button" class="knopf" hx-get="/stichtage/{{ s.id }}" hx-target="#stichtag-{{ s.id }}" hx-swap="outerHTML">Abbrechen</button>
+      <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
+      <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/stichtage/{{ s.id }}" hx-target="#stichtag-{{ s.id }}" hx-swap="outerHTML">Abbrechen</button>
     </div>
   </form>
 </li>

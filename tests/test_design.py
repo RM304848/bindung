@@ -1,4 +1,7 @@
-"""Die Design-Konventionen, geprueft aus docs/design_conventions.yaml.
+"""Bindungs eigene Design-Konventionen, geprueft aus docs/design_conventions.yaml.
+
+Die gemeinsamen Regeln (Farben, Kontrast, Shell ...) prueft gefuehl in seinem eigenen Test;
+hier stehen nur die, die es nur in Bindung gibt.
 
 Die Regeln stehen in der YAML-Datei, mit Grund; hier steht nur, WIE eine Art
 von Pruefung ausgefuehrt wird. Eine neue Konvention ist damit ein Eintrag in
@@ -11,18 +14,19 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
+import gefuehl
 import pytest
 import yaml
 
 WURZEL = Path(__file__).resolve().parent.parent
 KONVENTIONEN = WURZEL / "docs" / "design_conventions.yaml"
 VORLAGEN = WURZEL / "bindung" / "web" / "vorlagen"
-CSS = WURZEL / "bindung" / "web" / "statisch" / "stil.css"
+CSS = WURZEL / "bindung" / "web" / "statisch" / "bindung.css"
+GEFUEHL_CSS = Path(gefuehl.__file__).parent / "static" / "gefuehl.css"
 REGELN = yaml.safe_load(KONVENTIONEN.read_text(encoding="utf-8"))["regeln"]
 
-BEKANNT = {"css_farben_nur_in_wurzel", "paletten_gleich", "vorlagen_verbieten",
-           "felder_mit_beschriftung", "nur_deutsch", "datei_enthaelt", "beruehrziele",
-           "textarea_mit_attribut", "darstellung_gleich"}
+BEKANNT = {"css_ohne_farbwerte", "vorlagen_verbieten", "felder_mit_beschriftung", "nur_deutsch",
+           "datei_enthaelt", "beruehrziele", "textarea_mit_attribut"}
 
 
 def _mit(art: str) -> list[dict]:
@@ -79,69 +83,25 @@ def test_there_are_templates_and_a_stylesheet_to_check():
 _FARBE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
 
 
-#: `:root { ... }` und die beiden Belegungen nach Wahl des Nutzers (`:root[data-darstellung=...]`).
-_WURZEL = re.compile(r':root(?:\[data-darstellung="(?:hell|dunkel)"\])?\s*\{[^{}]*\}')
+@pytest.mark.parametrize("regel", _mit("css_ohne_farbwerte"), ids=_ids)
+def test_the_stylesheet_has_no_colour_of_its_own(regel):
+    funde = _FARBE.findall(_css_ohne_kommentare())
+    assert not funde, f"{regel['id']}: Farben in bindung.css: {funde}"
 
 
-def _wurzelbloecke(css: str) -> list[tuple[str, str]]:
-    """Alle `:root { ... }`-Bloecke als ("hell" | "dunkel", Inhalt)."""
-    bloecke = []
-    for treffer in re.finditer(r":root\s*\{([^{}]*)\}", css):
-        davor = css[:treffer.start()]
-        im_dunkel = davor.rfind("prefers-color-scheme: dark") > davor.rfind("}\n}")
-        bloecke.append(("dunkel" if im_dunkel else "hell", treffer.group(1)))
-    return bloecke
+def test_every_token_the_stylesheet_uses_exists_in_gefuehl():
+    gefuehl_css = re.sub(r"/\*.*?\*/", " ", GEFUEHL_CSS.read_text(encoding="utf-8"), flags=re.S)
+    eigene = set(re.findall(r"(--[\w-]+)\s*:", _css_ohne_kommentare()))
+    definiert = set(re.findall(r"(--[\w-]+)\s*:", gefuehl_css)) | eigene
+    benutzt = set(re.findall(r"var\((--[\w-]+)", _css_ohne_kommentare()))
+    assert benutzt <= definiert, f"nie definiert: {sorted(benutzt - definiert)}"
 
 
-@pytest.mark.parametrize("regel", _mit("css_farben_nur_in_wurzel"), ids=_ids)
-def test_colours_only_live_in_root_variables(regel):
-    css = _css_ohne_kommentare()
-    ohne_wurzel = re.sub(_WURZEL, " ", css)
-    funde = _FARBE.findall(ohne_wurzel)
-    assert not funde, f"{regel['id']}: Farben ausserhalb von :root: {funde}"
-    assert _wurzelbloecke(css), "kein :root-Block gefunden"
-
-
-def _variablen(inhalt: str) -> set[str]:
-    return set(re.findall(r"(--[\w-]+)\s*:", inhalt))
-
-
-@pytest.mark.parametrize("regel", _mit("paletten_gleich"), ids=_ids)
-def test_light_and_dark_define_the_same_colours(regel):
-    css = _css_ohne_kommentare()
-    bloecke = _wurzelbloecke(css)
-    hell = set().union(*(_variablen(i) for k, i in bloecke if k == "hell"))
-    dunkel = set().union(*(_variablen(i) for k, i in bloecke if k == "dunkel"))
-    assert dunkel, "kein dunkler :root-Block"
-    farben_hell = {v for v in hell if any(
-        _FARBE.search(w) for k, i in bloecke if k == "hell"
-        for w in re.findall(rf"{re.escape(v)}\s*:\s*([^;]+);", i))}
-    assert farben_hell == dunkel, (
-        f"{regel['id']}: nur hell: {sorted(farben_hell - dunkel)}, "
-        f"nur dunkel: {sorted(dunkel - farben_hell)}")
-    benutzt = set(re.findall(r"var\((--[\w-]+)", css))
-    assert benutzt <= hell, f"{regel['id']}: nie definiert: {sorted(benutzt - hell)}"
-
-
-@pytest.mark.parametrize("regel", _mit("darstellung_gleich"), ids=_ids)
-def test_the_users_choice_repeats_the_device_palettes(regel):
-    """`hell` und `dunkel` am <html> tragen genau die Werte der beiden Geraete-Bloecke."""
-    css = _css_ohne_kommentare()
-    bloecke = {"hell": "", "dunkel": ""}
-    for k, i in _wurzelbloecke(css):
-        bloecke[k] += i
-    gewaehlt = {name: re.search(rf':root\[data-darstellung="{name}"\]\s*\{{([^{{}}]*)\}}', css)
-                for name in ("hell", "dunkel")}
-
-    def werte(inhalt: str) -> dict[str, str]:
-        return dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", inhalt))
-
-    farben = set(werte(bloecke["dunkel"]))
-    for name in ("hell", "dunkel"):
-        assert gewaehlt[name], f"{regel['id']}: kein Block für {name}"
-        erwartet = {k: v for k, v in werte(bloecke[name]).items() if k in farben}
-        assert werte(gewaehlt[name].group(1)) == erwartet, f"{regel['id']}: {name}"
-        assert f"color-scheme: {'light' if name == 'hell' else 'dark'};" in gewaehlt[name].group(1)
+def test_the_pointer_names_the_shared_conventions():
+    assert REGELN, "Bindungs eigene Regeln fehlen"
+    daten = yaml.safe_load(KONVENTIONEN.read_text(encoding="utf-8"))
+    assert daten["verweis"] == "gefuehl/design_conventions.yaml"
+    assert gefuehl.konventionen_pfad().is_file()
 
 
 # ------------------------------------------------------- Vorlagen verbieten
@@ -152,7 +112,7 @@ def test_templates_avoid_what_the_convention_forbids(regel):
     dateien = [v for v in _vorlagen() if v.name not in (p.get("ausnahmen") or [])]
     texte = {v.name: _ohne_kommentare(v.read_text(encoding="utf-8")) for v in dateien}
     if p.get("auch_css"):
-        texte["stil.css"] = _css_ohne_kommentare()
+        texte["bindung.css"] = _css_ohne_kommentare()
     funde = [f"{name}: {muster}" for name, text in texte.items()
              for muster in p["muster"] if re.search(muster, text)]
     assert not funde, f"{regel['id']}: {funde}"
@@ -265,11 +225,11 @@ def _regeln_des_stylesheets() -> list[tuple[list[str], str]]:
 
 @pytest.mark.parametrize("regel", _mit("beruehrziele"), ids=_ids)
 def test_touch_targets_are_at_least_44px(regel):
-    css = _css_ohne_kommentare()
-    ziel = re.search(r"--ziel:\s*(\d+)px", css)
+    ziel = re.search(r"--ziel:\s*(\d+)px", GEFUEHL_CSS.read_text(encoding="utf-8"))
     assert ziel and int(ziel.group(1)) >= 44, "--ziel ist nicht mindestens 44px"
     regeln = _regeln_des_stylesheets()
     fehlt = [s for s in regel["pruefung"]["selektoren"]
-             if not any(s in koepfe and "min-height: var(--ziel)" in inhalt
+             if not any(s in koepfe and ("min-height: var(--ziel)" in inhalt
+                                         or "min-height: var(--zeile)" in inhalt)
                         for koepfe, inhalt in regeln)]
     assert not fehlt, f"{regel['id']}: ohne min-height: var(--ziel): {fehlt}"

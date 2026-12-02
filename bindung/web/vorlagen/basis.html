@@ -1,30 +1,16 @@
 <!doctype html>
-{# Die Darstellung steht schon im ersten Byte der Seite, damit nichts aufblitzt: der Server kennt den Nutzer. Anmeldung und Einrichten kennen keinen und folgen dem Gerät. #}
-{% set darstellung = nutzer.darstellung if nutzer else "system" %}
-{% set farbschema = {"hell": "light", "dunkel": "dark"}.get(darstellung, "light dark") %}
-{% set medien = {"hell": ("all", "not all"), "dunkel": ("not all", "all")}.get(darstellung, ("(prefers-color-scheme: light)", "(prefers-color-scheme: dark)")) %}
-<html lang="de" data-darstellung="{{ darstellung }}">
+{# Die Seiten vor der Anmeldung (Anmeldung, Einrichten, kein Zugang): eine Karte auf dem Stylesheet von gefuehl, ohne Shell. Sie kennen keinen Nutzer und folgen dem Gerät (data-modus="system"). #}
+<html lang="de" data-modus="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="{{ farbschema }}">
-  <meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "422", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
-  <meta name="theme-color" content="{{ palette().hell.grund }}" media="{{ medien[0] }}">
-  <meta name="theme-color" content="{{ palette().dunkel.grund }}" media="{{ medien[1] }}">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Bindung">
   <title>{% block titel %}Bindung{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{{ statisch('symbol.svg') }}">
   <link rel="apple-touch-icon" href="{{ statisch('symbol-180.png') }}">
-  <link rel="manifest" href="{{ manifest_adresse() }}">
-  <link rel="stylesheet" href="{{ statisch('stil.css') }}">
-  <script src="{{ statisch('htmx.min.js') }}" defer></script>
-  <script src="{{ statisch('diktat.js') }}" defer></script>
-  <script src="{{ statisch('bindung.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ gf_css }}">
+  <link rel="stylesheet" href="{{ statisch('bindung.css') }}">
 </head>
-<body class="{% block koerper %}{% endblock %}" data-diktat-sprache="{{ nutzer.diktat_sprache if nutzer else 'de-DE' }}">
+<body class="seite-anmeldung">
 {% block inhalt %}{% endblock %}
 </body>
 </html>

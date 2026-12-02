@@ -28,7 +28,7 @@ def test_htmx_bekommt_eine_weiterleitung_im_kopf(client):
 
 
 def test_statische_dateien_ohne_anmeldung(client):
-    assert client.get("/statisch/stil.css").status_code == 200
+    assert client.get("/statisch/bindung.css").status_code == 200
     assert client.get("/statisch/htmx.min.js").status_code == 200
 
 
@@ -118,6 +118,6 @@ def test_static_files_carry_a_content_fingerprint(angemeldet):
 
     from bindung.web import basis
     seite = angemeldet.get("/").text
-    for name in ("stil.css", "htmx.min.js", "diktat.js", "bindung.js"):
+    for name in ("bindung.css", "htmx.min.js", "diktat.js", "bindung.js"):
         kennung = hashlib.sha256((basis.STATISCH / name).read_bytes()).hexdigest()[:10]
         assert f"/statisch/{name}?v={kennung}" in seite

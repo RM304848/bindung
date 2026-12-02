@@ -319,7 +319,8 @@ def test_leere_suche_bietet_an_die_person_anzulegen(angemeldet, con, nid):
     personen.anlegen(con, nid, "Anna Beispiel")
     antwort = angemeldet.get("/liste/suche?suche=%20%20Ben%20Muster%20", headers=HX)
     assert "Niemand gefunden für „Ben Muster“." in antwort.text
-    assert re.search(r'<button type="button" class="knopf knopf-primaer"[^>]*data-suche-anlegen'
+    assert re.search(r'<button type="button" class="gf-knopf gf-knopf--haupt"[^>]*'
+                     r'data-suche-anlegen'
                      r'[^>]*hx-get="/personen/neu\?name=Ben%20Muster"[^>]*hx-target="#personenseite"'
                      r'[^>]*>„Ben Muster“ als Person anlegen</button>', antwort.text)
     # Dieselbe Antwort liefert die ganze Seite.
@@ -638,26 +639,34 @@ def test_fremde_nummern_in_der_aktuellen_seite_werden_still_ignoriert(
 # ---------------------------------------------------------- Telefonbreite
 
 @pytest.mark.parametrize(("adresse", "spalte"), [
-    ("/", "seitenleiste"),
+    ("/", "liste"),
     ("/?tag={tag}", "liste"),
     ("/?filter=archiv", "liste"),
     ("/?suche=anna", "liste"),
     ("/?person={person}", "person"),
 ])
-def test_auf_dem_telefon_ist_eine_spalte_offen(angemeldet, con, nid, adresse, spalte):
+def test_auf_dem_telefon_ist_ein_bild_offen(angemeldet, con, nid, adresse, spalte):
     tag = personen.tag_anlegen(con, nid, "Familie")
     person = personen.anlegen(con, nid, "Anna Beispiel")
     text = angemeldet.get(adresse.format(tag=tag, person=person)).text
-    assert f'<div class="app" id="app" data-ansicht="{spalte}">' in text
+    assert re.search(rf'<div class="app" id="app" data-ansicht="{spalte}"', text)
 
 
-def test_zurueck_pfeile_fuehren_eine_spalte_nach_links(angemeldet, con, nid):
+def test_die_person_hat_oben_links_den_pfeil_zurueck_und_die_liste_den_launch_pad_knopf(
+        angemeldet, con, nid):
     anna = personen.anlegen(con, nid, "Anna Beispiel")
-    text = angemeldet.get(f"/?person={anna}").text
-    assert re.search(r'data-zeige="seitenleiste" aria-label="Zurück zur Seitenleiste">‹ Zurück<',
-                     text)
-    assert re.search(r'data-zeige="liste" aria-label="Zurück zur Liste">‹ Zurück<', text)
-    assert 'src="/statisch/bindung.js?v=' in text
+    kopf = angemeldet.get(f"/?person={anna}").text.split('<header class="gf-kopf">')[1]
+    kopf = kopf.split("</header>")[0]
+    assert 'class="gf-rund gf-zurueck" href="/"' in kopf and "gf-start" not in kopf
+    liste = angemeldet.get("/").text.split('<header class="gf-kopf">')[1].split("</header>")[0]
+    assert "gf-zurueck" not in liste
+
+
+def test_neu_und_mehrere_sind_eigene_seiten_mit_pfeil_zurueck(angemeldet):
+    for adresse, titel in (("/?neu=1", "Person hinzufügen"), ("/?mehrere=1", "Mehrere hinzufügen")):
+        text = angemeldet.get(adresse).text
+        assert titel in text and 'class="gf-rund gf-zurueck" href="/"' in text
+        assert re.search(r'class="gf-tab" href="/\?neu=1" aria-current="page"', text)
 
 
 def test_der_server_sagt_dem_telefon_welche_spalte_offen_ist(angemeldet, con, nid):
@@ -669,17 +678,13 @@ def test_der_server_sagt_dem_telefon_welche_spalte_offen_ist(angemeldet, con, ni
     assert _spalte(angemeldet.get("/personen/mehrere", headers=HX)) == "person"
 
 
-def test_stylesheet_zeigt_je_ansicht_genau_eine_spalte():
+def test_stylesheet_zeigt_je_ansicht_genau_ein_bild():
     from bindung.web.basis import STATISCH
 
-    css = (STATISCH / "stil.css").read_text(encoding="utf-8")
-    assert "@media (max-width: 767px)" in css
-    for ansicht, versteckt in (("seitenleiste", ("liste", "personenseite")),
-                               ("liste", ("seitenleiste", "personenseite")),
-                               ("person", ("seitenleiste", "liste"))):
-        for spalte in versteckt:
-            assert f'.app[data-ansicht="{ansicht}"] > .{spalte}' in css
-    assert "display: none" in css.split("@media (max-width: 767px)")[1]
+    css = (STATISCH / "bindung.css").read_text(encoding="utf-8")
+    assert '.app[data-ansicht="liste"] > .personenseite' in css
+    assert '.app[data-ansicht="person"] > .liste' in css
+    assert "@media (min-width: 840px)" in css and "display: none" in css
 
 
 def test_javascript_kennt_beide_wege():

@@ -2,9 +2,10 @@
 
 Web-App, um den Kontakt zu den Menschen zu halten, die einem wichtig sind:
 Python 3.12, SQLite, Typer-CLI `bindung`, FastAPI + Jinja2 (serverseitig
-gerendert, HTMX fuer Teilaktualisierungen), ein handgeschriebenes
-Stylesheet. Drei Spalten wie Apple Erinnerungen: Seitenleiste, Liste mit drei
-Karten, Personenseite. Mehrere Nutzer mit eigener Anmeldung.
+gerendert, HTMX fuer Teilaktualisierungen), Oberflaeche aus dem gemeinsamen
+Paket `gefuehl` (Shell, Komponenten, Dunkel/Hell/System). Auf dem Telefon eine
+Leiste unten mit vier Bereichen, am Computer die Seitenleiste des Shells;
+Liste mit drei Karten und Personenseite nebeneinander. Mehrere Nutzer mit eigener Anmeldung.
 Start: `.venv/bin/bindung serve`, dann http://127.0.0.1:8785.
 
 **`PLAN.md` ist die Vorgabe, `CONTEXT.md` das Vokabular.** Aendert sich eine
@@ -50,9 +51,11 @@ Sache (Person, Kontakt, Zustand, Stichtag ...).
 - Das Wort der Oberflaeche fuer einen Kontakt ist **Touchpoint** (`CONTEXT.md`);
   im Code heisst er weiter `kontakt` (Tabelle, Modul `kontakte`, Routen, CSS).
   Das ist die einzige gewollte Trennung zwischen Oberflaechen- und Codewort.
-- Die Darstellung (System, Hell, Dunkel) steht je Nutzer in `nutzer.darstellung`
-  und serverseitig als `data-darstellung` am `<html>`; `stil.css` haelt vier
-  Farbbloecke gleich (`tests/test_design.py`).
+- Die Darstellung (Dunkel, Hell, System) wohnt im Cookie `gefuehl` und im Menue oben
+  rechts, nicht mehr in `nutzer.darstellung` (die Spalte bleibt ungenutzt bis zu einer
+  geprueften Migration). `bindung.css` enthaelt keine Farbwerte, nur gefuehls Tokens
+  (`tests/test_design.py`). Texte der Oberflaeche in `bindung/web/texte/de.json`;
+  `docs/design_conventions.yaml` verweist auf gefuehls Regeln.
 - Jeder Release (Tag) bekommt vor dem Taggen einen Abschnitt in `CHANGELOG.md`,
   geschrieben fuer die Nutzer.
 
@@ -79,6 +82,8 @@ Fuer Bindung heisst das (umgesetzt am 02.12.2026, Version 0.3.0):
   (SQLite kennt keine Row-Level-Security, das ersetzen Filter plus Zugriffsfunktion).
 - zugang aktualisieren: neues Paket in `vendor/` legen, `SHA256SUMS` und die Version in
   `pyproject.toml` anpassen, `requirements.lock` neu erzeugen.
+- gefuehl aktualisieren: genauso (Wheel in `vendor/`, `SHA256SUMS`, Pin in
+  `pyproject.toml`); danach Tests und Sichtpruefung Dunkel/Hell, Telefon/Computer.
 
 ## Wo was liegt
 
@@ -106,11 +111,11 @@ Fuer Bindung heisst das (umgesetzt am 02.12.2026, Version 0.3.0):
 | `bindung/starter.py` | die Mac-App und `bindung app`: Server auf `127.0.0.1:8788` ohne Neuladen, Browser oeffnen; antwortet dort schon Bindung, nur der Browser; laeuft `bindung serve` mit denselben Daten, bleibt die Tagesaufgabe aus; setzt `basis.BEENDEN` |
 | `bindung/menueleiste.py` | Symbol in der Menueleiste (pyobjc, nur macOS): Bindung oeffnen, Datenordner zeigen, Beenden; Bild `statisch/symbol-menue.png` als Vorlage |
 | `bindung/web/server.py` | `bauen()`: App und Tuer (fragt `z.require` und `zugriff.nutzer_fuer`); Anmeldung, Startbildschirm und Abmeldung kommen von zugang, mit Bindungs Seiten `login.html`, `setup.html`, `denied.html` |
-| `bindung/web/basis.py` | Vorlagen, Verbindung und Nutzer der Anfrage, offene Pfade, Filter (`datum_de`, `vor_datum`), `palette()` (Farben aus `stil.css`), Manifest, `BEENDEN`, `nur_eigener_ursprung` |
+| `bindung/web/basis.py` | die `Gefuehl`-Instanz (`gefuehl_fuer`), `seite()` (Seite im Shell), `texte()`, Bereiche und Manifest-Shortcuts, Verbindung und Nutzer der Anfrage, offene Pfade, Filter (`datum_de`, `vor_datum`), `BEENDEN`, `nur_eigener_ursprung` |
 | `bindung/web/ansicht.py` | die Ansicht in der Adresse (`?tag=&filter=&karte=&suche=&person=`), Kontext fuer Seitenleiste, Karten und Liste, die Teile-Helfer (`antwort`, `aktualisierung`, `spalte_bauen`); `stichtag_personen` (Personen mit Stichtag im Vorlauf, die Karte "Diese Woche"), `familie_teile` (Angehoerige und Stichtage zusammen neu zeichnen) |
 | `bindung/web/routen/` | je Seitengruppe ein Router (`anwendung.py`: `/healthz`, `/manifest.webmanifest`, `POST /api/beenden` nur in der Mac-App; `personen.py`: Seite, Liste, Personenseite, Tags; `kontakte.py`: Blatt Kontakt eintragen, Zuletzt besprochen; `angehoerige.py`: Abschnitt Angehoerige und die Auswahl beim Verknuepfen; `stichtage.py`: Abschnitt Stichtage; `kalender.py`: `/kalender/<geheimnis>.ics` offen, `/kalender/herunterladen` mit Anmeldung; `einstellungen.py`: Seite `/einstellungen`, je Abschnitt ein Formular; `push.py`: `/push/schluessel`, `/push/abo`, `/push/test`, `/sw.js` offen, `/hinweis/weggeklickt`) |
-| `bindung/web/vorlagen/` | Jinja-Vorlagen: `basis`, `anmeldung`, `start` (Huelle); Teile mit `_` (`_seitenleiste`, `_liste`, `_listenkoerper`, `_zeile`, `_karten`, `_pane`, `_personenseite`, `_person_form`, `_mehrere`, `_personentags`, `_hinweis`, `_einstellung_benachrichtigungen`, `_kontaktlinks`, `_verlauf`, `_kontakt_blatt`, `_faelligkeit`, `_angehoerige`, `_angehoeriger`, `_stichtage`, `_stichtag`, `_kandidaten`, `einstellungen` und `_einstellung_<abschnitt>` ...) |
-| `bindung/web/statisch/` | `stil.css` (Palette als Variablen, hell und dunkel), `htmx.min.js`, `bindung.js` (Spalte auf dem Telefon, Blatt schliessen, Adresse kopieren, Push anmelden, Mikrofonknopf und Anzeige des Diktats, Darstellung live tauschen, Beenden), `symbol.svg` und `symbol-*.png` (nur von `werkzeuge/symbole/erzeugen.py` geschrieben), `diktat.js` (Diktat: `Diktat.verfuegbar/starten/stoppen`, ein austauschbares `backend`, Ereignisse `diktat:*` am Feld), `sw.js` (Service Worker, nur Push) |
+| `bindung/web/vorlagen/` | Jinja-Vorlagen: `rahmen` (erweitert gefuehls `base.html`), `basis` (nur Anmeldeseiten vor dem Login), `start`, `einstellungen`; Teile mit `_` (`_seitenleiste`, `_liste`, `_listenkoerper`, `_zeile`, `_karten`, `_pane`, `_personenseite`, `_person_form`, `_mehrere`, `_personentags`, `_hinweis`, `_einstellung_benachrichtigungen`, `_kontaktlinks`, `_verlauf`, `_kontakt_blatt`, `_faelligkeit`, `_angehoerige`, `_angehoeriger`, `_stichtage`, `_stichtag`, `_kandidaten`, `einstellungen` und `_einstellung_<abschnitt>` ...) |
+| `bindung/web/statisch/` | `bindung.css` (nur Layout mit Tokens, keine Farben), `htmx.min.js`, `bindung.js` (Spalte auf dem Telefon, Blatt schliessen, Adresse kopieren, Push anmelden, Mikrofonknopf und Anzeige des Diktats, Kopfzeile nach HTMX-Tausch (`kopfAnpassen`), Beenden), `symbol.svg` und `symbol-*.png` (nur von `werkzeuge/symbole/erzeugen.py` geschrieben), `diktat.js` (Diktat: `Diktat.verfuegbar/starten/stoppen`, ein austauschbares `backend`, Ereignisse `diktat:*` am Feld), `sw-push.js` (Push-Teil, wird an gefuehls Service Worker gehaengt) |
 | `docs/mcp.md` | Einrichtung von `bindung mcp` in Claude Desktop und anderen Clients, was der Bot darf |
 | `werkzeuge/symbole/erzeugen.py` | die PNGs und das `.iconset` aus `symbol.svg` und der Palette, ohne Abhaengigkeit (`--iconset DIR` fuer die Mac-App) |
 | `werkzeuge/paket/` | die Mac-App: `bauen.sh` (Symbol, PyInstaller, Rauchtest, `dist/Bindung-<Version>-mac.dmg`), `bindung.spec`, `start.py`, `rauchtest.py` |

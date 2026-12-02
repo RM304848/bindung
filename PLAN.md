@@ -966,3 +966,14 @@ move over in migration 3 (old scrypt hashes carry over and become argon2 on the 
 login; a copy of the database is made first), migration 4 drops `passwort_hash` and
 `sitzung`. No sharing between users (unchanged); rules for each table: owner column
 `nutzer_id`, checked by `tests/test_zugriff.py`. Reopens when: sharing with a group is wanted.
+
+## Decision change 2026-12-02: gefuehl replaces the own stylesheet
+
+- The look comes from the shared package `gefuehl` 0.4.1 (Shell, components, tokens);
+  `stil.css` is gone, `bindung.css` only lays out the lists. This replaces the
+  decisions "Appearance is stored per user" and "four colour blocks equal": the
+  mode (Dunkel default, Hell, System) lives in gefuehl's cookie and menu and applies
+  to all home apps on the device. `nutzer.darstellung` is unused; dropping it is a
+  separate, reviewed migration.
+- Phone: tab bar with Personen, Diese Woche, Neu, Einstellungen; desktop: sidebar.
+  The manifest carries these as `shortcuts`.

@@ -96,7 +96,8 @@ def pruefen() -> int:
         ok(status == 200 and b"Traceback" not in text, f"{pfad}: {status}")
 
     # Stylesheet und Skripte mit Fingerabdruck, Symbole, Manifest, Service Worker.
-    for muster, art in ((r'href="(/statisch/stil\.css\?v=[0-9a-f]{10})"', "text/css"),
+    for muster, art in ((r'href="(/statisch/bindung\.css\?v=[0-9a-f]{10})"', "text/css"),
+                        (r'href="(/gefuehl/static/[^"]+\.css[^"]*)"', "text/css"),
                         (r'src="(/statisch/bindung\.js\?v=[0-9a-f]{10})"', "javascript"),
                         (r'href="(/statisch/symbol\.svg\?v=[0-9a-f]{10})"', "image/svg"),
                         (r'rel="apple-touch-icon" href="(/statisch/symbol-180\.png\?v=\w{10})"',

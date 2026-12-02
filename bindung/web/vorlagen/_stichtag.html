@@ -13,8 +13,8 @@
   <p class="hilfe">Gehört zu einem Angehörigen. Ändere ihn dort.</p>
   {% else %}
   <div class="posten-aktionen">
-    <button type="button" class="knopf knopf-text" hx-get="/stichtage/{{ s.id }}/bearbeiten" hx-target="#stichtag-{{ s.id }}" hx-swap="outerHTML">Bearbeiten</button>
-    <button type="button" class="knopf knopf-text knopf-gefahr" hx-post="/stichtage/{{ s.id }}/loeschen" hx-target="#stichtage" hx-swap="outerHTML" hx-confirm="Den Stichtag „{{ s.bezeichnung }}“ löschen?">Löschen</button>
+    <button type="button" class="gf-knopf gf-knopf--zweit" hx-get="/stichtage/{{ s.id }}/bearbeiten" hx-target="#stichtag-{{ s.id }}" hx-swap="outerHTML">Bearbeiten</button>
+    <button type="button" class="gf-knopf gf-knopf--zweit knopf-gefahr" hx-post="/stichtage/{{ s.id }}/loeschen" hx-target="#stichtage" hx-swap="outerHTML" hx-confirm="Den Stichtag „{{ s.bezeichnung }}“ löschen?">Löschen</button>
   </div>
   {% endif %}
 </li>

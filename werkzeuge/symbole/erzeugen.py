@@ -12,7 +12,7 @@ Abhaengigkeit, die Pixel sind jedes Mal dieselben, und die Ecken sind wirklich
 durchsichtig.
 
 Die Zahlen der Ringe stehen im SVG und werden hier daraus gelesen; die Farben
-kommen aus der Palette in `stil.css` (`--akzent`, `--akzent-text`), nicht aus
+kommen aus der Palette von gefuehl (Hell) (`--akzent`, `--akzent-text`), nicht aus
 einer eigenen Liste. `tests/test_web_manifest.py` prueft, dass die Dateien
 vorhanden sind und das SVG und das Stylesheet dieselbe Farbe nennen.
 
@@ -40,14 +40,13 @@ from pathlib import Path
 WURZEL = Path(__file__).resolve().parents[2]
 STATISCH = WURZEL / "bindung" / "web" / "statisch"
 SVG = STATISCH / "symbol.svg"
-CSS = STATISCH / "stil.css"
 
 
 def palette() -> dict[str, tuple[int, int, int]]:
-    """Die hellen Farben aus dem ersten `:root`-Block des Stylesheets."""
-    block = re.search(r":root\s*\{([^{}]*)\}", CSS.read_text(encoding="utf-8")).group(1)
-    return {name: _hex(wert)
-            for name, wert in re.findall(r"(--[\w-]+)\s*:\s*(#[0-9a-fA-F]{6})", block)}
+    """Die Farben von Hell aus gefuehl (`gefuehl.tokens`): dort stehen sie, und nur dort."""
+    from gefuehl import tokens
+    return {f"--{name}": _hex(wert) for name, wert in tokens.MODES["Hell"].items()
+            if re.fullmatch(r"#[0-9a-fA-F]{6}", wert)}
 
 
 def _hex(text: str) -> tuple[int, int, int]:
