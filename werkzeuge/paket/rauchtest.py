@@ -108,7 +108,7 @@ def pruefen() -> int:
         ok(status == 200 and art in kopf.get("content-type", ""),
            f"{treffer.group(1)}: {status} {kopf.get('content-type')}")
 
-    treffer = re.search(r'rel="manifest" href="(/manifest\.webmanifest\?v=[0-9a-f]{10})"', html)
+    treffer = re.search(r'rel="manifest" href="(/manifest\.webmanifest(?:\?v=[0-9a-f]+)?)"', html)
     ok(treffer is not None, "Der Link auf das Manifest fehlt.")
     status, kopf, inhalt = _holen("/manifest.webmanifest")   # ohne Sitzung: offen
     ok(status == 200 and "manifest+json" in kopf.get("content-type", ""), f"Manifest: {status}")

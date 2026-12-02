@@ -21,7 +21,7 @@ WURZEL = Path(SPECPATH).parent.parent  # noqa: F821 -- von PyInstaller gesetzt
 BAU = WURZEL / "build" / "paket"
 
 daten = (collect_data_files("bindung", includes=["**/*.html", "**/*.css", "**/*.js", "**/*.svg",
-                                                 "**/*.png", "**/*.sql"])
+                                                 "**/*.png", "**/*.sql", "**/*.json"])
          + collect_data_files("pywebpush") + collect_data_files("zugang")
          + collect_data_files("gefuehl")
          + copy_metadata("bindung") + copy_metadata("zugang") + copy_metadata("gefuehl")
