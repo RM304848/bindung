@@ -5,6 +5,10 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+## 0.3.0 (2026-12-02)
+
+Bindung hat jetzt dieselbe Anmeldung wie die anderen Apps zu Hause, du kannst deine Daten mitnehmen, und die App sagt es ehrlich, wenn der Server gerade nicht erreichbar ist. Die Datenbank wird beim ersten Start erweitert, alle Daten und Passwörter bleiben erhalten.
+
 - **Neue Anmeldung.** Bindung benutzt jetzt dieselbe Anmeldung wie die anderen Apps
   zu Hause. Beim allerersten Öffnen einer neuen Bindung fragt ein Startbildschirm,
   ob die App **ohne Anmeldung** (nur auf diesem Computer) oder mit **eigenen
