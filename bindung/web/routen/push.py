@@ -13,7 +13,9 @@ Die Abos gehoeren dem Nutzer, der sie anlegt; gesehen und geloescht wird nur das
 from __future__ import annotations
 
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from gefuehl import pwa
+from gefuehl.shell import OFFLINE_URL
 
 from bindung import personen, push, tagesmeldung
 from bindung.personen import EingabeFehler
@@ -22,7 +24,7 @@ from bindung.web.routen.einstellungen import abschnitt_antwort
 
 router = APIRouter()
 
-SERVICE_WORKER = basis.STATISCH / "sw.js"
+PUSH_TEIL = basis.STATISCH / "sw-push.js"
 
 
 async def _json(request: Request) -> dict:
@@ -96,10 +98,16 @@ def _browser(zahl: int) -> str:
 
 
 @router.get("/sw.js")
-def service_worker():
-    """Aus dem Wurzelpfad, sonst deckt der Worker nur `/statisch/` ab; nie aus dem Cache."""
-    return FileResponse(SERVICE_WORKER, media_type="text/javascript",
-                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+def service_worker(request: Request):
+    """Der Worker von gefuehl (Seite "nicht erreichbar", Stylesheet im Cache) plus Bindungs Push.
+
+    Aus dem Wurzelpfad, sonst deckt der Worker nur `/statisch/` ab; nie aus dem Cache.
+    """
+    g = basis.gefuehl(request)
+    js = pwa.service_worker(app=g.app, pages=g.cache_pages, offline_url=OFFLINE_URL)
+    js += "\n" + PUSH_TEIL.read_text(encoding="utf-8")
+    return Response(js, media_type="text/javascript",
+                    headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
 
 
 @router.post("/hinweis/weggeklickt")

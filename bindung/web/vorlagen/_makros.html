@@ -12,11 +12,11 @@
 <fieldset class="gruppe datumsfelder">
   <legend>{{ legende }}</legend>
   <div class="datumsfelder-reihe">
-    <div class="feld">
+    <div class="gf-feld">
       <label for="{{ praefix }}-tag">Tag</label>
       <input type="number" id="{{ praefix }}-tag" name="tag" value="{{ werte.tag }}" min="1" max="31" inputmode="numeric">
     </div>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="{{ praefix }}-monat">Monat</label>
       <select id="{{ praefix }}-monat" name="monat">
         <option value="">–</option>
@@ -25,7 +25,7 @@
         {% endfor %}
       </select>
     </div>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="{{ praefix }}-jahr">Jahr</label>
       <input type="number" id="{{ praefix }}-jahr" name="jahr" value="{{ werte.jahr }}" min="1900" inputmode="numeric" placeholder="{{ jahr_hilfe }}">
     </div>

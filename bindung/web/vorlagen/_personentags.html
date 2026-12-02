@@ -9,10 +9,10 @@
   </form>
   {% endif %}
   <form class="tag-neu-zeile" hx-post="/personen/{{ person.id }}/tags/neu" hx-target="#personentags" hx-swap="outerHTML">
-    <div class="feld">
+    <div class="gf-feld">
       <label for="person-neuer-tag">Neuer Tag</label>
       <input type="text" id="person-neuer-tag" name="neuer_tag" maxlength="60" autocomplete="off" required>
     </div>
-    <button type="submit" class="knopf">Hinzufügen</button>
+    <button type="submit" class="gf-knopf gf-knopf--rand">Hinzufügen</button>
   </form>
 </section>

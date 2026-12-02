@@ -24,8 +24,8 @@ def nid(con, nutzer) -> int:
 
 
 def sprache(text: str) -> str:
-    treffer = re.search(r'<body [^>]*data-diktat-sprache="([^"]*)"', text)
-    assert treffer, "kein data-diktat-sprache am <body>"
+    treffer = re.search(r'<div [^>]*data-diktat-sprache="([^"]*)"', text)
+    assert treffer, "kein data-diktat-sprache am .app"
     return treffer.group(1)
 
 

@@ -9,15 +9,15 @@
   <p class="meldung meldung-fehler" role="alert">{{ error }}</p>
   {% endif %}
   <form method="post" action="/anmeldung{% if next %}?next={{ next | urlencode }}{% endif %}" class="formular">
-    <div class="feld">
+    <div class="gf-feld">
       <label for="name">Name</label>
       <input type="text" id="name" name="name" autocomplete="username" autocapitalize="none" autofocus required>
     </div>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="passwort">Passwort</label>
       <input type="password" id="passwort" name="password" autocomplete="current-password" required>
     </div>
-    <button type="submit" class="knopf knopf-primaer">Anmelden</button>
+    <button type="submit" class="gf-knopf gf-knopf--haupt">Anmelden</button>
   </form>
 </main>
 {% endblock %}

@@ -1,16 +1,16 @@
 <div id="listenkoerper" class="listenkoerper"{% if oob_listenkoerper %} hx-swap-oob="true"{% endif %}>
   {% if tag %}
   <details class="tag-verwalten">
-    <summary class="knopf knopf-text">Tag bearbeiten</summary>
+    <summary class="gf-knopf gf-knopf--zweit">Tag bearbeiten</summary>
     <form class="tag-verwalten-formular" hx-post="/tags/{{ tag.id }}" hx-swap="none">
-      <div class="feld">
+      <div class="gf-feld">
         <label for="tag-umbenennen">Neuer Name</label>
         <input type="text" id="tag-umbenennen" name="name" value="{{ tag.name }}" maxlength="60" autocomplete="off" required>
       </div>
-      <button type="submit" class="knopf">Umbenennen</button>
+      <button type="submit" class="gf-knopf gf-knopf--rand">Umbenennen</button>
     </form>
     <form hx-post="/tags/{{ tag.id }}/loeschen" hx-swap="none" hx-confirm="Den Tag „{{ tag.name }}“ löschen? Die Personen bleiben erhalten.">
-      <button type="submit" class="knopf knopf-gefahr">Tag löschen</button>
+      <button type="submit" class="gf-knopf gf-knopf--rand knopf-gefahr">Tag löschen</button>
     </form>
   </details>
   {% endif %}
@@ -26,22 +26,22 @@
   <p class="leer">Niemand gefunden für „{{ ansicht.suche }}“.</p>
   {% if ansicht.filter != "archiv" %}
   <div class="leer-aktion">
-    <button type="button" class="knopf knopf-primaer" data-suche-anlegen hx-get="/personen/neu?name={{ ansicht.suche|urlencode }}" hx-target="#personenseite" hx-swap="outerHTML">„{{ ansicht.suche }}“ als Person anlegen</button>
+    <button type="button" class="gf-knopf gf-knopf--haupt" data-suche-anlegen hx-get="/personen/neu?name={{ ansicht.suche|urlencode }}" hx-target="#personenseite" hx-swap="outerHTML">„{{ ansicht.suche }}“ als Person anlegen</button>
   </div>
   {% endif %}
   {% elif ansicht.karte == "aufmerksamkeit" %}
-  <p class="leer">Niemand braucht gerade Aufmerksamkeit.</p>
+  <p class="leer">{{ t("bindung.leer.aufmerksamkeit") }}</p>
   {% elif ansicht.karte == "erkaltet" %}
-  <p class="leer">Keine Bindung ist erkaltet.</p>
+  <p class="leer">{{ t("bindung.leer.erkaltet") }}</p>
   {% elif ansicht.karte == "woche" %}
-  <p class="leer">In den nächsten sieben Tagen ist niemand fällig.</p>
+  <p class="leer">{{ t("bindung.leer.woche") }}</p>
   {% elif ansicht.filter == "archiv" %}
-  <p class="leer">Das Archiv ist leer. Wer dir nicht mehr wichtig ist, geht dorthin und kann zurückgeholt werden.</p>
+  <p class="leer">{{ t("bindung.leer.archiv") }}</p>
   {% elif ansicht.filter == "ohne_kontakt" %}
-  <p class="leer">Zu allen ist ein Touchpoint eingetragen.</p>
+  <p class="leer">{{ t("bindung.leer.ohne_kontakt") }}</p>
   {% elif tag %}
-  <p class="leer">Diesem Tag ist noch niemand zugeordnet. Wähle ihn auf der Personenseite aus.</p>
+  <p class="leer">{{ t("bindung.leer.tag") }}</p>
   {% else %}
-  <p class="leer">Noch keine Personen. Mit „Person hinzufügen“ oder „Mehrere hinzufügen“ legst du die ersten an.</p>
+  <p class="leer">{{ t("bindung.leer.alle") }}</p>
   {% endif %}
 </div>

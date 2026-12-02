@@ -4,8 +4,8 @@ Anmeldung, Startbildschirm und Abmeldung kommen von zugang (`z.install`); die Tu
 `z.require` und die Zugriffsfunktion (`zugriff.py`), ob und als wer jemand hinein darf.
 Die Seiten selbst stehen in `bindung/web/routen/`, je Seitengruppe ein Modul.
 
-Kein CDN: die Seiten bringen ihr Stylesheet und HTMX selbst mit, die App laeuft
-ohne Netz.
+Kein CDN: die Seiten bringen ihr Stylesheet (gefuehl und `bindung.css`) und HTMX selbst
+mit, die App laeuft ohne Netz.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def _zur_anmeldung(request: Request, ziel: str) -> Response:
 
 
 def _verweigert(request: Request) -> Response:
-    return basis.seite(request, "verweigert.html", status_code=403)
+    return basis.schlichte_seite(request, "verweigert.html", status_code=403)
 
 
 def bauen(z: Zugang | None = None) -> FastAPI:
@@ -54,6 +54,10 @@ def bauen(z: Zugang | None = None) -> FastAPI:
     app = FastAPI(title="Bindung", docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=_lebensdauer)
     app.state.zugang = z
+    # Hinter Pocket ID (Heimserver) zeigt die Shell den Knopf zum Launch pad und teilt das
+    # Cookie mit den anderen Apps; sonst bleibt beides auf diesem Computer.
+    g = basis.gefuehl_fuer(bool(z.config.pocket_id))
+    app.state.gefuehl = g
     app.mount("/statisch", StaticFiles(directory=str(basis.STATISCH)), name="statisch")
 
     @app.middleware("http")
@@ -64,7 +68,7 @@ def bauen(z: Zugang | None = None) -> FastAPI:
         Statische Dateien fassen die Datenbank nicht an.
         """
         pfad = request.url.path
-        if pfad.startswith("/statisch/"):
+        if pfad.startswith(("/statisch/", "/gefuehl/static/")):
             return await call_next(request)
         con = db.verbinden()
         try:
@@ -95,5 +99,6 @@ def bauen(z: Zugang | None = None) -> FastAPI:
     app.include_router(stichtage.router)
     app.include_router(kalender.router)
     app.include_router(einstellungen.router)
-    app.include_router(push.router)
+    app.include_router(push.router)       # vor gefuehl: sein /sw.js bringt zusaetzlich Push
+    g.install(app)                        # /gefuehl/static, /manifest.webmanifest, Darstellung
     return app

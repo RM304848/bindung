@@ -1,4 +1,6 @@
-"""Die Einstellungen (PLAN.md, Abschnitt 4): Passwort, Erinnern, Kalender, Diktat, Darstellung.
+"""Die Einstellungen (PLAN.md, Abschnitt 4): Passwort, Erinnern, Kalender, Diktat.
+
+Die Darstellung (Dunkel, Hell, System) waehlt der Mensch im Menue der Shell (gefuehl).
 
 Eine Seite, sechs Abschnitte, jeder mit eigenem Formular. Ein Formular schickt per
 HTMX nur seine Felder und tauscht nur seinen Abschnitt aus; eine abgelehnte
@@ -24,6 +26,7 @@ from bindung.web.ansicht import formular_lesen, teil_rendern
 
 router = APIRouter()
 
+TITEL = "Einstellungen"
 ABSCHNITTE = ("passwort", "erinnern", "benachrichtigungen", "kalender", "diktat", "darstellung",
               "zugang", "daten")
 
@@ -50,9 +53,10 @@ def kontext(request: Request, **abweichend: dict) -> dict:
         "kalender": {"webcal": f"webcal://{host}{pfad}", "adresse": f"{schema}://{host}{pfad}",
                      "schema": schema},
         "diktat": {"sprache": e["diktat_sprache"], "sprachen": einstellungen.DIKTAT_SPRACHEN},
-        "darstellung": {"wert": e["darstellung"], "werte": einstellungen.DARSTELLUNGEN},
+        "darstellung": {},   # nur ein Hinweis: die Wahl steht im Menue der Shell
     }
     kontext = {f"s_{name}": {**standard[name], **abweichend.get(name, {})} for name in ABSCHNITTE}
+    kontext["t"] = basis.texte(request)
     kontext["grenzen"] = {"intervall": (einstellungen.INTERVALL_VON, einstellungen.INTERVALL_BIS),
                           "vorlauf": (einstellungen.VORLAUF_VON, einstellungen.VORLAUF_BIS)}
     return kontext
@@ -65,7 +69,8 @@ def abschnitt_antwort(request: Request, abschnitt: str, status: int = 200,
     if request.headers.get("hx-request"):
         return HTMLResponse(teil_rendern(f"_einstellung_{abschnitt}.html", daten),
                             status_code=status)
-    return basis.seite(request, "einstellungen.html", status_code=status, **daten)
+    return basis.seite(request, "einstellungen.html", seitentitel=TITEL, aktiv="einstellungen",
+                       status_code=status, **daten)
 
 
 @router.get("/einstellungen/benachrichtigungen", response_class=HTMLResponse)
@@ -78,7 +83,8 @@ def benachrichtigungen(request: Request):
 
 @router.get("/einstellungen", response_class=HTMLResponse)
 def seite(request: Request):
-    return basis.seite(request, "einstellungen.html", **kontext(request))
+    return basis.seite(request, "einstellungen.html", seitentitel=TITEL, aktiv="einstellungen",
+                       **kontext(request))
 
 
 @router.post("/einstellungen/passwort")
@@ -120,22 +126,6 @@ def diktat(request: Request, formular: dict = Depends(formular_lesen)):
     except EingabeFehler as fehler:
         return abschnitt_antwort(request, "diktat", 422, meldung=str(fehler))
     return abschnitt_antwort(request, "diktat", gespeichert=True)
-
-
-@router.post("/einstellungen/darstellung")
-def darstellung(request: Request, formular: dict = Depends(formular_lesen)):
-    try:
-        wert = einstellungen.darstellung_speichern(
-            basis.con(request), basis.nutzer(request)["id"], formular.get("darstellung", ""))
-    except EingabeFehler as fehler:
-        return abschnitt_antwort(request, "darstellung", 422, meldung=str(fehler))
-    if not request.headers.get("hx-request"):
-        # Ohne HTMX: die Seite neu laden, damit sie mit der neuen Darstellung gezeichnet wird.
-        return RedirectResponse("/einstellungen", status_code=303)
-    antwort = abschnitt_antwort(request, "darstellung", gespeichert=True, wert=wert)
-    # bindung.js tauscht `data-darstellung` auf der offenen Seite aus, ohne Neuladen.
-    antwort.headers["HX-Trigger"] = json.dumps({"darstellung": wert})
-    return antwort
 
 
 @router.post("/einstellungen/zugang/modus")

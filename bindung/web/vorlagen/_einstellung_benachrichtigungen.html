@@ -5,10 +5,10 @@
   <p>Dieser Browser: <strong data-push-status>wird geprüft …</strong></p>
   <p>Angemeldete Browser: <strong>{{ s_benachrichtigungen.anzahl }}</strong></p>
   <div class="knopfreihe">
-    <button type="button" class="knopf knopf-primaer" data-push-aktivieren hidden>In diesem Browser aktivieren</button>
-    <button type="button" class="knopf" data-push-deaktivieren hidden>Deaktivieren</button>
+    <button type="button" class="gf-knopf gf-knopf--haupt" data-push-aktivieren hidden>In diesem Browser aktivieren</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" data-push-deaktivieren hidden>Deaktivieren</button>
     <form method="post" action="/push/test" hx-post="/push/test" hx-target="#einstellung-benachrichtigungen" hx-swap="outerHTML">
-      <button type="submit" class="knopf"{% if not s_benachrichtigungen.anzahl %} disabled{% endif %}>Testmeldung senden</button>
+      <button type="submit" class="gf-knopf gf-knopf--rand"{% if not s_benachrichtigungen.anzahl %} disabled{% endif %}>Testmeldung senden</button>
     </form>
   </div>
   {% if s_benachrichtigungen.test %}

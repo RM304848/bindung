@@ -16,13 +16,13 @@
       <p class="hilfe">Ohne Anmeldung: Jeder, der diesen Computer benutzt, kann die App öffnen; geht nur mit einer einzigen Person. Eigene Passwörter: Jede Person hat ihr eigenes Passwort.</p>
     </fieldset>
     {% if s_zugang.modus == "none" %}
-    <div class="feld">
+    <div class="gf-feld">
       <label for="zugang-passwort">Passwort (nur beim Wechsel zu eigenen Passwörtern)</label>
       <input type="password" id="zugang-passwort" name="passwort" autocomplete="new-password" minlength="8">
     </div>
     {% endif %}
     <div class="einstellung-fuss">
-      <button type="submit" class="knopf knopf-primaer">Speichern</button>
+      <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
       <span class="speicherstatus" role="status">{% if s_zugang.gespeichert %}Gespeichert{% endif %}</span>
     </div>
   </form>

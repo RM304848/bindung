@@ -73,15 +73,32 @@ def _tag_ids(tag_id: list[int], neuer_tag: str, request: Request) -> set[int]:
 # -------------------------------------------------------------------- Seite
 
 @router.get("/")
-def start(request: Request):
+def start(request: Request, neu: str = "", mehrere: str = ""):
+    """Die ganze Seite. `?neu=1` und `?mehrere=1` oeffnen die Formulare als eigene Seite
+    (Tab "Neu" der Shell und Verknuepfung des Manifests); sonst gilt die Ansicht der Adresse."""
     ansicht = gepruefte_ansicht(request, Ansicht.aus_parametern(request.query_params),
                                  streng=True)
     kontext = kontext_bauen(request, ansicht)
-    person = (personen.laden(basis.con(request), basis.nutzer(request)["id"], ansicht.person)
+    con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
+    person = (personen.laden(con, nutzer_id, ansicht.person)
               if ansicht.person is not None else None)
-    return basis.seite(request, "start.html", **kontext, spalte=ansicht.spalte,
+    modus = "mehrere" if mehrere else "neu" if neu else "person" if person else "leer"
+    if modus in ("neu", "mehrere"):
+        person = None
+    # Die offene Person oder ein Formular ist eine Unterseite: oben links der Pfeil zurueck.
+    zurueck = ansicht.mit(person=None).url() if modus != "leer" else None
+    if modus in ("neu", "mehrere"):
+        zurueck = "/"
+    aktiv = ("neu" if modus in ("neu", "mehrere")
+             else "woche" if ansicht.karte == "woche" and not ansicht.tag and not ansicht.filter
+             else "personen")
+    daten = {"gewaehlt": {ansicht.tag} if ansicht.tag is not None else set(), "werte": {}}
+    return basis.seite(request, "start.html", seitentitel=kontext["titel"],
+                       aktiv=aktiv, zurueck=zurueck, **kontext,
+                       spalte="person" if modus != "leer" else "liste",
                        hinweis=hinweis_bauen(request),
-                       pane=spalte_bauen(request, kontext, "person" if person else "leer", person))
+                       pane=spalte_bauen(request, kontext, modus, person,
+                                         **(daten if modus in ("neu", "mehrere") else {})))
 
 
 @router.get("/liste")

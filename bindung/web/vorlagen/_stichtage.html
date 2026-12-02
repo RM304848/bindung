@@ -15,7 +15,7 @@
 
   {% set w = neu_werte or {"art": "geburtstag"} %}
   <details class="hinzufuegen"{% if neu_offen %} open{% endif %}>
-    <summary class="knopf knopf-text">Stichtag hinzufügen</summary>
+    <summary class="gf-knopf gf-knopf--zweit">Stichtag hinzufügen</summary>
     <form class="posten-formular" hx-post="/personen/{{ person.id }}/stichtage" hx-target="#stichtage" hx-swap="outerHTML">
       <fieldset class="gruppe">
         <legend>Art</legend>
@@ -25,17 +25,17 @@
           {% endfor %}
         </div>
       </fieldset>
-      <div class="feld">
+      <div class="gf-feld">
         <label for="stichtag-neu-bezeichnung">Bezeichnung</label>
         <input type="text" id="stichtag-neu-bezeichnung" name="bezeichnung" value="{{ w.bezeichnung }}" maxlength="100" placeholder="leer: Geburtstag oder Jahrestag" autocomplete="off">
       </div>
       {{ datumsfelder("stichtag-neu", w, monate, "Datum") }}
-      <div class="feld">
+      <div class="gf-feld">
         <label for="stichtag-neu-vorlauf">Vorlauf in Tagen</label>
         <input type="number" id="stichtag-neu-vorlauf" name="vorlauf_tage" value="{{ w.vorlauf_tage }}" min="0" max="365" inputmode="numeric" placeholder="{{ nutzer['vorgabe_vorlauf_tage'] }} (Vorgabe)">
       </div>
       <div class="knopfreihe">
-        <button type="submit" class="knopf knopf-primaer">Hinzufügen</button>
+        <button type="submit" class="gf-knopf gf-knopf--haupt">Hinzufügen</button>
       </div>
     </form>
   </details>

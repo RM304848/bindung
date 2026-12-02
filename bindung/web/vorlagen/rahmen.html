@@ -1,0 +1,21 @@
+{# Der Rahmen jeder Seite nach der Anmeldung: die Shell von gefuehl (Kopfzeile, Tab-Leiste, Seitenleiste) mit Bindungs Skripten und Stylesheet. #}
+{% extends "gefuehl/base.html" %}
+{% block kopf %}
+<meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "responseHandling": [{"code": "204", "swap": false}, {"code": "[23]..", "swap": true}, {"code": "422", "swap": true}, {"code": "[45]..", "swap": false, "error": true}]}'>
+<link rel="icon" type="image/svg+xml" href="{{ statisch('symbol.svg') }}">
+<link rel="apple-touch-icon" href="{{ statisch('symbol-180.png') }}">
+<link rel="stylesheet" href="{{ statisch('bindung.css') }}">
+<script src="{{ statisch('htmx.min.js') }}" defer></script>
+<script src="{{ statisch('diktat.js') }}" defer></script>
+<script src="{{ statisch('bindung.js') }}" defer></script>
+{% endblock %}
+{% block kopfzeile %}{% endblock %}
+{% block konto_extra %}
+{% if nutzer %}<p class="gf-konto-titel">{{ gf.t('bindung.konto.angemeldet_als') }} {{ nutzer["name"] }}</p>{% endif %}
+{% if not kein_login %}
+<form method="post" action="/abmelden">
+  <button type="submit" class="gf-konto-punkt">{{ gf.t('bindung.konto.abmelden') }}</button>
+</form>
+{% endif %}
+{% if app_modus() %}<button type="button" class="gf-konto-punkt" data-beenden>{{ gf.t('bindung.konto.beenden') }}</button>{% endif %}
+{% endblock %}

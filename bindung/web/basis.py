@@ -18,7 +18,7 @@ from functools import cache
 from pathlib import Path
 
 from fastapi import HTTPException, Request
-from fastapi.templating import Jinja2Templates
+from gefuehl import Gefuehl, Section, Texte
 
 from bindung import angehoerige, faelligkeit, stichtage
 
@@ -26,7 +26,7 @@ PAKET = Path(__file__).resolve().parent
 VORLAGEN = PAKET / "vorlagen"
 STATISCH = PAKET / "statisch"
 
-TEMPLATES = Jinja2Templates(directory=str(VORLAGEN))
+TEXTE = {"de": json.loads((PAKET / "texte" / "de.json").read_text(encoding="utf-8"))}
 
 
 @cache
@@ -46,71 +46,35 @@ def statisch(name: str) -> str:
     return f"/statisch/{name}?v={statisch_kennung(name)}"
 
 
-TEMPLATES.env.globals["statisch"] = statisch
-
 #: Gesetzt vom Starter der Mac-App (`bindung/starter.py`): beendet den Server. Nur dann
 #: gibt es den Knopf "Beenden" und `POST /api/beenden`; unter `bindung serve` bleibt es `None`.
 BEENDEN: Callable[[], None] | None = None
 
-TEMPLATES.env.globals["app_modus"] = lambda: BEENDEN is not None
+#: Die Hauptbereiche: Tab-Leiste auf dem Telefon, Seitenleiste am Computer, und dieselben
+#: Seiten als `shortcuts` des Manifests (Launch pad, langes Druecken des Symbols).
+BEREICHE = (
+    ("personen", "/", "liste"),
+    ("woche", "/?karte=woche", "heute"),
+    ("neu", "/?neu=1", "plus"),
+    ("einstellungen", "/einstellungen", "einstellungen"),
+)
 
 
-# ------------------------------------------------------------ Palette und Manifest
-
-@cache
-def palette() -> dict[str, dict[str, str]]:
-    """Die Farben des Stylesheets: {"hell": {"grund": "#f2f2f5", ...}, "dunkel": {...}}.
-
-    Gelesen aus den `:root`-Bloecken von `stil.css` -- dort stehen die Farben, und nur dort
-    (docs/design_conventions.yaml). Die Kopfzeilen (`theme-color`) und das Manifest holen sie
-    von hier und tragen keine eigene Farbe.
-    """
-    css = re.sub(r"/\*.*?\*/", " ", (STATISCH / "stil.css").read_text(encoding="utf-8"),
-                 flags=re.S)
-
-    def farben(block: str) -> dict[str, str]:
-        return dict(re.findall(r"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\b", block))
-
-    hell = re.search(r":root\s*\{([^{}]*)\}", css)
-    dunkel = re.search(r"prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^{}]*)\}", css)
-    return {"hell": farben(hell.group(1)), "dunkel": farben(dunkel.group(1))}
+def bereich_text(schluessel: str) -> str:
+    return TEXTE["de"][f"bindung.abschnitt.{schluessel}"]
 
 
-def manifest() -> dict:
-    """Das Web-App-Manifest (https://www.w3.org/TR/appmanifest/)."""
-    hell = palette()["hell"]
-    return {
-        "name": "Bindung",
-        "short_name": "Bindung",
-        "description": "Den Kontakt zu den Menschen halten, die einem wichtig sind.",
-        "lang": "de",
-        "start_url": "/",
-        "scope": "/",
-        "display": "standalone",
-        "background_color": hell["grund"],
-        "theme_color": hell["grund"],
-        "icons": [
-            {"src": statisch("symbol-192.png"), "sizes": "192x192", "type": "image/png",
-             "purpose": "any"},
-            {"src": statisch("symbol-512.png"), "sizes": "512x512", "type": "image/png",
-             "purpose": "any"},
-            {"src": statisch("symbol-maskable-512.png"), "sizes": "512x512",
-             "type": "image/png", "purpose": "maskable"},
-            {"src": statisch("symbol.svg"), "sizes": "any", "type": "image/svg+xml",
-             "purpose": "any"},
-        ],
-    }
-
-
-@cache
-def manifest_adresse() -> str:
-    """`/manifest.webmanifest?v=...`: der Fingerabdruck haengt am Inhalt, wie bei `statisch`."""
-    inhalt = json.dumps(manifest(), sort_keys=True).encode("utf-8")
-    return f"/manifest.webmanifest?v={hashlib.sha256(inhalt).hexdigest()[:10]}"
-
-
-TEMPLATES.env.globals["palette"] = palette
-TEMPLATES.env.globals["manifest_adresse"] = manifest_adresse
+def _tauschen(env) -> None:
+    """Bindungs Namen fuer die Vorlagen: Filter und Funktionen neben denen von gefuehl."""
+    env.globals["statisch"] = statisch
+    env.globals["app_modus"] = lambda: BEENDEN is not None
+    env.filters["erste_zeile"] = _erste_zeile
+    env.filters["telefonnummer"] = _telefonnummer
+    env.filters["datum_de"] = _datum_de
+    env.filters["vor_datum"] = _vor_datum
+    env.filters["zustand_text"] = faelligkeit.zustand_text
+    env.filters["rolle_wort"] = angehoerige.rolle_wort
+    env.filters["stichtag_de"] = stichtage.text_de
 
 
 def _erste_zeile(text: str | None) -> str:
@@ -140,23 +104,56 @@ def _vor_datum(wert: str | dt.date, heute: dt.date) -> str:
     return faelligkeit.vor_text((heute - _tag(wert)).days)
 
 
-TEMPLATES.env.filters["erste_zeile"] = _erste_zeile
-TEMPLATES.env.filters["telefonnummer"] = _telefonnummer
-TEMPLATES.env.filters["datum_de"] = _datum_de
-TEMPLATES.env.filters["vor_datum"] = _vor_datum
-TEMPLATES.env.filters["zustand_text"] = faelligkeit.zustand_text
-TEMPLATES.env.filters["rolle_wort"] = angehoerige.rolle_wort
-TEMPLATES.env.filters["stichtag_de"] = stichtage.text_de
+
+
+@cache
+def gefuehl_fuer(hosted: bool) -> Gefuehl:
+    """Die Verbindung zu gefuehl: Shell, Bausteine, Manifest. `hosted` ist wahr hinter Pocket ID.
+
+    Zwei Faelle gibt es (auf dem Heimserver und auf dem eigenen Computer), je einen Mal gebaut.
+    Die Wahl von Dunkel, Hell oder System liegt in gefuehls Cookie, nicht in Bindungs Datenbank.
+    """
+    g = Gefuehl(
+        app="bindung", name="Bindung", hosted=hosted,
+        sections=[Section(k, bereich_text(k), url, symbol) for k, url, symbol in BEREICHE],
+        icons=[
+            {"src": statisch("symbol-192.png"), "sizes": "192x192", "type": "image/png",
+             "purpose": "any"},
+            {"src": statisch("symbol-512.png"), "sizes": "512x512", "type": "image/png",
+             "purpose": "any"},
+            {"src": statisch("symbol-maskable-512.png"), "sizes": "512x512",
+             "type": "image/png", "purpose": "maskable"},
+            {"src": statisch("symbol.svg"), "sizes": "any", "type": "image/svg+xml",
+             "purpose": "any"},
+        ],
+        shortcuts=[{"name": bereich_text(k), "url": url} for k, url, _ in BEREICHE],
+        description="Den Kontakt zu den Menschen halten, die einem wichtig sind.",
+        templates_dir=VORLAGEN, texte=TEXTE)
+    _tauschen(g.env)
+    g.env.globals["gf_css"] = g.css_url   # die Seiten vor der Anmeldung binden es selbst ein
+    return g
+
+
+#: Vorlagen fuer Teile (HTMX-Antworten) und fuer die Seiten vor der Anmeldung: sie brauchen
+#: Bindungs Filter, aber nicht die Shell.
+TEMPLATES = gefuehl_fuer(False).templates
+
+
+def gefuehl(request: Request) -> Gefuehl:
+    return request.app.state.gefuehl
+
 
 #: Pfade, die ohne Sitzung erreichbar sind.
+#: `/gefuehl/static/` ist das Stylesheet des Designs, `/gefuehl/offline` die Seite
+#: "nicht erreichbar".
 #: `/sw.js` ist der Service Worker: eine Skriptdatei ohne Daten, die der Browser auch dann
 #: abrufen muss, wenn gerade keine Sitzung im Spiel ist.
 #: `/manifest.webmanifest` holt der Browser ohne Cookies ab (kein `use-credentials`), und
 #: `/healthz` fragt der Starter der Mac-App, ob schon eine Bindung antwortet. Keines enthaelt Daten.
 #: Die Seiten von zugang (`/einrichten`, `/anmeldung`, `/abmelden`, `/auth/*`) regelt zugang selbst.
 OFFENE_PFADE = ("/anmeldung", "/sw.js", "/manifest.webmanifest", "/healthz", "/einrichten",
-                "/abmelden", "/auth/login", "/auth/callback")
-OFFENE_PRAEFIXE = ("/statisch/",)
+                "/abmelden", "/auth/login", "/auth/callback", "/gefuehl/offline")
+OFFENE_PRAEFIXE = ("/statisch/", "/gefuehl/static/")
 #: Die Kalenderadresse (`/kalender/<geheimnis>.ics`) traegt ihr Geheimnis in der URL und
 #: ist offen. `/kalender/herunterladen` (ohne `.ics`) bleibt hinter der Anmeldung.
 KALENDER_PRAEFIX, KALENDER_ENDUNG = "/kalender/", ".ics"
@@ -228,7 +225,23 @@ def kein_login(request: Request) -> bool:
     return zugang(request).mode == "none"
 
 
-def seite(request: Request, vorlage: str, status_code: int = 200, **kontext):
-    """Rendert eine Vorlage mit dem Nutzer im Kontext."""
+def texte(request: Request):
+    """Die Funktion `t(schluessel)` fuer Teile (HTMX-Antworten): Bindungs Texte in der Sprache,
+    die der Mensch in der Shell gewaehlt hat."""
+    g = gefuehl(request)
+    return Texte(g.praeferenz(request).sprache, g.extra_texte).t
+
+
+def seite(request: Request, vorlage: str, *, seitentitel: str, aktiv: str | None = None,
+          zurueck: str | None = None, status_code: int = 200, **kontext):
+    """Rendert eine Seite in der Shell von gefuehl, mit dem Nutzer im Kontext."""
     kontext.setdefault("nutzer", nutzer(request))
+    kontext.setdefault("kein_login", kein_login(request))
+    kontext.setdefault("t", texte(request))
+    return gefuehl(request).page(request, vorlage, title=seitentitel, active=aktiv, back=zurueck,
+                                 status_code=status_code, **kontext)
+
+
+def schlichte_seite(request: Request, vorlage: str, status_code: int = 200, **kontext):
+    """Eine Seite ohne Shell (Anmeldung, kein Zugang): nur das Stylesheet des Designs."""
     return TEMPLATES.TemplateResponse(request, vorlage, kontext, status_code=status_code)

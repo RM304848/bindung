@@ -8,7 +8,7 @@
 </a>
 {% endmacro %}
 <div id="karten" class="karten"{% if oob_karten %} hx-swap-oob="true"{% endif %}>
-  {{ karte("aufmerksamkeit", "Braucht Aufmerksamkeit", "karte-aufmerksamkeit", ansicht, karten, neue_ansicht) }}
-  {{ karte("erkaltet", "Erkaltet", "karte-erkaltet", ansicht, karten, neue_ansicht) }}
-  {{ karte("woche", "Diese Woche", "karte-woche", ansicht, karten, neue_ansicht) }}
+  {{ karte("aufmerksamkeit", t("bindung.karte.aufmerksamkeit"), "karte-aufmerksamkeit", ansicht, karten, neue_ansicht) }}
+  {{ karte("erkaltet", t("bindung.karte.erkaltet"), "karte-erkaltet", ansicht, karten, neue_ansicht) }}
+  {{ karte("woche", t("bindung.karte.woche"), "karte-woche", ansicht, karten, neue_ansicht) }}
 </div>

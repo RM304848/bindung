@@ -1,69 +1,35 @@
-# Wie die Oberflaeche aussieht und sich verhaelt -- an einer Stelle.
+# Wie die Oberflaeche aussieht und sich verhaelt.
 #
-# VOR JEDER AENDERUNG an bindung/web/vorlagen oder statisch/stil.css hier
-# nachschlagen. Eine neue Seite, ein neues Feld, ein neuer Hinweis: erst
-# nachsehen, wie es die anderen tun, dann bauen. Wer eine neue Konvention
-# einfuehrt, traegt sie hier ein -- sonst ist sie beim naechsten Mal wieder
-# eine Ausnahme.
+# Die gemeinsamen Regeln (Farben, Kontrast, Beruehrziele, Fokus, Schrift, die Shell, Cookie,
+# Manifest) stehen NICHT mehr hier, sondern einmal fuer alle Apps in gefuehl:
 #
-# Jede Regel hat einen Grund. Wo sie sich maschinell pruefen laesst, steht die
-# Pruefung dabei, und tests/test_design.py fuehrt sie aus. `ausnahmen` sind
-# bekannte Altlasten, keine Erlaubnis: sie stehen unter `offen` und werden
-# weniger, nicht mehr.
+#     gefuehl/design_conventions.yaml     (`gefuehl.konventionen_pfad()`; im vendor-Paket)
+#     ../homeserver/docs/gefuehl-direction.md   (der Look und die Shell, mit Begruendung)
+#
+# Hier stehen nur die Regeln, die es nur in Bindung gibt (Personenliste, Karten, Blatt,
+# Diktat, Einstellungen ...). Eine Aenderung an Vorlagen oder `statisch/bindung.css`: erst dort,
+# dann hier nachsehen. Eine neue Konvention, die fuer alle Apps gilt, gehoert nach gefuehl.
+# `tests/test_design.py` fuehrt die Regeln mit `pruefung` aus. `ausnahmen` sind bekannte
+# Altlasten, keine Erlaubnis: sie stehen unter `offen` und werden weniger, nicht mehr.
+
+verweis: gefuehl/design_conventions.yaml
 
 regeln:
-
-  # ------------------------------------------------------------ Farben
-
-  - id: farben-nur-als-variablen
+  - id: farben-nur-als-token
     regel: >
-      Farben stehen im Stylesheet nur als Variablen in den `:root`-Bloecken
-      (`--grund`, `--text`, `--akzent` ...). Jede andere Regel schreibt
-      `var(--...)`, keine Hex-, rgb()- oder hsl()-Farbe.
+      `statisch/bindung.css` schreibt keine Farbe, weder Hex noch rgb() noch hsl(): nur
+      `var(--...)` aus gefuehl (die Namen `--erkaltet` und `--woche` sind Bezeichnungen
+      fuer gefuehl-Farben). Hell, Dunkel und System kommen von gefuehl.
     warum: >
-      Hell und dunkel sind zwei Belegungen derselben Namen. Eine Farbe, die
-      ausserhalb steht, bleibt im anderen Thema stehen -- weisser Text auf
-      weissem Grund, ohne dass ein Test rot wird.
+      Die Farben haben dort einen Kontrastnachweis in beiden Darstellungen. Eine Farbe
+      hier bliebe im anderen Modus stehen, ohne dass ein Test rot wuerde.
     pruefung:
-      art: css_farben_nur_in_wurzel
-
-  - id: hell-und-dunkel-gleich-belegt
-    regel: >
-      Der helle und der dunkle `:root`-Block (`prefers-color-scheme: dark`)
-      definieren dieselben Farbvariablen, und jede benutzte `var(--...)` ist
-      irgendwo definiert.
-    warum: >
-      Eine Variable, die nur hell existiert, faellt im dunklen Thema auf den
-      Browser-Vorgabewert zurueck; eine Tippfehler-Variable macht still gar
-      nichts.
-    pruefung:
-      art: paletten_gleich
-
-  - id: darstellung-waehlt-der-nutzer
-    regel: >
-      Hell oder dunkel folgt standardmaessig dem Geraet, kann aber je Nutzer
-      festgelegt werden (Einstellungen › Darstellung: System, Hell, Dunkel).
-      Die Wahl steht serverseitig als `data-darstellung` am `<html>` (`system`,
-      `hell`, `dunkel`), nie erst per Skript; `stil.css` legt unter
-      `:root[data-darstellung="hell"]` und `:root[data-darstellung="dunkel"]`
-      dieselben Werte noch einmal ueber die Geraete-Bloecke, mit `color-scheme`
-      `light` beziehungsweise `dark`. Das `color-scheme` und die beiden
-      `theme-color` in `basis.html` folgen der Wahl; Anmeldung und Einrichten
-      kennen keinen Nutzer und stehen auf `system`. Keine neuen Farben dafuer.
-    warum: >
-      Wer den Mac dauerhaft dunkel stellt, will Bindung trotzdem hell (oder
-      umgekehrt) und fragt sonst, warum die App dunkel ist. Weil der Server den
-      Nutzer kennt, steht die Wahl im ersten Byte der Seite: es gibt kein kurzes
-      Aufblitzen im falschen Thema, wie es bei einer Wahl aus dem Browser-
-      Speicher passiert. Die Werte stehen doppelt, weil CSS ohne Hilfsmittel
-      keine Palette in zwei Selektoren teilen kann; der Test haelt sie gleich.
-    pruefung:
-      art: darstellung_gleich
+      art: css_ohne_farbwerte
 
   - id: keine-inline-stile
     regel: >
       Vorlagen haben kein `style="..."`, keinen `<style>`-Block und keine
-      Farbwerte. Aussehen steht in stil.css.
+      Farbwerte. Aussehen steht in bindung.css (und in gefuehl).
     warum: >
       Ein Inline-Stil umgeht die Palette und damit das dunkle Thema, und er
       laesst sich nicht an einer Stelle aendern.
@@ -106,7 +72,7 @@ regeln:
       ausnahmen: []
 
   - id: seite-ist-deutsch-ausgezeichnet
-    regel: Jede Seite beginnt mit `<html lang="de" ...>` und hat den Viewport `width=device-width`.
+    regel: Jede Seite vor der Anmeldung (`basis.html`) beginnt mit `<html lang="de" ...>` und hat den Viewport `width=device-width`; die Seiten nach der Anmeldung bekommen beides von der Shell (gefuehl).
     warum: >
       Silbentrennung, Vorlesen und die Schrift der Zeichen haengen an `lang`;
       ohne Viewport rendert das Telefon eine verkleinerte Desktop-Seite.
@@ -119,7 +85,7 @@ regeln:
 
   - id: beruehrziele-44
     regel: >
-      Knoepfe, Eintraege, Karten und Eingabefelder sind mindestens 44 px hoch
+      Eintraege, Karten, Zeilen, Chips und Kontaktlinks sind (Knoepfe und Felder kommen von gefuehl und sind es dort) mindestens 44 px hoch
       (`min-height: var(--ziel)`, `--ziel: 44px`).
     warum: >
       Die App wird auf dem iPhone benutzt, mit dem Daumen, im Gehen. Kleinere
@@ -127,12 +93,8 @@ regeln:
       speichert Unsinn.
     pruefung:
       art: beruehrziele
-      selektoren: ['.knopf', '.eintrag', '.karte', '.zeile', '.kreis-knopf', '.zurueck',
-                   '.option', '.chip-wahl span', '.segment span', '.kontaktlinks a', 'input[type="text"]',
-                   'input[type="tel"]', 'input[type="date"]', 'input[type="number"]',
-                   'input[type="time"]', 'input[type="password"]',
-                   'input[type="search"]',
-                   'select', 'textarea', '.diktat-knopf']
+      selektoren: ['.eintrag', '.karte', '.zeile', '.kreis-knopf', '.option', '.chip-wahl span',
+                   '.segment span', '.kontaktlinks a', '.diktat-knopf']
 
   - id: kein-cdn
     regel: >
@@ -197,19 +159,21 @@ regeln:
 
   - id: auf-dem-telefon-eine-spalte
     regel: >
-      Unter 768 px ist genau eine Spalte offen: `data-ansicht` am `.app`
-      (`seitenleiste`, `liste`, `person`) bestimmt sie. Der Server schreibt sie
-      beim Laden und schickt bei jeder Teilantwort `HX-Trigger: {"spalte": ...}`;
-      `bindung.js` setzt sie. Jede Spalte ausser der ersten hat einen
-      Zurueck-Pfeil (`data-zeige`).
+      Unter 840 px ist genau ein Bild offen: `data-ansicht` am `.app` (`liste`
+      mit den Filtern, oder `person`) bestimmt es. Der Server schreibt es beim Laden
+      und schickt bei jeder Teilantwort `HX-Trigger: {"spalte": ...}`; `bindung.js`
+      setzt es und tauscht oben links in der Kopfzeile der Shell den Knopf zum
+      Launch pad gegen den Pfeil zurueck (und zurueck). Ab 840 px stehen Liste und
+      Person nebeneinander. Die Person und die Formulare haben eigene Adressen
+      (`/?person=`, `/?neu=1`), damit der Pfeil ein echter Link ist.
     warum: >
       Drei Spalten passen nicht auf ein Telefon, und untereinander gestapelt
       wuerde man auf der Suche nach der Person scrollen. So wie Erinnerungen
       auf dem iPhone: eine Ebene, ein Pfeil zurueck.
     pruefung:
       art: datei_enthaelt
-      datei: bindung/web/statisch/stil.css
-      muster: ['max-width: 767px', '\.app\[data-ansicht="person"\]', 'display: none']
+      datei: bindung/web/statisch/bindung.css
+      muster: ['min-width: 840px', '\.app\[data-ansicht="person"\]', 'display: none']
 
   - id: leere-suche-bietet-das-anlegen-an
     regel: >
@@ -227,7 +191,7 @@ regeln:
       art: datei_enthaelt
       datei: bindung/web/vorlagen/_listenkoerper.html
       muster: ['data-suche-anlegen', 'hx-get="/personen/neu\?name=\{\{ ansicht\.suche\|urlencode \}\}"',
-               'knopf-primaer', 'ansicht\.filter != "archiv"']
+               'gf-knopf--haupt', 'ansicht\.filter != "archiv"']
 
   - id: chips-sind-kontrollkaestchen
     regel: >
@@ -287,7 +251,7 @@ regeln:
       man nach dem Telefonat nicht machen will.
     pruefung:
       art: datei_enthaelt
-      dateien: [bindung/web/vorlagen/_kontakt_blatt.html, bindung/web/statisch/stil.css]
+      dateien: [bindung/web/vorlagen/_kontakt_blatt.html, bindung/web/statisch/bindung.css]
       muster: ['class="segment"|\.segment input:checked \+ span']
 
   - id: blatt-ueber-der-seite
@@ -319,7 +283,7 @@ regeln:
       Wort ist nur fuer die lesbar, die sie unterscheiden koennen.
     pruefung:
       art: datei_enthaelt
-      datei: bindung/web/statisch/stil.css
+      datei: bindung/web/statisch/bindung.css
       muster: ['\.plakette-ueberfaellig \{ color: var\(--aufmerksamkeit\)',
                '\.plakette-erkaltet \{ color: var\(--erkaltet\)',
                '\.plakette-bald \{ color: var\(--woche\)']
@@ -335,7 +299,7 @@ regeln:
       hat, deshalb eine Container-Abfrage.
     pruefung:
       art: datei_enthaelt
-      datei: bindung/web/statisch/stil.css
+      datei: bindung/web/statisch/bindung.css
       muster: ['container-type: inline-size', '@container \(max-width', 'hyphens: none']
 
   # ------------------------------------------- Angehoerige und Stichtage
@@ -412,7 +376,7 @@ regeln:
       steht. Die Farbe ist die der Karte, auf die der Stichtag die Person stellt.
     pruefung:
       art: datei_enthaelt
-      dateien: [bindung/web/statisch/stil.css, bindung/web/vorlagen/_zeile.html]
+      dateien: [bindung/web/statisch/bindung.css, bindung/web/vorlagen/_zeile.html]
       muster: ['\.plakette-stichtag \{[^}]*var\(--woche\)|plakette plakette-stichtag',
                'zeile-plaketten']
 
@@ -470,7 +434,7 @@ regeln:
   - id: hinweis-ist-ein-streifen-ueber-der-app
     regel: >
       Der Hinweis (die Tagesmeldung, wenn dieser Browser keinen Push hat) ist ein
-      `<aside id="hinweis" class="hinweis">` ueber `.app`, nicht in einer der drei
+      `<aside id="hinweis" class="hinweis">` ueber `.app`, nicht in einer der
       Spalten: eine Zeile mit der Zahl, hoechstens zwei mit den Namen, daneben
       „Benachrichtigungen erlauben“ (`data-push-aktivieren`) und „Heute ausblenden“,
       das `/hinweis/weggeklickt` abschickt und den Streifen durch nichts ersetzt. Er
@@ -500,7 +464,7 @@ regeln:
       zu sehen, und kein Test sahe es, weil der Text im HTML steht.
     pruefung:
       art: datei_enthaelt
-      datei: bindung/web/statisch/stil.css
+      datei: bindung/web/statisch/bindung.css
       muster: ['\[hidden\] \{ display: none !important; \}']
 
   - id: erlaubnis-fragt-nur-ein-klick
@@ -576,13 +540,13 @@ regeln:
       Punkt und die Beschriftung.
     pruefung:
       art: datei_enthaelt
-      datei: bindung/web/statisch/stil.css
+      datei: bindung/web/statisch/bindung.css
       muster: ['\.diktat-knopf\[aria-pressed="true"\] \{ border-color: var\(--aufmerksamkeit\)',
                'diktat-puls', 'prefers-reduced-motion: reduce', 'width: var\(--ziel\)']
 
   - id: statische-dateien-mit-fingerabdruck
     regel: >
-      Stylesheet und Skripte werden in `basis.html` nur ueber `{{ statisch('name') }}`
+      Stylesheet und Skripte werden in `basis.html` und `rahmen.html` nur ueber `{{ statisch('name') }}`
       eingebunden, nie als nackter Pfad. Die Funktion haengt einen Fingerabdruck des
       Inhalts an (`?v=`), der sich mit jeder Aenderung der Datei aendert.
     warum: >
@@ -591,13 +555,13 @@ regeln:
       Mikrofonknopf, obwohl der Code stimmte.
     pruefung:
       art: datei_enthaelt
-      dateien: [bindung/web/vorlagen/basis.html]
-      muster: ["statisch\\('stil\\.css'\\)", "statisch\\('bindung\\.js'\\)"]
+      dateien: [bindung/web/vorlagen/rahmen.html]
+      muster: ["statisch\\('bindung\\.css'\\)", "statisch\\('bindung\\.js'\\)"]
 
   - id: diktat-sprache-aus-den-einstellungen
     regel: >
-      `diktat.js` wird vor `bindung.js` einmal in `basis.html` geladen. Die Sprache
-      steht als `data-diktat-sprache` am `<body>` (aus `nutzer.diktat_sprache`, ohne
+      `diktat.js` wird vor `bindung.js` einmal in `rahmen.html` geladen. Die Sprache
+      steht als `data-diktat-sprache` am `.app` (aus `nutzer.diktat_sprache`, ohne
       Nutzer `de-DE`); der Knopf hat keinen eigenen Umschalter. Die Sprache aendert man
       unter Einstellungen › Diktat und sie gilt ab dem naechsten Laden der Seite.
     warum: >
@@ -605,9 +569,20 @@ regeln:
       zu eng. Die Sprache wechselt selten; Einstellungen sind von der Seitenleiste aus in zwei Schritten erreicht.
     pruefung:
       art: datei_enthaelt
-      dateien: [bindung/web/vorlagen/basis.html]
-      muster: ['<script src="\{\{ statisch\(.diktat\.js.\) \}\}" defer></script>\s*<script src="\{\{ statisch\(.bindung\.js.\) \}\}" defer></script>',
-               'data-diktat-sprache="\{\{ nutzer\.diktat_sprache']
+      dateien: [bindung/web/vorlagen/rahmen.html]
+      muster: ['<script src="\{\{ statisch\(.diktat\.js.\) \}\}" defer></script>\s*<script src="\{\{ statisch\(.bindung\.js.\) \}\}" defer></script>']
+
+  - id: diktat-sprache-steht-am-app-element
+    regel: >
+      `start.html` traegt die Sprache als `data-diktat-sprache` am `.app` (aus
+      `nutzer.diktat_sprache`); `bindung.js` liest sie dort.
+    warum: >
+      Die Shell von gefuehl hat kein `<body>`-Attribut zum Fuellen; `.app` umschliesst
+      alle Felder mit `data-diktat`.
+    pruefung:
+      art: datei_enthaelt
+      dateien: [bindung/web/vorlagen/start.html]
+      muster: ['data-diktat-sprache="\{\{ nutzer\.diktat_sprache']
 
   - id: diktat-hinter-einer-schnittstelle
     regel: >
@@ -633,31 +608,27 @@ regeln:
 
   - id: kopfzeile-traegt-symbol-und-manifest
     regel: >
-      `basis.html` verlinkt das Symbol (`rel="icon"` auf `symbol.svg`, `rel="apple-touch-icon"`
-      auf `symbol-180.png`) und das Manifest (`manifest_adresse()`), setzt `theme-color` fuer
-      hell und dunkel (`media`-Attribut) aus `palette()` und kennt `apple-mobile-web-app-capable`
-      und `apple-mobile-web-app-title`. Die Adressen der Dateien kommen von `statisch()`, die
-      des Manifests von `manifest_adresse()`: beide mit Fingerabdruck.
+      `rahmen.html` (alle Seiten nach der Anmeldung) und `basis.html` (davor) verlinken das
+      Symbol (`rel="icon"` auf `symbol.svg`, `rel="apple-touch-icon"` auf `symbol-180.png`),
+      beide mit Fingerabdruck von `statisch()`. Manifest, `theme-color` fuer hell und dunkel
+      und `apple-mobile-web-app-*` setzt die Shell von gefuehl (`gefuehl/base.html`); das
+      Manifest samt `shortcuts` baut `basis.gefuehl_fuer`, die Farben kommen aus gefuehl.
     warum: >
       Ohne diese Zeilen zeigt der iPhone-Bildschirm nach "Zum Home-Bildschirm" einen Ausschnitt
       der Seite statt des Symbols, die App oeffnet sich in Safari statt im eigenen Fenster, und
-      die Statusleiste hat eine fremde Farbe. Die Farben kommen aus der Palette (`palette()`
-      liest stil.css), weil Vorlagen keine Farbwerte tragen. Der Fingerabdruck sorgt dafuer,
+      die Statusleiste hat eine fremde Farbe. Die Farben kommen aus gefuehl, weil
+      Vorlagen keine Farbwerte tragen. Der Fingerabdruck sorgt dafuer,
       dass ein geaendertes Symbol nach einem Update ankommt.
     pruefung:
       art: datei_enthaelt
-      datei: bindung/web/vorlagen/basis.html
-      muster: ['rel="icon"[^>]*statisch\(.symbol\.svg.\)', 'rel="apple-touch-icon"[^>]*statisch\(.symbol-180\.png.\)',
-               'rel="manifest" href="\{\{ manifest_adresse\(\) \}\}"',
-               'name="theme-color" content="\{\{ palette\(\)\.hell\.grund \}\}" media="\{\{ medien\[0\] \}\}"',
-               'name="theme-color" content="\{\{ palette\(\)\.dunkel\.grund \}\}" media="\{\{ medien\[1\] \}\}"', '<html lang="de" data-darstellung="\{\{ darstellung \}\}">',
-               'name="apple-mobile-web-app-capable"', 'name="apple-mobile-web-app-title" content="Bindung"']
+      dateien: [bindung/web/vorlagen/rahmen.html, bindung/web/vorlagen/basis.html]
+      muster: ['rel="icon"[^>]*statisch\(.symbol\.svg.\)', 'rel="apple-touch-icon"[^>]*statisch\(.symbol-180\.png.\)']
 
   - id: symbole-kommen-aus-einer-quelle
     regel: >
       Die PNGs neben `symbol.svg` (`symbol-180`, `-192`, `-512`, `-maskable-512`, `-menue`) werden
       nur von `werkzeuge/symbole/erzeugen.py` geschrieben, nie von Hand bearbeitet. Das Skript liest
-      die Ringe aus `symbol.svg` und die Farben aus `stil.css`. Das Zeichen traegt keinen Text.
+      die Ringe aus `symbol.svg` und die Farben aus gefuehl (Hell). Das Zeichen traegt keinen Text.
     warum: >
       Zwei Ringe sind bei 16 und bei 512 Pixeln lesbar, ein Schriftzug nicht. Wuerde jemand ein PNG
       anders einfaerben, stimmten Browser-Tab, Home-Bildschirm und Mac-Symbol nicht mehr
@@ -667,11 +638,11 @@ regeln:
     pruefung:
       art: datei_enthaelt
       datei: werkzeuge/symbole/erzeugen.py
-      muster: ['STATISCH / "symbol\.svg"', 'STATISCH / "stil\.css"', 'palette\(\)']
+      muster: ['STATISCH / "symbol\.svg"', 'gefuehl', 'palette\(\)']
 
   - id: beenden-gibt-es-nur-in-der-mac-app
     regel: >
-      Der Knopf "Beenden" in der Seitenleiste steht hinter `app_modus()` und hat `data-beenden`
+      Der Knopf "Beenden" im Menue der Shell (Konto) steht hinter `app_modus()` und hat `data-beenden`
       statt eines eigenen Skripts in der Vorlage; die Route `POST /api/beenden` gibt ausserhalb
       der Mac-App 404 und prueft den Ursprung (`nur_eigener_ursprung`).
     warum: >
@@ -679,5 +650,6 @@ regeln:
       und eine Vorlage ohne Skript bleibt fuer die Tests (keine Inline-Skripte) pruefbar.
     pruefung:
       art: datei_enthaelt
-      datei: bindung/web/vorlagen/_seitenleiste.html
+      datei: bindung/web/vorlagen/rahmen.html
       muster: ['\{% if app_modus\(\) %\}', 'data-beenden']
+

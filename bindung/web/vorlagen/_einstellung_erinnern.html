@@ -5,17 +5,17 @@
   <form class="formular" method="post" action="/einstellungen/erinnern" hx-post="/einstellungen/erinnern" hx-target="#einstellung-erinnern" hx-swap="outerHTML">
     {% if s_erinnern.meldung %}<p class="meldung meldung-fehler" role="alert">{{ s_erinnern.meldung }}</p>{% endif %}
     <div class="felder">
-      <div class="feld">
+      <div class="gf-feld">
         <label for="erinnern-intervall">Intervall in Tagen</label>
         <input type="number" id="erinnern-intervall" name="vorgabe_intervall_tage" value="{{ w.vorgabe_intervall_tage }}" min="{{ grenzen.intervall[0] }}" max="{{ grenzen.intervall[1] }}" inputmode="numeric" required>
         <p class="hilfe">Gilt für alle Personen ohne eigenes Intervall.</p>
       </div>
-      <div class="feld">
+      <div class="gf-feld">
         <label for="erinnern-vorlauf">Vorlauf in Tagen</label>
         <input type="number" id="erinnern-vorlauf" name="vorgabe_vorlauf_tage" value="{{ w.vorgabe_vorlauf_tage }}" min="{{ grenzen.vorlauf[0] }}" max="{{ grenzen.vorlauf[1] }}" inputmode="numeric" required>
         <p class="hilfe">So viele Tage vorher erscheint ein Stichtag, wenn er keinen eigenen Vorlauf hat.</p>
       </div>
-      <div class="feld feld-breit">
+      <div class="gf-feld feld-breit">
         <label for="erinnern-zeitzone">Zeitzone</label>
         <select id="erinnern-zeitzone" name="zeitzone">
           {% for zone in s_erinnern.zonen %}
@@ -24,14 +24,14 @@
         </select>
         <p class="hilfe">Danach richtet sich, welcher Tag „heute“ ist.</p>
       </div>
-      <div class="feld feld-breit">
+      <div class="gf-feld feld-breit">
         <label for="erinnern-uhrzeit">Uhrzeit der Tagesmeldung</label>
         <input type="time" id="erinnern-uhrzeit" name="tagesmeldung_zeit" value="{{ w.tagesmeldung_zeit }}" required>
         <p class="hilfe">Zu dieser Uhrzeit (in deiner Zeitzone) kommt die Tagesmeldung, aber nur, wenn jemand fällig ist oder ein Stichtag nah ist. Den Weg dorthin stellst du unter „Benachrichtigungen“ ein.</p>
       </div>
     </div>
     <div class="einstellung-fuss">
-      <button type="submit" class="knopf knopf-primaer">Speichern</button>
+      <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
       <span class="speicherstatus" role="status">{% if s_erinnern.gespeichert %}Gespeichert{% endif %}</span>
     </div>
   </form>

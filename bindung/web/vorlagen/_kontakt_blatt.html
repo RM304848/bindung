@@ -16,17 +16,17 @@
         {% endfor %}
       </div>
     </fieldset>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="kontakt-datum">Datum</label>
       <input type="date" id="kontakt-datum" name="datum" value="{{ kontakt_werte.datum }}" max="{{ heute.isoformat() }}" required>
     </div>
-    <div class="feld">
+    <div class="gf-feld">
       <label for="kontakt-notiz">Notiz</label>
       <div class="diktat"><textarea id="kontakt-notiz" name="notiz" data-diktat rows="6" placeholder="Worüber habt ihr gesprochen?" autofocus>{{ kontakt_werte.notiz }}</textarea></div>
     </div>
     <div class="knopfreihe">
-      <button type="submit" class="knopf knopf-primaer">Speichern</button>
-      <button type="button" class="knopf" data-schliessen>Abbrechen</button>
+      <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
+      <button type="button" class="gf-knopf gf-knopf--rand" data-schliessen>Abbrechen</button>
     </div>
   </form>
 </div>

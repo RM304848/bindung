@@ -1,11 +1,10 @@
 {% from "_makros.html" import tagwahl %}
 <form class="blatt" hx-post="/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">
   <header class="kopfleiste">
-    <button type="button" class="zurueck" data-zeige="liste" aria-label="Zurück zur Liste">‹ Zurück</button>
     <h2 class="blatt-titel">Mehrere hinzufügen</h2>
   </header>
   {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
-  <div class="feld">
+  <div class="gf-feld">
     <label for="mehrere-namen">Namen, einer pro Zeile</label>
     <div class="diktat"><textarea id="mehrere-namen" name="namen" data-diktat rows="8" placeholder="Anna Beispiel&#10;Ben Muster; Firma Muster" autofocus required>{{ werte.namen or '' }}</textarea></div>
     <p class="hilfe">Mit Semikolon kommt die Firma dazu: „Name; Firma“.</p>
@@ -16,7 +15,7 @@
     {{ tagwahl(tags, gewaehlt) }}
   </fieldset>
   {% endif %}
-  <div class="feld">
+  <div class="gf-feld">
     <label for="mehrere-neuer-tag">Neuer Tag für alle (optional)</label>
     <input type="text" id="mehrere-neuer-tag" name="neuer_tag" value="{{ werte.neuer_tag or '' }}" maxlength="60" autocomplete="off">
   </div>
@@ -31,7 +30,7 @@
     </div>
   </fieldset>
   <div class="knopfreihe">
-    <button type="submit" class="knopf knopf-primaer">Alle anlegen</button>
-    <button type="button" class="knopf" data-zeige="liste" hx-get="/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">Abbrechen</button>
+    <button type="submit" class="gf-knopf gf-knopf--haupt">Alle anlegen</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" data-zeige="liste" hx-get="/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">Abbrechen</button>
   </div>
 </form>
