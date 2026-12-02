@@ -22,11 +22,14 @@ BAU = WURZEL / "build" / "paket"
 
 daten = (collect_data_files("bindung", includes=["**/*.html", "**/*.css", "**/*.js", "**/*.svg",
                                                  "**/*.png", "**/*.sql"])
-         + collect_data_files("pywebpush") + copy_metadata("bindung")
+         + collect_data_files("pywebpush") + collect_data_files("zugang")
+         + copy_metadata("bindung") + copy_metadata("zugang")
          # Das Glossar fuer `Bindung mcp` (Ressource bindung://glossar): liegt neben dem Paket.
          + [(str(WURZEL / "CONTEXT.md"), ".")])
 versteckt = (collect_submodules("bindung") + collect_submodules("uvicorn")
-             + collect_submodules("pywebpush") + ["py_vapid", "http_ece", "multipart",
+             + collect_submodules("pywebpush") + collect_submodules("zugang")
+             + collect_submodules("authlib") + collect_submodules("joserfc")
+             + ["argon2", "itsdangerous", "py_vapid", "http_ece", "multipart",
                                                   "python_multipart", "AppKit", "Foundation",
                                                   "PyObjCTools.AppHelper",
                                                   "PyObjCTools.MachSignals"])
