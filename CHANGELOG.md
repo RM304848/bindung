@@ -5,6 +5,10 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+## 0.5.0 (2026-12-04)
+
+Touchpoints und neue Personen erfasst du jetzt direkt aus der Navigation, und am Computer ist die Ansicht klarer geteilt. Die Datenbank bleibt unverändert, alle Daten bleiben erhalten.
+
 - **Touchpoint und + Kontakt in der Navigation.** Unten auf dem Telefon und links
   am Computer trägst du jetzt mit einem Tipp einen Touchpoint ein (erst die Person
   wählen, dann Art, Datum und Notiz) oder legst eine neue Person an. Sie ersetzen
