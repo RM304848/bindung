@@ -106,7 +106,7 @@ def test_the_manifest_has_shortcuts_for_the_main_pages(client):
 
 
 def test_launch_pad_button_follows_the_login_kind(angemeldet):
-    # Ohne Pocket ID ("Standalone"): kein Knopf zum Launch pad.
+    # Ohne Pocket ID ("Standalone"): kein Knopf zum Launchpad.
     assert "gf-start" not in angemeldet.get("/").text
 
 

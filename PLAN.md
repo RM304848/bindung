@@ -1035,3 +1035,10 @@ it for (state, last talk) sat below some thirty fields.
 - **Desktop** (from 840 px wide and 560 px high): list and person scroll separately.
 - **Keys:** `/` search, `n` new person, `t` touchpoint.
 - **One filled button** per view.
+
+## Decision change 2026-12-04: the mic sits beside the field's label
+
+The owner did not like the round mic under (before: inside) the note field. It is now a pill
+with icon and the word "Diktieren", right-aligned in the label's line, on every field with
+dictation. While recording it reads "Diktat beenden". The interim text stays under the field.
+This replaces the strip below the field described in section 13.

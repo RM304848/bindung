@@ -165,7 +165,7 @@ regeln:
       mit den Filtern, oder `person`) bestimmt es. Der Server schreibt es beim Laden
       und schickt bei jeder Teilantwort `HX-Trigger: {"spalte": ...}`; `bindung.js`
       setzt es und tauscht oben links in der Kopfzeile der Shell den Knopf zum
-      Launch pad gegen den Pfeil zurueck (und zurueck). Ab 840 px stehen Liste und
+      Launchpad gegen den Pfeil zurueck (und zurueck). Ab 840 px stehen Liste und
       Person nebeneinander. Die Person und die Formulare haben eigene Adressen
       (`/?person=`, `/?neu=1`), damit der Pfeil ein echter Link ist.
     warum: >
@@ -518,10 +518,10 @@ regeln:
   - id: diktat-knopf-im-rahmen
     regel: >
       Jedes `<textarea data-diktat>` steht in der Vorlage allein in
-      `<div class="diktat">`. Den Mikrofonknopf (`.diktat-knopf`, rund, 44 px, rechts
-      in einem Streifen unter dem Feld, links daneben der Zwischentext) setzt `bindung.js`
-      in diesen Rahmen, nur wenn `Diktat.verfuegbar()` stimmt; was HTMX spaeter einsetzt,
-      bekommt ihn bei `htmx:afterSettle`.
+      `<div class="diktat">`. Den Mikrofonknopf (`.diktat-knopf`, Pille mit Symbol und Wort,
+      44 px hoch, rechts in der Zeile der Beschriftung) setzt `bindung.js` vor das Feld in
+      diesen Rahmen, nur wenn `Diktat.verfuegbar()` stimmt; was HTMX spaeter einsetzt,
+      bekommt ihn bei `htmx:afterSettle`. Der Zwischentext steht unter dem Feld.
       Die Aufnahme zeigt `aria-pressed="true"` und einen pulsierenden Punkt in
       `--aufmerksamkeit` (ohne Bewegung bei `prefers-reduced-motion`); die Beschriftung
       wechselt zwischen „Diktieren“ und „Diktat beenden“. Es laeuft immer nur ein
@@ -531,7 +531,8 @@ regeln:
       Laden umgesetzt wird (das nimmt ihm den Fokus, auch das `autofocus` des Blattes).
       Ohne Erkennung (Firefox) darf nichts Totes auf dem Bildschirm stehen. Ein Knopf in
       der Ecke des Feldes deckt Text zu, sobald das Feld scrollt, und liegt auf dem
-      Desktop auf der Bildlaufleiste; darum der Streifen darunter. Wer spricht, muss sehen, dass aufgenommen wird, und es mit dem Daumen
+      Desktop auf der Bildlaufleiste; ein Streifen darunter sah verloren aus und nahm Hoehe.
+      Neben der Beschriftung sagt ein Wort, was er tut. Wer spricht, muss sehen, dass aufgenommen wird, und es mit dem Daumen
       oder mit Escape beenden koennen.
     pruefung:
       art: datei_enthaelt
@@ -543,7 +544,7 @@ regeln:
     regel: >
       Im Stylesheet hat `.diktat-knopf[aria-pressed="true"]` die Farbe `--aufmerksamkeit`,
       der Punkt pulsiert (`diktat-puls`) und steht bei `prefers-reduced-motion: reduce`
-      still; der Knopf ist `var(--ziel)` gross.
+      still; der Knopf ist mindestens `var(--ziel)` breit und hoch.
     warum: >
       Ein Mikrofon, das offen ist, ohne dass man es sieht, ist das Schlimmste, was ein
       Diktat tun kann. Die Farbe allein genuegt nicht (Farbenblindheit), darum auch der

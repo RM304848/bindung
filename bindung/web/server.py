@@ -54,7 +54,7 @@ def bauen(z: Zugang | None = None) -> FastAPI:
     app = FastAPI(title="Bindung", docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=_lebensdauer)
     app.state.zugang = z
-    # Hinter Pocket ID (Heimserver) zeigt die Shell den Knopf zum Launch pad und teilt das
+    # Hinter Pocket ID (Heimserver) zeigt die Shell den Knopf zum Launchpad und teilt das
     # Cookie mit den anderen Apps; sonst bleibt beides auf diesem Computer.
     g = basis.gefuehl_fuer(bool(z.config.pocket_id))
     app.state.gefuehl = g

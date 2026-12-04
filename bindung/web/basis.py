@@ -51,7 +51,7 @@ def statisch(name: str) -> str:
 BEENDEN: Callable[[], None] | None = None
 
 #: Die Hauptbereiche: Tab-Leiste auf dem Telefon, Seitenleiste am Computer, und dieselben
-#: Seiten als `shortcuts` des Manifests (Launch pad, langes Druecken des Symbols).
+#: Seiten als `shortcuts` des Manifests (Launchpad, langes Druecken des Symbols).
 BEREICHE = (
     ("personen", "/", "liste"),
     ("woche", "/?karte=woche", "heute"),

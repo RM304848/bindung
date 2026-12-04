@@ -268,11 +268,12 @@ a.posten-name { color: var(--text); }
 /* Diktat */
 .diktat { position: relative; }
 .diktat > textarea { display: block; }
-.diktat-mit-knopf { padding-bottom: calc(var(--ziel) + 6px); }
+/* Der Knopf steht rechts in der Zeile der Beschriftung, nicht im Feld und nicht darunter. */
+.gf-feld:has(.diktat-mit-knopf) > label { display: flex; align-items: center; min-height: var(--ziel); margin-right: 12rem; }
 .diktat-knopf {
-  position: absolute; right: 0; bottom: 0; display: inline-flex; align-items: center; justify-content: center;
-  width: var(--ziel); height: var(--ziel); min-height: var(--ziel); padding: 0;
-  border: 1px solid var(--rand); border-radius: var(--radius-rund); background: var(--flaeche); color: var(--text-leise);
+  position: absolute; right: 0; bottom: calc(100% + var(--abstand-1)); display: inline-flex; align-items: center; gap: var(--abstand-2);
+  min-width: var(--ziel); width: auto; height: var(--ziel); min-height: var(--ziel); padding: 0 var(--abstand-4);
+  border: 1px solid var(--rand); border-radius: var(--radius-rund); background: none; color: var(--akzent); font-weight: 600;
 }
 .diktat-knopf svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .diktat-knopf[aria-pressed="true"] { border-color: var(--aufmerksamkeit); color: var(--aufmerksamkeit); }
@@ -280,10 +281,10 @@ a.posten-name { color: var(--text); }
 .diktat-knopf[aria-pressed="true"] .diktat-punkt { display: block; animation: diktat-puls 1.2s ease-in-out infinite; }
 @keyframes diktat-puls { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .diktat-zwischen {
-  position: absolute; left: 0; right: calc(var(--ziel) + 10px); bottom: 0; display: -webkit-box;
-  -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: var(--ziel); overflow: hidden;
-  font-size: 0.875rem; line-height: 1.25; font-style: italic; color: var(--text-leise); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  margin-top: var(--abstand-1); font-size: 0.875rem; line-height: 1.25; font-style: italic; color: var(--text-leise); overflow-wrap: anywhere;
 }
+.diktat-zwischen[hidden] { display: none; }
 .diktat-fehler { font-size: 0.875rem; color: var(--fehler); }
 
 @media (prefers-reduced-motion: reduce) {

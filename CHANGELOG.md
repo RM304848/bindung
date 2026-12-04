@@ -5,6 +5,10 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- Das Mikrofon steht jetzt als Knopf „Diktieren“ rechts neben der Beschriftung des Textfelds.
+
+- Die Startseite heißt „Launchpad“: der Knopf nennt sie jetzt so (gefuehl 0.5.2).
+
 - **Erst lesen, dann bearbeiten.** Die Seite einer Person zeigt oben Name, Stand,
   Kontakt, Notiz und worüber ihr zuletzt gesprochen habt. Die Felder liegen unter
   „Angaben bearbeiten“.

@@ -89,7 +89,7 @@
 
   // Der Server sagt mit HX-Trigger {"spalte": ...}, wohin die Antwort fuehrt.
   // Die Kopfzeile der Shell zieht mit: ist eine Person oder ein Formular offen, steht oben links
-  // der Pfeil zurueck statt des Knopfs zum Launch pad (wie beim Laden der Seite vom Server).
+  // der Pfeil zurueck statt des Knopfs zum Launchpad (wie beim Laden der Seite vom Server).
   var START = null;
   function kopfAnpassen(spalte) {
     var kopf = document.querySelector(".gf-kopf");
@@ -166,8 +166,8 @@
     var ns = "http://www.w3.org/2000/svg";
     var bild = document.createElementNS(ns, "svg");
     bild.setAttribute("viewBox", "0 0 24 24");
-    bild.setAttribute("width", "22");
-    bild.setAttribute("height", "22");
+    bild.setAttribute("width", "18");
+    bild.setAttribute("height", "18");
     bild.setAttribute("aria-hidden", "true");
     bild.setAttribute("focusable", "false");
     [["rect", { x: "9", y: "3", width: "6", height: "12", rx: "3" }],
@@ -186,17 +186,19 @@
     knopf.type = "button";
     knopf.className = "diktat-knopf";
     knopf.setAttribute("aria-pressed", "false");
-    knopf.setAttribute("aria-label", "Diktieren");
-    knopf.title = "Diktieren";
     var punkt = document.createElement("span");
     punkt.className = "diktat-punkt";
     punkt.setAttribute("aria-hidden", "true");
+    var wort = document.createElement("span");
+    wort.className = "diktat-wort";
+    wort.textContent = "Diktieren";
     knopf.appendChild(mikrofonZeichnen());
+    knopf.appendChild(wort);
     knopf.appendChild(punkt);
-    rahmen.appendChild(knopf);
+    rahmen.insertBefore(knopf, feld);   // neben der Beschriftung, vor dem Feld
     rahmen.classList.add("diktat-mit-knopf");
-    // Unter dem Feld: links vom Knopf, was der Browser gerade erkennt (grau), und darunter,
-    // wenn es nicht klappt, warum.
+    // Unter dem Feld: was der Browser gerade erkennt (grau), und darunter, wenn es nicht
+    // klappt, warum.
     var zwischen = document.createElement("p");
     zwischen.className = "diktat-zwischen";
     zwischen.hidden = true;
@@ -218,9 +220,7 @@
     var teile = diktatFelder.get(feld);
     if (!teile) { return; }
     teile.knopf.setAttribute("aria-pressed", laeuft ? "true" : "false");
-    var name = laeuft ? "Diktat beenden" : "Diktieren";
-    teile.knopf.setAttribute("aria-label", name);
-    teile.knopf.title = name;
+    teile.knopf.querySelector(".diktat-wort").textContent = laeuft ? "Diktat beenden" : "Diktieren";
   }
 
   // Der Knopf nimmt dem Feld den Fokus nicht (sonst verliert es Cursor und, auf dem Telefon,
