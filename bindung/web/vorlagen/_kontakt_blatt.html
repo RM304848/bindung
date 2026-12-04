@@ -24,6 +24,11 @@
       <label for="kontakt-notiz">Notiz</label>
       <div class="diktat"><textarea id="kontakt-notiz" name="notiz" data-diktat rows="6" placeholder="Worüber habt ihr gesprochen?" autofocus>{{ kontakt_werte.notiz }}</textarea></div>
     </div>
+    <div class="gf-feld">
+      <label for="kontakt-termin">Nächster Termin (optional)</label>
+      <input type="date" id="kontakt-termin" name="naechster_termin" value="{{ kontakt_werte.naechster_termin or '' }}" min="{{ heute.isoformat() }}" aria-describedby="kontakt-termin-hilfe">
+      <p class="hilfe" id="kontakt-termin-hilfe">Ein Treffen, das ansteht, oder wann du nachhaken willst.{% if person.naechster_termin %} Bisher eingetragen: {{ person.naechster_termin|datum_de }}. Bleibt das Feld leer, entfällt dieser Termin.{% endif %}</p>
+    </div>
     <div class="knopfreihe">
       <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
       <button type="button" class="gf-knopf gf-knopf--rand" data-schliessen>Abbrechen</button>

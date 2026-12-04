@@ -991,3 +991,12 @@ login; a copy of the database is made first), migration 4 drops `passwort_hash` 
 - From 840 px a line separates list and Personenseite, the filter pills wrap instead
   of scrolling sideways, paired fields of the person stack when the column is narrow,
   and a long Personenseite no longer pushes the list down.
+
+## Decision change 2026-12-04: next date in the sheet
+
+- "Touchpoint eintragen" has an optional **Nächster Termin** (today or later), saved
+  together with the Touchpoint; an invalid value saves neither. The rule of §6 stays:
+  a new Touchpoint removes the old next date, and the sheet says so when there is one.
+- A planned meeting is **not** a Touchpoint: Touchpoints stay in the past, the plan
+  goes into Nächster Termin.
+

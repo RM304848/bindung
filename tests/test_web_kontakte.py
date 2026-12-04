@@ -549,3 +549,32 @@ def test_personenseite_hat_die_profilnotiz_vor_dem_touchpoint_knopf(angemeldet, 
     assert stellen == sorted(stellen), reihe
     assert 'for="profilnotiz">Profilnotiz<' in text
     assert "Wer die Person ist. Wird beim Verlassen des Feldes gespeichert." in text
+
+
+def test_the_sheet_sets_the_next_date_with_the_touchpoint(angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    heute = personen.heute(con, nid)
+    bald = (heute + dt.timedelta(days=2)).isoformat()
+    kopf = {"HX-Request": "true"}
+    blatt = angemeldet.get(f"/personen/{anna}/kontakt/neu", headers=kopf).text
+    assert 'name="naechster_termin"' in blatt and "Bisher eingetragen" not in blatt
+    angemeldet.post(f"/personen/{anna}/kontakte", headers=kopf, data={
+        "datum": heute.isoformat(), "art": "nachricht", "naechster_termin": bald})
+    assert personen.laden(con, nid, anna)["naechster_termin"] == bald
+    blatt = angemeldet.get(f"/personen/{anna}/kontakt/neu", headers=kopf).text
+    assert "Bisher eingetragen" in blatt
+    # Ohne Angabe loescht der naechste Touchpoint den Termin wie bisher.
+    angemeldet.post(f"/personen/{anna}/kontakte", headers=kopf,
+                    data={"datum": heute.isoformat(), "art": "treffen"})
+    assert personen.laden(con, nid, anna)["naechster_termin"] is None
+
+
+@pytest.mark.parametrize("termin", ["2000-01-01", "kein-datum"])
+def test_a_bad_next_date_saves_nothing_and_keeps_the_input(angemeldet, con, nid, termin):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    antwort = angemeldet.post(f"/personen/{anna}/kontakte", headers={"HX-Request": "true"}, data={
+        "datum": personen.heute(con, nid).isoformat(), "art": "anruf", "notiz": "Bleibt stehen",
+        "naechster_termin": termin})
+    assert antwort.status_code == 422
+    assert "nächste Termin" in antwort.text and "Bleibt stehen" in antwort.text
+    assert kontakte.liste(con, nid, anna) == []

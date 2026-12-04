@@ -5,6 +5,10 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Nächster Termin gleich beim Touchpoint.** Im Blatt „Touchpoint eintragen“
+  kannst du ein Datum setzen, etwa für ein Treffen, das ansteht, oder zum
+  Nachhaken. Steht dort schon eines, sagt dir das Blatt, dass es sonst entfällt.
+
 ## 0.5.0 (2026-12-04)
 
 Touchpoints und neue Personen erfasst du jetzt direkt aus der Navigation, und am Computer ist die Ansicht klarer geteilt. Die Datenbank bleibt unverändert, alle Daten bleiben erhalten.

@@ -155,7 +155,7 @@ Die rechte Spalte mit der ausgewählten Person, ihren Touchpoints, Angehörigen 
 _Avoid_: Profil, Detailansicht, Steckbrief
 
 **Touchpoint eintragen**:
-Die Handlung, einen Touchpoint mit Art, Datum und Notiz zu einer Person zu speichern; erreichbar über den Kreis in der Liste, den Knopf auf der Personenseite und „Touchpoint“ in der Navigation (dort erst die Person wählen).
+Die Handlung, einen Touchpoint mit Art, Datum und Notiz zu einer Person zu speichern, auf Wunsch zusammen mit dem nächsten Termin; erreichbar über den Kreis in der Liste, den Knopf auf der Personenseite und „Touchpoint“ in der Navigation (dort erst die Person wählen).
 _Avoid_: Kontakt eintragen, Log contact, Abhaken, Erledigen, Check-in
 
 **Mehrere hinzufügen**:

@@ -39,6 +39,20 @@ def _tag(wert: object, heute: dt.date) -> str:
     return tag.isoformat()
 
 
+def _termin(wert: object, heute: dt.date) -> str | None:
+    """Der naechste Termin aus dem Blatt: leer, oder ein Tag ab heute."""
+    text = str(wert or "").strip()
+    if not text:
+        return None
+    try:
+        tag = dt.date.fromisoformat(text)
+    except ValueError:
+        raise EingabeFehler("Der nächste Termin ist kein gültiges Datum.") from None
+    if tag < heute:
+        raise EingabeFehler("Der nächste Termin liegt in der Vergangenheit.")
+    return tag.isoformat()
+
+
 def _art(wert: object) -> str:
     art = str(wert or "").strip()
     if art not in ARTEN:
@@ -65,23 +79,27 @@ def _kontakt(con: sqlite3.Connection, nutzer_id: int, kontakt_id: int) -> sqlite
 
 
 def eintragen(con: sqlite3.Connection, nutzer_id: int, person_id: int, *,
-              datum: str | dt.date, art: str, notiz: str | None = None) -> int:
-    """Traegt einen Kontakt ein und loescht den naechsten Termin der Person.
+              datum: str | dt.date, art: str, notiz: str | None = None,
+              naechster_termin: str | None = None) -> int:
+    """Traegt einen Kontakt ein und ersetzt den naechsten Termin der Person.
 
     Der naechste Termin ersetzt das Intervall nur fuer ein Mal (PLAN.md,
-    Abschnitt 6); mit dem Kontakt hat er seine Arbeit getan.
+    Abschnitt 6); mit dem Kontakt hat der alte seine Arbeit getan. Ohne
+    `naechster_termin` ist er danach leer. Beides wird zusammen gespeichert,
+    oder bei einer abgelehnten Eingabe keines.
     """
     if personen.laden(con, nutzer_id, person_id) is None:
         raise NichtGefunden(f"Person {person_id}")
-    tag = _tag(datum.isoformat() if isinstance(datum, dt.date) else datum,
-               personen.heute(con, nutzer_id))
+    heute = personen.heute(con, nutzer_id)
+    tag = _tag(datum.isoformat() if isinstance(datum, dt.date) else datum, heute)
     art = _art(art)
+    termin = _termin(naechster_termin, heute)
     try:
         kontakt_id = con.execute(
             "INSERT INTO kontakt (nutzer_id, person_id, datum, art, notiz) VALUES (?, ?, ?, ?, ?)",
             (nutzer_id, person_id, tag, art, _notiz(notiz))).lastrowid
-        con.execute("UPDATE person SET naechster_termin = NULL WHERE id = ? AND nutzer_id = ?",
-                    (person_id, nutzer_id))
+        con.execute("UPDATE person SET naechster_termin = ? WHERE id = ? AND nutzer_id = ?",
+                    (termin, person_id, nutzer_id))
     except Exception:
         con.rollback()
         raise
