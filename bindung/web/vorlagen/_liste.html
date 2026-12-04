@@ -4,6 +4,8 @@
     {% include "_listentitel.html" %}
   </header>
 
+  {% include "_hinweisplatz.html" %}
+
   {% include "_karten.html" %}
 
   <div class="werkzeuge">
@@ -21,7 +23,7 @@
   {% include "_listenkoerper.html" %}
 
   <div class="knopfreihe liste-anlegen">
-    <button type="button" class="gf-knopf gf-knopf--haupt" hx-get="/personen/neu" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.person_neu") }}</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/personen/neu" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.person_neu") }}</button>
     <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.mehrere") }}</button>
   </div>
 </section>

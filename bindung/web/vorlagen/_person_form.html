@@ -4,11 +4,15 @@
     <h2 class="blatt-titel">Person hinzufügen</h2>
   </header>
   {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
+  <div class="gf-feld">
+    <label for="neu-name">Name</label>
+    <input type="text" id="neu-name" name="name" value="{{ werte.name or '' }}" maxlength="200" autocomplete="off" autofocus required>
+  </div>
+  {% set mehr_offen = werte.firma or werte.rolle or werte.telefon or werte.email or werte.ort or werte.herkunft or werte.profilnotiz or werte.neuer_tag %}
+  <details class="mehr"{% if mehr_offen %} open{% endif %}>
+  <summary class="gf-knopf gf-knopf--zweit">Mehr Angaben</summary>
+  <div class="mehr-inhalt">
   <div class="felder">
-    <div class="gf-feld feld-breit">
-      <label for="neu-name">Name</label>
-      <input type="text" id="neu-name" name="name" value="{{ werte.name or '' }}" maxlength="200" autocomplete="off" autofocus required>
-    </div>
     <div class="gf-feld">
       <label for="neu-firma">Firma</label>
       <input type="text" id="neu-firma" name="firma" value="{{ werte.firma or '' }}" maxlength="200" autocomplete="off">
@@ -48,6 +52,8 @@
     <label for="neu-neuer-tag">Neuer Tag (optional)</label>
     <input type="text" id="neu-neuer-tag" name="neuer_tag" value="{{ werte.neuer_tag or '' }}" maxlength="60" autocomplete="off">
   </div>
+  </div>
+  </details>
   <div class="knopfreihe">
     <button type="submit" class="gf-knopf gf-knopf--haupt">Anlegen</button>
     <button type="button" class="gf-knopf gf-knopf--rand" data-zeige="liste" hx-get="/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">Abbrechen</button>

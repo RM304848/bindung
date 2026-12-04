@@ -4,7 +4,7 @@
 {% endmacro %}
 <nav id="seitenleiste" class="seitenleiste" aria-label="{{ t('bindung.liste.ansicht') }}"{% if oob_seitenleiste %} hx-swap-oob="true"{% endif %}>
   <ul class="eintraege">
-    {{ eintrag(t("bindung.liste.alle"), neue_ansicht(), zaehler.alle, not ansicht.tag and not ansicht.filter) }}
+    {{ eintrag(t("bindung.liste.alle"), neue_ansicht(), zaehler.alle, not ansicht.tag and not ansicht.filter and not ansicht.karte) }}
     {{ eintrag(t("bindung.liste.ohne_kontakt"), neue_ansicht(filter="ohne_kontakt"), zaehler.ohne_kontakt, ansicht.filter == "ohne_kontakt") }}
     {{ eintrag(t("bindung.liste.archiv"), neue_ansicht(filter="archiv"), zaehler.archiv, ansicht.filter == "archiv") }}
   </ul>
@@ -27,7 +27,7 @@
         <label for="tag-name">{{ t("bindung.liste.tag_name") }}</label>
         <input type="text" id="tag-name" name="name" maxlength="60" autocomplete="off" required>
       </div>
-      <button type="submit" class="gf-knopf gf-knopf--haupt">{{ t("bindung.liste.tag_anlegen") }}</button>
+      <button type="submit" class="gf-knopf gf-knopf--rand">{{ t("bindung.liste.tag_anlegen") }}</button>
     </form>
     <div id="seitenleistenmeldung" aria-live="polite"></div>
   </details>

@@ -170,12 +170,12 @@ decoration. One page; HTMX swaps panes.
   ("vor 3 Wochen", "überfällig seit 12 Tagen", "Geburtstag in 4 Tagen").
   Clicking the circle opens **Touchpoint eintragen** for that person. Clicking the
   row selects it.
-- **Right pane:** the person, top to bottom: header with name, company and
-  role, tags as chips, phone (tel: link) and email (mailto: link), city, how we
-  met, profile note (with a one-line hint that it saves when the field is left).
-  A prominent **Touchpoint eintragen** button. Then: Zuletzt besprochen
-  (the history, latest first, each with date, kind and note), Angehörige,
-  Stichtage, Intervall and next date, Archivieren. Everything edits inline.
+- **Right pane:** the person, for reading first. Header: name, company and role,
+  tags, the state with its due date and the last touchpoint, phone (tel: link),
+  email (mailto: link), city, how we met, profile note, all as text. Then
+  **Angaben bearbeiten** (closed; every field, tags, Intervall, next date and
+  Archivieren), the prominent **Touchpoint eintragen** button, Zuletzt besprochen
+  (latest first, each with date, kind and note), Angehörige, Stichtage.
 - **Touchpoint eintragen** (sheet over the right pane): kind as a segmented
   control, date (default today), note with a mic button, Save. Saving adds the
   entry, updates the row and the cards without a page reload.
@@ -1016,3 +1016,22 @@ Colours come from gefuehl 0.5.0: Hell is warm with a terracotta accent, Dunkel i
 charcoal with petrol. The app symbol follows. "erkaltet" no longer shares the accent; it
 uses `--aufmerksamkeit`, so a warning does not look like an action. Overdue and erkaltet
 therefore share one colour; the word beside the row tells them apart.
+
+## Decision change 2026-12-04: read before edit
+
+From a design critique, accepted by the owner. The person page was a form: what one opens
+it for (state, last talk) sat below some thirty fields.
+
+- **Person page** reads first (section 7). Fields live under "Angaben bearbeiten" and still
+  save when left. The state word for `ok` on this page is "im Rhythmus".
+- **After saving a touchpoint** the page says so, marks the new entry, and the daily digest
+  banner is redrawn with the rest.
+- **Banner** only on the start list (no tag, filter, card or search), inside the list.
+  This replaces "a strip above the app".
+- **List heading** names the open card; "Alle" is not highlighted then.
+- **Person hinzufügen** shows the name first; the other fields sit under "Mehr Angaben".
+- **Touchpoint** in the navigation means the person on screen, if there is one; otherwise it
+  asks "Mit wem?" as before.
+- **Desktop** (from 840 px wide and 560 px high): list and person scroll separately.
+- **Keys:** `/` search, `n` new person, `t` touchpoint.
+- **One filled button** per view.

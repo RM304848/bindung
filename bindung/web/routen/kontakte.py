@@ -76,7 +76,7 @@ def kontakt_eintragen(request: Request, person_id: int,
     person_oder_404(request, person_id)
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
     try:
-        kontakte.eintragen(con, nutzer_id, person_id, datum=formular.get("datum", ""),
+        kontakt_id = kontakte.eintragen(con, nutzer_id, person_id, datum=formular.get("datum", ""),
                            art=formular.get("art", ""), notiz=formular.get("notiz"),
                            naechster_termin=formular.get("naechster_termin"))
     except personen.EingabeFehler as fehler:
@@ -88,8 +88,8 @@ def kontakt_eintragen(request: Request, person_id: int,
     ansicht = aktuelle_ansicht(request).mit(person=person_id)
     kontext = kontext_bauen(request, ansicht)
     person = personen.laden(con, nutzer_id, person_id)
-    return antwort([spalte_bauen(request, kontext, "person", person), *aktualisierung(kontext)],
-                   ersetzen=ansicht.url(), spalte="person")
+    return antwort([spalte_bauen(request, kontext, "person", person, gespeichert=kontakt_id),
+                    *aktualisierung(kontext)], ersetzen=ansicht.url(), spalte="person")
 
 
 @router.get("/touchpoint/personen")

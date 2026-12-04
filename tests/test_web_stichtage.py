@@ -83,7 +83,7 @@ def test_die_personenseite_hat_beide_abschnitte_unter_zuletzt_besprochen(angemel
     text = angemeldet.get(f"/?person={anna}").text
     reihe = [text.index(f'id="{name}"') for name in ("verlauf", "angehoerige", "stichtage")]
     assert reihe == sorted(reihe)
-    assert text.index('id="stichtage"') < text.index('id="intervall_tage"')
+    assert text.index('id="intervall_tage"') < text.index('id="verlauf"')   # im Bearbeiten-Teil
     assert ">Angehörige<" in text and ">Stichtage<" in text
     assert "Noch niemand eingetragen." in speicher(text, "angehoerige")
     assert "Noch kein Stichtag." in speicher(text, "stichtage")
@@ -573,7 +573,7 @@ def test_die_woche_listet_die_person_ohne_ihren_zustand_zu_aendern(angemeldet, c
     assert "vor 5 Tagen" in zeile(liste, "Anna Beispiel")
     assert "Geburtstag in 3 Tagen" in zeile(liste, "Anna Beispiel")
     seite = angemeldet.get(f"/?person={anna}").text
-    assert re.search(r'plakette plakette-ok">ok<', seite)       # der Zustand der Seite
+    assert re.search(r'plakette plakette-ok">im Rhythmus<', seite)       # der Zustand der Seite
 
 
 def test_eine_person_zaehlt_auf_der_woche_nicht_doppelt(angemeldet, con, nid, anna):

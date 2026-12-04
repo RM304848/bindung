@@ -1,15 +1,11 @@
-{# Zustand, letzter Touchpoint und „Fällig am“ der Person. Wird nach jeder Änderung, die sie berührt, neu gezeichnet. #}
-<div id="faelligkeit" class="faelligkeit feld-breit" role="status"{% if oob_faelligkeit %} hx-swap-oob="true"{% endif %}>
+{# Der Stand der Person in zwei Zeilen: Zustand mit Wort und Fälligkeit, darunter der letzte Touchpoint. Wird nach jeder Änderung, die ihn berührt, neu gezeichnet. #}
+<div id="faelligkeit" class="faelligkeit" role="status"{% if oob_faelligkeit %} hx-swap-oob="true"{% endif %}>
   {% if person.archiviert_am %}
   <p class="hilfe">Im Archiv: keine Erinnerung.</p>
-  {% else %}
-  <p class="faelligkeit-zeile"><span class="zwischentitel">Zustand</span> <span class="plakette plakette-{{ bindung.zustand }}">{{ bindung.zustand|zustand_text }}</span></p>
-  {% if bindung.letzter_kontakt %}
-  <p class="faelligkeit-zeile"><span class="zwischentitel">Letzter Touchpoint</span> {{ bindung.letzter_kontakt|datum_de }} <span class="hilfe">({{ bindung.letzter_kontakt|vor_datum(heute) }})</span></p>
-  <p class="faelligkeit-zeile"><span class="zwischentitel">Fällig am</span> <strong>{{ bindung.faellig_am|datum_de }}</strong> <span class="hilfe">{% if bindung.naechster_termin %}(nächster Termin){% else %}(Intervall {{ bindung.intervall }} Tage){% endif %}</span></p>
+  {% elif bindung.letzter_kontakt %}
+  <p class="faelligkeit-zeile"><span class="plakette plakette-{{ bindung.zustand }}">{{ bindung.zustand|zustand_wort }}</span> <span>Fällig am {{ bindung.faellig_am|datum_de }} <span class="hilfe">{% if bindung.naechster_termin %}(nächster Termin){% else %}(Intervall {{ bindung.intervall }} Tage){% endif %}</span></span></p>
+  <p class="hilfe">Letzter Touchpoint {{ bindung.letzter_kontakt|datum_de }}, {{ bindung.letzter_kontakt|vor_datum(heute) }}</p>
   {% else %}
   <p class="hilfe">Noch kein Touchpoint: fällig wird die Person erst, wenn du einen Touchpoint einträgst.</p>
-  {% endif %}
-  <p class="hilfe">Der nächste Termin ersetzt das Intervall ein Mal; ein neuer Touchpoint löscht ihn wieder.</p>
   {% endif %}
 </div>

@@ -348,7 +348,7 @@ def test_eintrag_loeschen_mit_bestaetigung_und_nachzug(angemeldet, con, nid):
     assert antwort.status_code == 200
     assert kontakte.liste(con, nid, pid) == []
     assert "Noch nichts eingetragen." in antwort.text
-    assert "Zustand" in antwort.text and "unbekannt" in antwort.text
+    assert "Noch kein Touchpoint: fällig wird" in antwort.text
     assert re.search(r"Noch kein Touchpoint</span><span class=\"zahl\">1<", antwort.text)
     assert "noch kein Touchpoint" in zeile(antwort.text, "Anna Beispiel")
 
@@ -359,10 +359,10 @@ def test_personenseite_zeigt_zustand_und_faellig_am(angemeldet, con, nid):
     pid = person_mit(con, nid, "Anna Beispiel", 20)
     text = angemeldet.get(f"/?person={pid}").text
     block = re.search(r'<div id="faelligkeit".*?</div>', text, flags=re.S).group(0)
-    assert "Zustand" in block and ">ok<" in block
+    assert ">im Rhythmus<" in block
     assert "22.10.2026" in block and "vor 2 Wochen" in block
     assert "17.12.2026" in block and "Intervall 56 Tage" in block
-    assert "nächste Termin ersetzt das Intervall ein Mal" in block
+    assert "nächste Termin ersetzt das Intervall ein Mal" in text
 
 
 def test_naechster_termin_ersetzt_und_wird_genannt(angemeldet, con, nid):
@@ -536,15 +536,18 @@ def test_ohne_anmeldung_kommt_niemand_an_die_kontakte(client):
 
 
 def test_personenseite_hat_die_profilnotiz_vor_dem_touchpoint_knopf(angemeldet, con, nid):
-    """PLAN.md, Abschnitt 7: Kopf, Tags, Telefon und E-Mail, Ort, Herkunft, Profilnotiz,
-    dann der Knopf, Zuletzt besprochen, Angehörige, Stichtage, dann Intervall und Archivieren."""
-    pid = person_mit(con, nid, "Anna Beispiel", 5)
+    """PLAN.md, "read before edit": Name, Stand und Kontakt, die Felder zum Bearbeiten, der Knopf,
+    Zuletzt besprochen, Angehörige, Stichtage. Die Profilnotiz steht als Text vor dem Knopf."""
+    pid = person_mit(con, nid, "Anna Beispiel", 5, profilnotiz="Mag Tee.")
     text = angemeldet.get(f"/?person={pid}").text
-    reihe = ['id="name"', 'id="personentags"', 'id="kontaktlinks"', 'id="telefon"',
-             'id="email"', 'id="ort"', 'id="herkunft"', 'id="profilnotiz"',
-             '>Touchpoint eintragen<', 'id="verlauf"', 'id="angehoerige"', 'id="stichtage"',
-             'id="intervall_tage"', 'id="naechster_termin"', 'id="faelligkeit"',
-             '>Archivieren<']
+    assert '<h1 class="person-name">Anna Beispiel</h1>' in text
+    assert '<p class="person-notiz">Mag Tee.</p>' in text
+    assert '<details class="bearbeiten">' in text           # zu, bis man es braucht
+    reihe = ['class="person-name"', 'id="faelligkeit"', 'id="kontaktlinks"', 'class="person-notiz"',
+             'id="name"', 'id="personentags"', 'id="telefon"', 'id="email"', 'id="ort"',
+             'id="herkunft"', 'id="profilnotiz"', 'id="intervall_tage"', 'id="naechster_termin"',
+             '>Archivieren<', '>Touchpoint eintragen<', 'id="verlauf"', 'id="angehoerige"',
+             'id="stichtage"']
     stellen = [text.index(m) for m in reihe]
     assert stellen == sorted(stellen), reihe
     assert 'for="profilnotiz">Profilnotiz<' in text
@@ -578,3 +581,24 @@ def test_a_bad_next_date_saves_nothing_and_keeps_the_input(angemeldet, con, nid,
     assert antwort.status_code == 422
     assert "nächste Termin" in antwort.text and "Bleibt stehen" in antwort.text
     assert kontakte.liste(con, nid, anna) == []
+
+
+# ---------------------------------------------- Rueckmeldung nach dem Speichern
+
+def test_nach_dem_speichern_sagt_die_seite_es_und_markiert_den_eintrag(angemeldet, con, nid):
+    pid = person_mit(con, nid, "Anna Beispiel", 70)
+    text = angemeldet.post(f"/personen/{pid}/kontakte", headers=hx(f"/?person={pid}"),
+                           data={"art": "anruf", "datum": "2026-11-11", "notiz": "Neu."}).text
+    assert 'role="status">Touchpoint gespeichert.<' in text
+    assert text.count("verlauf-neu") == 1
+    assert 'id="hinweisplatz" class="hinweisplatz" hx-swap-oob="true"' in text
+    assert "Anna Beispiel wartet" not in text and 'id="hinweis"' not in text   # niemand wartet mehr
+    assert "Touchpoint gespeichert" not in angemeldet.get(f"/?person={pid}").text
+
+
+def test_die_ueberschrift_nennt_die_offene_karte(angemeldet, fuenf):
+    text = angemeldet.get("/?karte=woche").text
+    assert re.search(r'id="listentitel"[^>]*>Diese Woche<', text)
+    assert not re.search(r'class="eintrag eintrag-aktiv"[^>]*><span class="eintrag-name">Alle<',
+                         text)
+    assert 'id="hinweis"' not in text                       # nur auf der Startliste

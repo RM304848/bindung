@@ -153,7 +153,8 @@ def test_the_hinweis_shows_the_digest_above_the_app(angemeldet, con, nid):
     wartende(con, nid)
     seite = angemeldet.get("/").text
     assert 'id="hinweis"' in seite and "1 Person wartet" in seite and "Anna Beispiel" in seite
-    assert seite.index('id="hinweis"') < seite.index('id="app"')
+    liste = seite.index('id="liste"')          # oben in der Liste, nicht ueber der ganzen App
+    assert liste < seite.index('id="hinweis"') < seite.index('id="karten"')
     assert "data-hinweis hidden" not in seite          # ohne Abo sofort sichtbar
     assert "Benachrichtigungen erlauben" in seite and "Heute ausblenden" in seite
     assert "Dock" in seite                              # der Satz fuer Safari

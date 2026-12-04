@@ -1,5 +1,5 @@
 {# Ein Touchpoint in „Zuletzt besprochen“. Bearbeiten tauscht genau diese Zeile gegen ein Formular. #}
-<li class="verlauf-eintrag" id="kontakt-{{ k.id }}">
+<li class="verlauf-eintrag{% if gespeichert == k.id %} verlauf-neu{% endif %}" id="kontakt-{{ k.id }}">
   <div class="verlauf-kopf">
     <span class="verlauf-datum">{{ k.datum|datum_de }}</span>
     <span class="verlauf-art{% if k.art == 'schaetzung' %} verlauf-art-leise{% endif %}">{{ art_namen[k.art] }}</span>

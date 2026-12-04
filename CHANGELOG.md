@@ -5,6 +5,19 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Erst lesen, dann bearbeiten.** Die Seite einer Person zeigt oben Name, Stand,
+  Kontakt, Notiz und worüber ihr zuletzt gesprochen habt. Die Felder liegen unter
+  „Angaben bearbeiten“.
+- **Du siehst, dass gespeichert ist.** Nach einem Touchpoint steht „Touchpoint
+  gespeichert“ da, der neue Eintrag ist markiert, und die Tagesmeldung stimmt.
+- **Tagesmeldung** nur noch kurz über der Startliste, nicht mehr in jeder Ansicht.
+- **„Diese Woche“ heißt auch so.** Die Überschrift nennt die gewählte Karte.
+- **Schneller anlegen.** Name eintragen und „Anlegen“; alles Weitere steht unter
+  „Mehr Angaben“.
+- **„Touchpoint“ meint die offene Person**, ohne erst „Mit wem?“ zu fragen.
+- **Am Computer** rollen Liste und Person getrennt, und es gibt Tasten: „/“ sucht,
+  „n“ legt eine Person an, „t“ trägt einen Touchpoint ein.
+
 - **Neue Farben.** Hell ist jetzt warm mit Terrakotta, Dunkel ein warmes
   Anthrazit mit Petrol. Auch das App-Symbol hat die neuen Farben.
 - **„Erkaltet“ fällt auf.** Die Markierung hat eine eigene Beerenfarbe und sieht

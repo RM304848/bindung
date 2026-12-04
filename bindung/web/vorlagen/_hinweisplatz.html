@@ -1,0 +1,2 @@
+{# Der Platz der Tagesmeldung ueber der Startliste; nach jeder Aenderung neu, damit sie nie veraltet dasteht. #}
+<div id="hinweisplatz" class="hinweisplatz"{% if oob_hinweis %} hx-swap-oob="true"{% endif %}>{% if hinweis %}{% include "_hinweis.html" %}{% endif %}</div>

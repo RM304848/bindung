@@ -1,0 +1,12 @@
+{# Der Kopf der Personenseite zum Lesen: Name, Firma und Rolle, Tags, der Stand, Kontakt und Profilnotiz. Wird nach jeder Änderung an der Person neu gezeichnet. #}
+<header id="personenkopf" class="person-kopf"{% if oob_kopf %} hx-swap-oob="true"{% endif %}>
+  <h1 class="person-name">{{ person.name }}</h1>
+  {% set zeile = [person.firma, person.rolle] | select | join(", ") %}
+  {% if zeile %}<p class="person-zeile">{{ zeile }}</p>{% endif %}
+  {% set namen = [] %}{% for tg in tags %}{% if tg.id in gewaehlt %}{% set _ = namen.append(tg.name) %}{% endif %}{% endfor %}
+  {% if namen %}<ul class="person-tags" aria-label="Tags">{% for n in namen %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+  {% include "_faelligkeit.html" %}
+  {% include "_kontaktlinks.html" %}
+  {% if person.herkunft %}<p class="person-herkunft">Kennengelernt: {{ person.herkunft }}</p>{% endif %}
+  {% if person.profilnotiz %}<p class="person-notiz">{{ person.profilnotiz }}</p>{% endif %}
+</header>

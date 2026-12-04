@@ -201,6 +201,11 @@ def plakette(bindung: Bindung, heute: dt.date) -> Plakette:
     return Plakette(vor_text((heute - bindung.letzter_kontakt).days), OK)
 
 
+def zustand_wort(zustand_: str) -> str:
+    """Der Zustand als ganzes Wort fuer den Kopf der Personenseite: "ok" sagt dort zu wenig."""
+    return "im Rhythmus" if zustand_ == OK else zustand_text(zustand_)
+
+
 def zustand_text(zustand_: str) -> str:
     """Der Zustand als Wort fuer die Personenseite."""
     return {UNBEKANNT: "unbekannt", OK: "ok", BALD: "bald fällig",

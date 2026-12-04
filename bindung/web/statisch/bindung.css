@@ -58,7 +58,6 @@ summary::-webkit-details-marker { display: none; }
 }
 .liste, .personenseite { display: flex; flex-direction: column; gap: var(--abstand-4); }
 .kopfleiste { display: flex; align-items: center; gap: var(--abstand-2); min-height: var(--ziel); }
-.kopfleiste > :last-child:not(.listentitel) { margin-left: auto; }
 .listentitel, .blatt-titel { font-size: 2rem; line-height: 1.2; font-weight: 700; }
 .speicherstatus { font-size: 0.875rem; color: var(--text-leise); }
 .leer { color: var(--text-leise); padding: var(--abstand-4) var(--abstand-1); }
@@ -150,14 +149,26 @@ summary::-webkit-details-marker { display: none; }
 
 /* Personenseite und Formulare */
 .person, .blatt { display: flex; flex-direction: column; gap: var(--abstand-4); max-width: 720px; }
-.stamm, .person-kopf, .personentags, .personenabschnitt, .verlauf { display: flex; flex-direction: column; gap: var(--abstand-2); }
-.stamm .gf-feld, .felder .gf-feld, .person-kopf .gf-feld { margin-top: 0; }
+.stamm, .personentags, .personenabschnitt, .verlauf { display: flex; flex-direction: column; gap: var(--abstand-2); }
+.stamm .gf-feld, .felder .gf-feld { margin-top: 0; }
 /* Hoechstens zwei Spalten; wird die Detailspalte schmal, rueckt das zweite Feld in die naechste Zeile. */
-.person-kopf-zeile, .felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12rem, 40%)), 1fr)); gap: var(--abstand-3); }
+.felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12rem, 40%)), 1fr)); gap: var(--abstand-3); }
 .feld-breit { grid-column: 1 / -1; }
-.stamm input, .stamm textarea { border-color: transparent; background: var(--flaeche); }
-.stamm input:hover, .stamm textarea:hover { border-color: var(--rand); }
-.stamm .eingabe-gross { font-size: 1.5rem; font-weight: 600; min-height: 52px; }
+
+/* Kopf zum Lesen */
+.person-kopf { display: flex; flex-direction: column; gap: var(--abstand-1); }
+.person-name { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.person-zeile, .person-herkunft { color: var(--text-leise); overflow-wrap: anywhere; }
+.person-tags { display: flex; flex-wrap: wrap; gap: var(--abstand-1); }
+.person-tags li { padding: 2px 10px; border-radius: var(--radius-rund); background: var(--flaeche); color: var(--text-leise); font-size: 0.8125rem; }
+.person-notiz { margin-top: var(--abstand-2); max-width: 65ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bearbeiten > summary, .mehr > summary { width: fit-content; cursor: pointer; }
+.bearbeiten-inhalt, .mehr-inhalt { display: flex; flex-direction: column; gap: var(--abstand-4); padding-top: var(--abstand-4); }
+.bearbeiten { padding-bottom: var(--abstand-1); }
+.bearbeiten-inhalt .gf-feld, .mehr-inhalt .gf-feld { margin-top: 0; }
+.speicherstatus:empty { display: none; }
+.bestaetigung { color: var(--erfolg); font-weight: 600; }
+.verlauf-neu { padding-inline: var(--abstand-3); border-radius: var(--radius-klein); background: var(--flaeche); scroll-margin-block: var(--abstand-4) 6rem; }
 .kontaktlinks { display: flex; flex-wrap: wrap; gap: var(--abstand-1) var(--abstand-4); color: var(--text-leise); }
 .kontaktlinks:not(:has(*)) { display: none; }
 .kontaktlinks a, .kontaktlinks span { display: inline-flex; align-items: center; min-height: var(--ziel); }
@@ -170,6 +181,13 @@ summary::-webkit-details-marker { display: none; }
 .hinweis-kopf { font-weight: 600; }
 .hinweis-rest { color: var(--text-leise); font-size: 0.875rem; }
 .hinweis-knoepfe, .hinweis-knoepfe form { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; }
+/* Die Tagesmeldung ueber der Startliste: zwei kurze Zeilen und der Knopf daneben. */
+.hinweisplatz:not(:has(.hinweis:not([hidden]))) { display: none; }
+#hinweis { margin-bottom: 0; padding: var(--abstand-1) var(--abstand-1) var(--abstand-1) var(--abstand-3); }
+#hinweis .hinweis-text { flex: 1 1 0; }
+#hinweis .hinweis-kopf, #hinweis .hinweis-rest { font-size: 0.875rem; }
+#hinweis .hinweis-rest { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hinweis .gf-knopf--zweit { padding: 0 var(--abstand-2); font-size: 0.875rem; }
 .zwischentitel { font-size: 0.875rem; font-weight: 600; color: var(--text-leise); }
 .personentags .tag-neu-zeile { display: flex; flex-direction: row; align-items: flex-end; gap: var(--abstand-2); }
 .person-fuss { padding-top: var(--abstand-4); border-top: 1px solid var(--trennlinie); }
@@ -187,9 +205,8 @@ summary::-webkit-details-marker { display: none; }
   background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text);
 }
 .chip-wahl input:focus-visible + span, .segment input:focus-visible + span { outline: 3px solid var(--fokus); outline-offset: 2px; }
-.faelligkeit { display: flex; flex-direction: column; gap: var(--abstand-1); padding-top: var(--abstand-2); border-top: 1px solid var(--trennlinie); grid-column: 1 / -1; }
+.faelligkeit { display: flex; flex-direction: column; gap: 2px; margin-block: var(--abstand-1); }
 .faelligkeit-zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--abstand-1) var(--abstand-3); }
-.faelligkeit-zeile .zwischentitel { min-width: 8rem; }
 
 /* Verlauf, Angehoerige, Stichtage */
 .verlauf-liste, .posten-liste { display: flex; flex-direction: column; }
@@ -226,6 +243,16 @@ a.posten-name { color: var(--text); }
 @media (max-width: 839.98px) {
   .ueberzug { align-items: flex-end; padding: 0; }
   .blatt-fenster { max-width: none; max-height: 92dvh; border-radius: var(--radius-gross) var(--radius-gross) 0 0; padding-bottom: max(var(--abstand-6), env(safe-area-inset-bottom)); }
+}
+
+/* Am Computer rollen Liste und Person je fuer sich: wer eine Person liest, behaelt die Liste. */
+@media (min-width: 840px) and (min-height: 560px) {
+  .gf-huelle:has(.app) { height: 100dvh; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+  .gf-inhalt:has(.app) { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
+  .app { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+  .app > .seitenleiste { max-height: 30dvh; overflow-y: auto; padding: 4px; }
+  .app > .liste, .app > .personenseite { min-height: 0; overflow-y: auto; padding: 4px 4px var(--abstand-8); }
+  .app > .personenseite { padding-left: var(--abstand-6); }
 }
 
 /* Einstellungen */

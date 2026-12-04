@@ -18,12 +18,11 @@ from bindung.web.ansicht import (
     aktualisierung,
     aktuelle_ansicht,
     antwort,
-    faelligkeit_teil,
     fehler_in_spalte,
     formular_lesen,
     gepruefte_ansicht,
-    hinweis_bauen,
     kontext_bauen,
+    kopf_teil,
     meldung_antwort,
     nur_htmx,
     person_oder_404,
@@ -51,7 +50,8 @@ def _tags_der_seite(request: Request, kontext: dict, ansicht: Ansicht) -> list[s
     gewaehlt = personen.tags_der_person(basis.con(request), basis.nutzer(request)["id"],
                                         person["id"])
     return [teil_rendern("_personentags.html", kontext, person=person, gewaehlt=gewaehlt,
-                         oob_tags=True)]
+                         oob_tags=True),
+            kopf_teil(request, kontext, person)]
 
 
 def _eigene_tag_ids(request: Request, tag_id: list[int]) -> set[int]:
@@ -100,10 +100,10 @@ def start(request: Request, neu: str = "", mehrere: str = "", touchpoint: str = 
         daten = {"gewaehlt": {ansicht.tag} if ansicht.tag is not None else set(), "werte": {}}
     elif modus == "touchpoint":
         daten = {"auswahl": personen.liste(con, nutzer_id)}
-    return basis.seite(request, "start.html", seitentitel=kontext["titel"],
+    seitentitel = person["name"] if person else kontext["titel"]
+    return basis.seite(request, "start.html", seitentitel=seitentitel,
                        aktiv=aktiv, zurueck=zurueck, **kontext,
                        spalte="person" if modus != "leer" else "liste",
-                       hinweis=hinweis_bauen(request),
                        pane=spalte_bauen(request, kontext, modus, person, **daten))
 
 
@@ -257,8 +257,7 @@ def person_speichern(request: Request, person_id: int, formular: dict = Depends(
     kontext = kontext_bauen(request, ansicht)
     person = personen.laden(con, nutzer_id, person_id)
     return antwort([teil_rendern("_speicherstatus.html", kontext, person=person, oob_status=True),
-                    teil_rendern("_kontaktlinks.html", kontext, person=person, oob_links=True),
-                    faelligkeit_teil(request, kontext, person),
+                    kopf_teil(request, kontext, person),
                     *aktualisierung(kontext, seitenleiste=False)])
 
 
@@ -324,6 +323,7 @@ def _tags_antwort(request: Request, person_id: int, *, meldung: str | None = Non
     return antwort(
         [teil_rendern("_personentags.html", kontext, person=person, gewaehlt=gewaehlt,
                       meldung=meldung),
+         kopf_teil(request, kontext, person),
          *aktualisierung(kontext)], status=status)
 
 

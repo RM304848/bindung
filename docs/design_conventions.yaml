@@ -134,7 +134,9 @@ regeln:
                 bindung/web/vorlagen/_karten.html,
                 bindung/web/vorlagen/_faelligkeit.html,
                 bindung/web/vorlagen/_angehoerige.html,
-                bindung/web/vorlagen/_stichtage.html]
+                bindung/web/vorlagen/_stichtage.html,
+                bindung/web/vorlagen/_personenkopf.html,
+                bindung/web/vorlagen/_hinweisplatz.html]
       muster: ['\bid="[a-z-]+"', 'hx-swap-oob="true"']
 
   - id: speichern-beim-verlassen
@@ -447,20 +449,15 @@ regeln:
   - id: hinweis-ist-ein-streifen-ueber-der-app
     regel: >
       Der Hinweis (die Tagesmeldung, wenn dieser Browser keinen Push hat) ist ein
-      `<aside id="hinweis" class="hinweis">` ueber `.app`, nicht in einer der
-      Spalten: eine Zeile mit der Zahl, hoechstens zwei mit den Namen, daneben
-      „Benachrichtigungen erlauben“ (`data-push-aktivieren`) und „Heute ausblenden“,
-      das `/hinweis/weggeklickt` abschickt und den Streifen durch nichts ersetzt. Er
-      ist niedrig: auf dem Telefon stehen die Knoepfe unter dem Text, nicht daneben in
-      einer eigenen Reihe darueber. Ein Attribut `hidden` gewinnt immer
+      `<aside id="hinweis" class="hinweis">` oben in der Liste, nur auf der Startliste
+      (kein Tag, Filter, Karte oder Suche): eine Zeile mit der Zahl, eine mit den
+      Namen (abgeschnitten), daneben „Heute ausblenden“. Er steht in `#hinweisplatz`,
+      und jede Aenderung zeichnet ihn neu. Ein Attribut `hidden` gewinnt immer
       (`[hidden] { display: none !important; }`).
     warum: >
-      Auf dem Telefon oeffnet die App auf der Seitenleiste; ein Streifen in der Liste
-      sahe man erst nach dem ersten Tippen, und er verschwaende bei jedem Wechsel der
-      Liste. Ueber der App steht er bei jedem Wechsel an seinem Platz und schiebt die
-      Karten nur um eine Zeile nach unten. Ohne die `hidden`-Regel wuerden die
-      `display`-Werte der Klassen das Attribut stillschweigend ueberstimmen und
-      Streifen und Knoepfe waeren immer zu sehen.
+      Ueber der ganzen App nahm er auf dem Telefon ein Viertel jeder Ansicht und
+      blieb nach dem Eintragen veraltet stehen. Auf der Startliste sagt er morgens,
+      wer wartet; auf der Personenseite und in Formularen stoert er nur.
     pruefung:
       art: datei_enthaelt
       datei: bindung/web/vorlagen/_hinweis.html

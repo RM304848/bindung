@@ -163,14 +163,22 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
     nutzer_id = nutzer["id"]
     heute = personen.heute(con, nutzer_id)
     tag = personen.tag_laden(con, nutzer_id, ansicht.tag) if ansicht.tag is not None else None
+    t = basis.texte(request)
     titel = {personen.FILTER_OHNE_KONTAKT: "Noch kein Touchpoint",
              personen.FILTER_ARCHIV: "Archiv"}.get(ansicht.filter or "")
+    titel = titel or (tag["name"] if tag else "")
+    if ansicht.karte:
+        # Die Ueberschrift nennt die offene Karte, mit Tag oder Filter davor.
+        titel = ", ".join(teil for teil in (titel, t(f"bindung.karte.{ansicht.karte}")) if teil)
+    # Die Tagesmeldung steht nur auf der Startliste: nichts gefiltert, nichts gesucht.
+    startliste = not (ansicht.tag or ansicht.filter or ansicht.karte or ansicht.suche)
     bindungen = faelligkeit.bindungen(con, nutzer_id, heute)
     vorlauf = stichtage.je_person(stichtage.im_vorlauf(con, nutzer_id, heute))
     karten = faelligkeit.karten_nummern(bindungen, set(vorlauf))
     return {
         "nutzer": nutzer,
-        "t": basis.texte(request),
+        "t": t,
+        "hinweis": hinweis_bauen(request) if startliste else None,
         "kein_login": basis.kein_login(request),
         "ansicht": ansicht,
         "neue_ansicht": Ansicht,
@@ -178,7 +186,7 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
         "zaehler": personen.zaehler(con, nutzer_id),
         "tags": personen.tags_mit_zaehlern(con, nutzer_id),
         "tag": tag,
-        "titel": titel or (tag["name"] if tag else "Alle"),
+        "titel": titel or "Alle",
         "karten": {name: len(nummern) for name, nummern in karten.items()},
         "zeilen": _zeilen(con, nutzer_id, ansicht, bindungen, karten, vorlauf),
     }
@@ -237,6 +245,12 @@ def spalte_bauen(request: Request, kontext: dict, modus: str, person=None, **meh
     return teil_rendern("_pane.html", kontext, modus=modus, person=person, **mehr)
 
 
+def kopf_teil(request: Request, kontext: dict, person) -> str:
+    """Der Kopf der Personenseite -- nach jeder Aenderung an der Person neu."""
+    return teil_rendern("_personenkopf.html", kontext, **person_daten(request, person),
+                        oob_kopf=True)
+
+
 def faelligkeit_teil(request: Request, kontext: dict, person) -> str:
     """Zustand, letzter Kontakt und Faellig am der Person -- nach jeder Aenderung neu."""
     daten = person_daten(request, person)
@@ -267,6 +281,7 @@ def aktualisierung(kontext: dict, *, seitenleiste: bool = True, liste: bool = Tr
     if seitenleiste:
         teile.append(teil_rendern("_seitenleiste.html", kontext, oob_seitenleiste=True))
     if liste:
+        teile.append(teil_rendern("_hinweisplatz.html", kontext, oob_hinweis=True))
         teile.append(teil_rendern("_karten.html", kontext, oob_karten=True))
         teile.append(teil_rendern("_listenkoerper.html", kontext, oob_listenkoerper=True))
     return teile

@@ -115,3 +115,15 @@ def test_die_knoepfe_zum_anlegen_stehen_unter_der_liste(angemeldet, con, nid):
     html = angemeldet.get("/").text
     liste = html.index('id="listenkoerper"')
     assert liste < html.index('hx-get="/personen/neu"') < html.index('hx-get="/personen/mehrere"')
+
+
+def test_adding_a_person_asks_for_the_name_first(angemeldet):
+    html = angemeldet.get("/?neu=1").text
+    mehr = html.index('<details class="mehr">')
+    assert html.index('id="neu-name"') < mehr < html.index('id="neu-firma"')
+    assert html.index("</details>", mehr) < html.index(">Anlegen<")
+
+
+def test_the_tab_title_names_the_open_person(angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    assert "<title>Anna Beispiel · Bindung</title>" in angemeldet.get(f"/?person={anna}").text

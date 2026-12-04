@@ -112,6 +112,49 @@
     kopfAnpassen(ereignis.detail.value);
   });
 
+  // ------------------------------------------------------ Offene Person, Tasten
+  // Ist eine Person zu sehen, meint „Touchpoint“ diese Person: der Knopf ihrer Seite oeffnet
+  // gleich das Blatt, ohne „Mit wem?“.
+  function offenePersonKnopf() {
+    var app = document.getElementById("app");
+    if (!app) { return null; }
+    if (app.dataset.ansicht !== "person" && !window.matchMedia("(min-width: 840px)").matches) { return null; }
+    return document.querySelector("#personenseite article[data-person] .kontakt-aktion button");
+  }
+  document.addEventListener("click", function (ereignis) {
+    if (ereignis.metaKey || ereignis.ctrlKey || ereignis.shiftKey) { return; }
+    if (!ereignis.target.closest('a[href="/?touchpoint=1"]')) { return; }
+    var knopf = offenePersonKnopf();
+    if (knopf) { ereignis.preventDefault(); knopf.click(); }
+  });
+
+  // Am Computer: „/“ sucht, „n“ legt eine Person an, „t“ traegt einen Touchpoint ein.
+  document.addEventListener("keydown", function (ereignis) {
+    if (ereignis.metaKey || ereignis.ctrlKey || ereignis.altKey || ereignis.repeat) { return; }
+    if (!document.getElementById("app") || document.querySelector("[data-blatt]")) { return; }
+    if (ereignis.target.closest("input, textarea, select, [contenteditable]")) { return; }
+    var ziel = null;
+    if (ereignis.key === "/") {
+      ziel = document.getElementById("suche");
+      if (ziel && ziel.offsetParent) { ereignis.preventDefault(); ziel.focus(); }
+      return;
+    }
+    if (ereignis.key === "n") { ziel = document.querySelector(".liste-anlegen button"); }
+    if (ereignis.key === "t") { ziel = offenePersonKnopf() || document.querySelector('.gf-nav-link[href="/?touchpoint=1"]'); }
+    if (ziel && ziel.offsetParent) { ereignis.preventDefault(); ziel.click(); }
+  });
+
+  // Nach jedem Tausch: der Titel des Tabs nennt, was offen ist, und ein gerade gespeicherter
+  // Touchpoint ist zu sehen.
+  document.addEventListener("htmx:afterSettle", function (ereignis) {
+    var titel = document.querySelector("#personenseite .person-name") || document.getElementById("listentitel");
+    if (titel) { document.title = titel.textContent.trim() + " · Bindung"; }
+    if (ereignis.target.id === "personenseite") {
+      var neu = ereignis.target.querySelector(".verlauf-neu");
+      if (neu) { neu.scrollIntoView({ block: "nearest" }); }
+    }
+  });
+
   // ------------------------------------------------------------------ Diktat
   // Der Mikrofonknopf in jedem Textfeld, das in der Vorlage in `<div class="diktat">` steht und
   // `data-diktat` traegt (PLAN.md, Abschnitt 8). Das Diktieren selbst macht `diktat.js`; hier

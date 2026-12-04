@@ -73,6 +73,7 @@ def _tauschen(env) -> None:
     env.filters["datum_de"] = _datum_de
     env.filters["vor_datum"] = _vor_datum
     env.filters["zustand_text"] = faelligkeit.zustand_text
+    env.filters["zustand_wort"] = faelligkeit.zustand_wort
     env.filters["rolle_wort"] = angehoerige.rolle_wort
     env.filters["stichtag_de"] = stichtage.text_de
 
