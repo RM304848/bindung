@@ -5,6 +5,13 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Neue Farben.** Hell ist jetzt warm mit Terrakotta, Dunkel ein warmes
+  Anthrazit mit Petrol. Auch das App-Symbol hat die neuen Farben.
+- **„Erkaltet“ fällt auf.** Die Markierung hat eine eigene Beerenfarbe und sieht
+  nicht mehr aus wie ein Knopf oder Link.
+- **Liste weiter oben.** Kennzahlen und Filter sind kompakter, die Knöpfe zum
+  Hinzufügen stehen unter der Liste.
+
 ## 0.5.1 (2026-12-04)
 
 Den nächsten Termin trägst du jetzt gleich beim Touchpoint ein. Die Datenbank bleibt unverändert, alle Daten bleiben erhalten.

@@ -1,4 +1,4 @@
-{# Liste: Kopf, Karten, Suche, Knoepfe und die Personen. Die Suche steht ausserhalb von #listenkoerper, damit Tippen nie ihr Feld ersetzt. Die offene Person steht nicht im Formular, sondern in der Adresse der Seite (HX-Current-URL). #}
+{# Liste: Kopf, Karten, Suche, die Personen und darunter die Knoepfe zum Anlegen. Die Suche steht ausserhalb von #listenkoerper, damit Tippen nie ihr Feld ersetzt. Die offene Person steht nicht im Formular, sondern in der Adresse der Seite (HX-Current-URL). #}
 <section id="liste" class="liste" aria-label="{{ t('bindung.liste.titel') }}"{% if oob_liste %} hx-swap-oob="true"{% endif %}>
   <header class="kopfleiste">
     {% include "_listentitel.html" %}
@@ -16,11 +16,12 @@
         <input type="search" id="suche" name="suche" value="{{ ansicht.suche }}" placeholder="{{ t('bindung.liste.suchen') }}" autocomplete="off">
       </div>
     </form>
-    <div class="knopfreihe">
-      <button type="button" class="gf-knopf gf-knopf--haupt" hx-get="/personen/neu" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.person_neu") }}</button>
-      <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.mehrere") }}</button>
-    </div>
   </div>
 
   {% include "_listenkoerper.html" %}
+
+  <div class="knopfreihe liste-anlegen">
+    <button type="button" class="gf-knopf gf-knopf--haupt" hx-get="/personen/neu" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.person_neu") }}</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.mehrere") }}</button>
+  </div>
 </section>

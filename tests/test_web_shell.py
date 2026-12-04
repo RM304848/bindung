@@ -108,3 +108,10 @@ def test_the_manifest_has_shortcuts_for_the_main_pages(client):
 def test_launch_pad_button_follows_the_login_kind(angemeldet):
     # Ohne Pocket ID ("Standalone"): kein Knopf zum Launch pad.
     assert "gf-start" not in angemeldet.get("/").text
+
+
+def test_die_knoepfe_zum_anlegen_stehen_unter_der_liste(angemeldet, con, nid):
+    personen.anlegen(con, nid, "Anna Beispiel")
+    html = angemeldet.get("/").text
+    liste = html.index('id="listenkoerper"')
+    assert liste < html.index('hx-get="/personen/neu"') < html.index('hx-get="/personen/mehrere"')

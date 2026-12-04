@@ -3,7 +3,7 @@
    tests/test_design.py. */
 
 :root {
-  --erkaltet: var(--akzent);
+  --erkaltet: var(--aufmerksamkeit);
   --woche: var(--erfolg);
 }
 
@@ -55,7 +55,6 @@ summary::-webkit-details-marker { display: none; }
   }
   .app[data-ansicht] > .liste, .app[data-ansicht] > .seitenleiste,
   .app[data-ansicht] > .personenseite { display: flex; }
-  .app > .seitenleiste { display: block; }
 }
 .liste, .personenseite { display: flex; flex-direction: column; gap: var(--abstand-4); }
 .kopfleiste { display: flex; align-items: center; gap: var(--abstand-2); min-height: var(--ziel); }
@@ -66,10 +65,13 @@ summary::-webkit-details-marker { display: none; }
 .leer-klein { padding: var(--abstand-1) var(--abstand-3); font-size: 0.875rem; }
 .leer-aktion .gf-knopf { width: 100%; overflow-wrap: anywhere; }
 
-/* Ansicht: Filter als Reihe von Pillen */
-.seitenleiste { display: flex; flex-direction: column; gap: var(--abstand-1); }
-.eintraege { display: flex; gap: var(--abstand-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.eintraege > li { flex: none; }
+/* Ansicht: Filter, Tags und "Tag hinzufuegen" als eine Reihe von Pillen, damit die Liste oben bleibt.
+   Auf dem Telefon wischt man seitlich; mit offenem Formular bricht die Reihe um. */
+.seitenleiste { display: flex; align-items: center; gap: var(--abstand-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.seitenleiste:has(.tag-neu[open]), .seitenleiste:has(#seitenleistenmeldung:not(:empty)) { flex-wrap: wrap; }
+.eintraege { display: contents; }
+.eintraege > li, .seitenleiste > .leer, .tag-neu { flex: none; }
+.tag-neu[open] { flex-basis: 100%; }
 .eintrag {
   display: inline-flex; align-items: center; gap: var(--abstand-2); min-height: var(--ziel);
   padding: 0 var(--abstand-4); border-radius: var(--radius-rund); background: var(--flaeche);
@@ -79,7 +81,7 @@ summary::-webkit-details-marker { display: none; }
 .zahl { font-variant-numeric: tabular-nums; }
 @media (min-width: 840px) {
   /* Neben der Detailspalte brechen die Filter um; seitlich wischen gibt es nur auf dem Telefon. */
-  .eintraege { flex-wrap: wrap; overflow-x: visible; }
+  .seitenleiste { flex-wrap: wrap; overflow-x: visible; }
   .eintraege > li { max-width: 100%; }
   .eintrag { overflow-wrap: anywhere; }
 }
@@ -89,7 +91,7 @@ summary::-webkit-details-marker { display: none; }
 .tag-neu, .tag-verwalten { display: flex; flex-direction: column; gap: var(--abstand-2); }
 #seitenleistenmeldung:empty, #listenmeldung:empty { display: none; }
 .tag-neu > summary { align-self: flex-start; }
-.kopfleiste > .listentitel { margin-left: 0; font-size: 1.5rem; }
+.kopfleiste > .listentitel { margin: 0; font-size: 1.5rem; }
 .tag-neu-formular, .tag-verwalten-formular { display: flex; flex-direction: column; gap: var(--abstand-2); }
 .gf-knopf--rand { background: none; color: var(--akzent); border: 1px solid var(--rand); }
 .gf-knopf--zweit { padding: 0 var(--abstand-3); }
@@ -99,17 +101,16 @@ summary::-webkit-details-marker { display: none; }
 .karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-2); container-type: inline-size; }
 .karte {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
-  gap: var(--abstand-1); min-height: var(--ziel); min-width: 0; padding: var(--abstand-3);
+  gap: 2px; min-height: var(--ziel); min-width: 0; padding: var(--abstand-2) var(--abstand-3);
   border-radius: var(--radius-gross); background: var(--flaeche); color: var(--text); text-decoration: none;
 }
 .karte-aktiv { background: var(--akzent-leise); }
-.karte-zahl { font-size: 1.75rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.karte-zahl { font-size: 1.375rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .karte-name { font-size: 0.75rem; line-height: 1.25; color: var(--text-leise); hyphens: none; overflow-wrap: break-word; }
 @container (max-width: 380px) { .karte-name { font-size: 0.6875rem; } }
 .karte-aufmerksamkeit .karte-zahl { color: var(--aufmerksamkeit); }
 .karte-erkaltet .karte-zahl { color: var(--erkaltet); }
 .karte-woche .karte-zahl { color: var(--woche); }
-.werkzeuge { display: flex; flex-direction: column; gap: var(--abstand-2); }
 .knopfreihe { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
 .knopfreihe > * { flex: 1 1 auto; }
 .suche .gf-feld { margin-top: 0; }

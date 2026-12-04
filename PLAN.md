@@ -164,8 +164,8 @@ decoration. One page; HTMX swaps panes.
   with its count; "Tag hinzufügen" at the bottom; user name and Einstellungen
   at the very bottom.
 - **Middle column:** the three cards with counts; a search field (name,
-  company, city, tag; filters as you type); "Person hinzufügen" and
-  "Mehrere hinzufügen"; the list. A row shows a checkbox-style circle, name,
+  company, city, tag; filters as you type); the list; below it "Person
+  hinzufügen" and "Mehrere hinzufügen". A row shows a checkbox-style circle, name,
   company, the first line of the latest note, and on the right the state badge
   ("vor 3 Wochen", "überfällig seit 12 Tagen", "Geburtstag in 4 Tagen").
   Clicking the circle opens **Touchpoint eintragen** for that person. Clicking the
@@ -1000,3 +1000,19 @@ login; a copy of the database is made first), migration 4 drops `passwort_hash` 
 - A planned meeting is **not** a Touchpoint: Touchpoints stay in the past, the plan
   goes into Nächster Termin.
 
+## Decision change 2026-12-04: the list comes first
+
+- At 1280x800 one of seven persons was visible: filters, cards, search and two
+  buttons stood above the list.
+- "Person hinzufügen" and "Mehrere hinzufügen" now stand **below** the list. They
+  stay there (instead of going away in favour of "+ Kontakt") because they
+  preselect the tag that is open.
+- Alle, Noch kein Touchpoint, Archiv, the tags and "Tag hinzufügen" form one row of
+  pills (phone: scrolls sideways; from 840 px: wraps). The cards are lower.
+
+## Decision change 2026-12-04: warm colours (gefuehl 0.5.0)
+
+Colours come from gefuehl 0.5.0: Hell is warm with a terracotta accent, Dunkel is warm
+charcoal with petrol. The app symbol follows. "erkaltet" no longer shares the accent; it
+uses `--aufmerksamkeit`, so a warning does not look like an action. Overdue and erkaltet
+therefore share one colour; the word beside the row tells them apart.
