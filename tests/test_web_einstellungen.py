@@ -425,8 +425,10 @@ def test_darstellung_ist_vorgabe_dunkel_und_steht_am_html(angemeldet):
     seite = angemeldet.get("/einstellungen").text
     assert ">Darstellung<" in seite and "oben rechts im Menü" in seite
     # Die Wahl steht im Menue der Shell: Dunkel, Hell, System.
-    modi = re.findall(r'name="modus" value="(\w+)"', seite)
-    assert [m for m in modi if m in ("dunkel", "hell", "system")] == ["dunkel", "hell", "system"]
+    menue = re.search(r'<details class="gf-konto".*?</details>', seite, flags=re.S).group(0)
+    assert re.findall(r'name="modus" value="(\w+)"', menue) == ["dunkel", "hell", "system"]
+    # Daneben der Knopf, der mit einem Klick zwischen Hell und Dunkel wechselt.
+    assert 'class="gf-umschalter"' in seite
     assert 'name="darstellung"' not in seite
 
 
