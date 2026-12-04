@@ -5,6 +5,10 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+## 0.5.1 (2026-12-04)
+
+Den nächsten Termin trägst du jetzt gleich beim Touchpoint ein. Die Datenbank bleibt unverändert, alle Daten bleiben erhalten.
+
 - **Nächster Termin gleich beim Touchpoint.** Im Blatt „Touchpoint eintragen“
   kannst du ein Datum setzen, etwa für ein Treffen, das ansteht, oder zum
   Nachhaken. Steht dort schon eines, sagt dir das Blatt, dass es sonst entfällt.
