@@ -90,6 +90,18 @@ def kontakt_eintragen(request: Request, person_id: int,
                    ersetzen=ansicht.url(), spalte="person")
 
 
+@router.get("/touchpoint/personen")
+def auswahl_suchen(request: Request, suche: str = ""):
+    """Die Personenwahl hinter "Touchpoint" der Navigation, beim Tippen neu."""
+    if (umleitung := nur_htmx(request, "/?touchpoint=1")):
+        return umleitung
+    con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
+    suche = suche.strip()
+    return antwort([teil_rendern("_touchpoint_personen.html", {"t": basis.texte(request)},
+                                 suche=suche,
+                                 auswahl=personen.liste(con, nutzer_id, suche=suche))])
+
+
 # ---------------------------------------------------- Zuletzt besprochen
 
 def _eintrag_teil(request: Request, kontext: dict, vorlage: str, kontakt, **mehr) -> str:

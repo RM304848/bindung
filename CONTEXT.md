@@ -24,7 +24,7 @@ _Avoid_: Profil, Konfiguration, Settings
 
 **Person**:
 Ein Mensch, zu dem der Nutzer die Bindung halten will, mit Name, Firma, Rolle, Telefon und E-Mail, Herkunft der Bekanntschaft und Profilnotiz.
-_Avoid_: Kontakt (für den Menschen), Eintrag, Connection, Freund
+_Avoid_: Kontakt (für den Menschen; einzige Ausnahme: der Knopf „+ Kontakt“ der Navigation, so vom Eigentümer gewählt), Eintrag, Connection, Freund
 
 **Bindung**:
 Die Verbindung zwischen Nutzer und Person, so wie die App sie sieht: ihr Zustand, ihr Intervall, ihr nächster Termin.
@@ -155,7 +155,7 @@ Die rechte Spalte mit der ausgewählten Person, ihren Touchpoints, Angehörigen 
 _Avoid_: Profil, Detailansicht, Steckbrief
 
 **Touchpoint eintragen**:
-Die Handlung, einen Touchpoint mit Art, Datum und Notiz zu einer Person zu speichern; erreichbar über den Kreis in der Liste und den Knopf auf der Personenseite.
+Die Handlung, einen Touchpoint mit Art, Datum und Notiz zu einer Person zu speichern; erreichbar über den Kreis in der Liste, den Knopf auf der Personenseite und „Touchpoint“ in der Navigation (dort erst die Person wählen).
 _Avoid_: Kontakt eintragen, Log contact, Abhaken, Erledigen, Check-in
 
 **Mehrere hinzufügen**:

@@ -2,6 +2,8 @@
 <section id="personenseite" class="personenseite" aria-label="Personenseite"{% if oob_pane %} hx-swap-oob="true"{% endif %}>
   {% if modus == "neu" %}
     {% include "_person_form.html" %}
+  {% elif modus == "touchpoint" %}
+    {% include "_touchpoint_wahl.html" %}
   {% elif modus == "mehrere" %}
     {% include "_mehrere.html" %}
   {% elif person %}

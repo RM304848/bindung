@@ -60,11 +60,11 @@ def test_every_save_needs_login(client, pfad):
     assert antwort.status_code == 303 and antwort.headers["location"].startswith("/anmeldung")
 
 
-def test_the_shell_links_to_the_page_as_a_main_section(angemeldet):
-    assert 'class="gf-tab" href="/einstellungen"' in angemeldet.get("/").text
+def test_the_account_menu_links_to_the_page(angemeldet):
+    assert 'class="gf-konto-punkt" href="/einstellungen"' in angemeldet.get("/").text
     seite = angemeldet.get("/einstellungen")
     assert seite.status_code == 200
-    assert 'class="gf-tab" href="/einstellungen" aria-current="page"' in seite.text
+    assert 'class="gf-konto-punkt" href="/einstellungen" aria-current="page"' in seite.text
     for abschnitt in ("passwort", "erinnern", "kalender", "diktat", "darstellung"):
         assert f'<section id="einstellung-{abschnitt}"' in seite.text
 

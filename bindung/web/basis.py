@@ -55,8 +55,8 @@ BEENDEN: Callable[[], None] | None = None
 BEREICHE = (
     ("personen", "/", "liste"),
     ("woche", "/?karte=woche", "heute"),
-    ("neu", "/?neu=1", "plus"),
-    ("einstellungen", "/einstellungen", "einstellungen"),
+    ("touchpoint", "/?touchpoint=1", "plus"),
+    ("kontakt", "/?neu=1", "konto"),   # gefuehls Symbol "konto" ist die Person
 )
 
 

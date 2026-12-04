@@ -12,6 +12,7 @@
 {% block kopfzeile %}{% endblock %}
 {% block konto_extra %}
 {% if nutzer %}<p class="gf-konto-titel">{{ gf.t('bindung.konto.angemeldet_als') }} {{ nutzer["name"] }}</p>{% endif %}
+<a class="gf-konto-punkt" href="/einstellungen"{% if gf.active == 'einstellungen' %} aria-current="page"{% endif %}>{{ gf.t('bindung.konto.einstellungen') }}</a>
 {% if not kein_login %}
 <form method="post" action="/abmelden">
   <button type="submit" class="gf-konto-punkt">{{ gf.t('bindung.konto.abmelden') }}</button>

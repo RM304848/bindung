@@ -5,6 +5,16 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Touchpoint und + Kontakt in der Navigation.** Unten auf dem Telefon und links
+  am Computer trägst du jetzt mit einem Tipp einen Touchpoint ein (erst die Person
+  wählen, dann Art, Datum und Notiz) oder legst eine neue Person an. Sie ersetzen
+  „Neu“ und „Einstellungen“.
+- **Einstellungen** erreichst du oben rechts im Menü (dein Konto).
+- **Am Computer ruhiger.** Eine Linie trennt die Liste von der Person, die Filter
+  über der Liste brechen um, statt hinter der rechten Spalte zu verschwinden, und
+  in schmalen Fenstern rücken Felder untereinander.
+- **Liste ganz oben.** Eine lange Personenseite schiebt die Liste nicht mehr nach unten.
+
 ## 0.4.0 (2026-12-02)
 
 Bindung sieht jetzt aus wie die anderen Apps zu Hause und ist standardmäßig dunkel. Die Datenbank bleibt unverändert, alle Daten bleiben erhalten.
