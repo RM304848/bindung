@@ -60,8 +60,8 @@ def test_the_manifest_colours_come_from_gefuehl(client):
 def test_the_manifest_has_the_main_pages_as_shortcuts(client):
     kurzwege = client.get("/manifest.webmanifest").json()["shortcuts"]
     assert [(k["name"], k["url"]) for k in kurzwege] == [
-        ("Personen", "/"), ("Diese Woche", "/?karte=woche"), ("Neu", "/?neu=1"),
-        ("Einstellungen", "/einstellungen")]
+        ("Personen", "/"), ("Diese Woche", "/?karte=woche"), ("Touchpoint", "/?touchpoint=1"),
+        ("+ Kontakt", "/?neu=1")]
 
 
 def test_every_shortcut_is_a_page_that_exists(angemeldet):

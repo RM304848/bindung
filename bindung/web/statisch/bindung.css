@@ -43,12 +43,16 @@ summary::-webkit-details-marker { display: none; }
 .app[data-ansicht="person"] > .seitenleiste { display: none; }
 @media (min-width: 840px) {
   .app {
-    display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
-    grid-template-areas: "ansicht pane" "liste pane"; align-items: start; gap: var(--abstand-4) var(--abstand-6);
+    display: grid; grid-template-columns: clamp(260px, 40%, 400px) minmax(0, 1fr);
+    grid-template-areas: "ansicht pane" "liste pane"; grid-template-rows: auto 1fr;
+    align-items: start; gap: var(--abstand-4) var(--abstand-6);
   }
   .app > .seitenleiste { grid-area: ansicht; }
   .app > .liste { grid-area: liste; }
-  .app > .personenseite { grid-area: pane; }
+  .app > .personenseite {
+    grid-area: pane; align-self: stretch;
+    padding-left: var(--abstand-6); border-left: 2px solid var(--trennlinie);
+  }
   .app[data-ansicht] > .liste, .app[data-ansicht] > .seitenleiste,
   .app[data-ansicht] > .personenseite { display: flex; }
   .app > .seitenleiste { display: block; }
@@ -73,6 +77,12 @@ summary::-webkit-details-marker { display: none; }
 }
 .eintrag-aktiv { background: var(--akzent-leise); color: var(--akzent); font-weight: 600; }
 .zahl { font-variant-numeric: tabular-nums; }
+@media (min-width: 840px) {
+  /* Neben der Detailspalte brechen die Filter um; seitlich wischen gibt es nur auf dem Telefon. */
+  .eintraege { flex-wrap: wrap; overflow-x: visible; }
+  .eintraege > li { max-width: 100%; }
+  .eintrag { overflow-wrap: anywhere; }
+}
 .abschnitt {
   position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%);
 }
@@ -141,7 +151,8 @@ summary::-webkit-details-marker { display: none; }
 .person, .blatt { display: flex; flex-direction: column; gap: var(--abstand-4); max-width: 720px; }
 .stamm, .person-kopf, .personentags, .personenabschnitt, .verlauf { display: flex; flex-direction: column; gap: var(--abstand-2); }
 .stamm .gf-feld, .felder .gf-feld, .person-kopf .gf-feld { margin-top: 0; }
-.person-kopf-zeile, .felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-3); }
+/* Hoechstens zwei Spalten; wird die Detailspalte schmal, rueckt das zweite Feld in die naechste Zeile. */
+.person-kopf-zeile, .felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12rem, 40%)), 1fr)); gap: var(--abstand-3); }
 .feld-breit { grid-column: 1 / -1; }
 .stamm input, .stamm textarea { border-color: transparent; background: var(--flaeche); }
 .stamm input:hover, .stamm textarea:hover { border-color: var(--rand); }
@@ -214,7 +225,6 @@ a.posten-name { color: var(--text); }
 @media (max-width: 839.98px) {
   .ueberzug { align-items: flex-end; padding: 0; }
   .blatt-fenster { max-width: none; max-height: 92dvh; border-radius: var(--radius-gross) var(--radius-gross) 0 0; padding-bottom: max(var(--abstand-6), env(safe-area-inset-bottom)); }
-  .felder, .person-kopf-zeile { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Einstellungen */

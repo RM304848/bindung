@@ -977,3 +977,17 @@ login; a copy of the database is made first), migration 4 drops `passwort_hash` 
   separate, reviewed migration.
 - Phone: tab bar with Personen, Diese Woche, Neu, Einstellungen; desktop: sidebar.
   The manifest carries these as `shortcuts`.
+
+## Decision change 2026-12-04: quick capture in the navigation
+
+- Tab bar (phone) and sidebar (desktop), and with them the manifest `shortcuts`:
+  Personen, Diese Woche, **Touchpoint** (plus symbol), **+ Kontakt** (person symbol,
+  gefuehl's `konto`). This replaces "Neu, Einstellungen" of 2026-12-02.
+- **Einstellungen** is a link in the account menu (top right), on both widths.
+- "Touchpoint" (`/?touchpoint=1`) first asks "Mit wem?" (active persons, search like
+  the list), then opens the usual sheet "Touchpoint eintragen" for that person.
+- "+ Kontakt" is the wording the owner chose for the entry that creates a **Person**;
+  it is the one place where the interface says "Kontakt" (CONTEXT.md).
+- From 840 px a line separates list and Personenseite, the filter pills wrap instead
+  of scrolling sideways, paired fields of the person stack when the column is narrow,
+  and a long Personenseite no longer pushes the list down.

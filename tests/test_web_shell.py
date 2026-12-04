@@ -14,9 +14,9 @@ def nid(con, nutzer) -> int:
     return con.execute("SELECT id FROM nutzer WHERE name = ?", (nutzer,)).fetchone()["id"]
 
 
-HAUPTSEITEN = [("/", "personen"), ("/?karte=woche", "woche"), ("/?neu=1", "neu"),
-               ("/einstellungen", "einstellungen")]
-ABSCHNITTE = ["Personen", "Diese Woche", "Neu", "Einstellungen"]
+HAUPTSEITEN = [("/", "personen"), ("/?karte=woche", "woche"), ("/?touchpoint=1", "touchpoint"),
+               ("/?neu=1", "kontakt")]
+ABSCHNITTE = ["Personen", "Diese Woche", "Touchpoint", "+ Kontakt"]
 
 
 @pytest.mark.parametrize("modus", ["dunkel", "hell"])
@@ -57,6 +57,46 @@ def test_the_page_links_gefuehl_and_its_own_stylesheet_and_no_old_one(angemeldet
     assert re.search(r'href="/gefuehl/static/gefuehl\.css\?v=[0-9a-f]{8}"', html)
     assert "/statisch/bindung.css?v=" in html and "stil.css" not in html
     assert angemeldet.get("/gefuehl/static/gefuehl.css").status_code == 200
+
+
+def test_settings_are_in_the_account_menu_not_in_the_navigation(angemeldet):
+    for adresse in ("/", "/einstellungen"):
+        html = angemeldet.get(adresse).text
+        assert re.search(r'<a class="gf-konto-punkt" href="/einstellungen"', html), adresse
+        assert 'class="gf-tab" href="/einstellungen"' not in html
+        assert 'class="gf-nav-link" href="/einstellungen"' not in html
+
+
+def test_plus_kontakt_carries_the_person_symbol(angemeldet):
+    html = angemeldet.get("/").text
+    for klasse in ("gf-tab", "gf-nav-link"):
+        eintrag = re.search(rf'class="{klasse}" href="/\?neu=1".*?</a>', html, flags=re.S).group(0)
+        assert 'href="#i-konto"' in eintrag and "+ Kontakt" in eintrag
+
+
+def test_the_quick_touchpoint_picks_a_person_and_opens_the_sheet(angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    weg = personen.anlegen(con, nid, "Bernd Archiv")
+    personen.archivieren(con, nid, weg)
+    html = angemeldet.get("/?touchpoint=1").text
+    assert 'data-ansicht="person"' in html and "Mit wem?" in html
+    wahl = html[html.index('id="touchpoint-personen"'):html.index("</main>")]
+    assert f'hx-get="/personen/{anna}/kontakt/neu"' in wahl
+    assert "Bernd Archiv" not in wahl
+    blatt = angemeldet.get(f"/personen/{anna}/kontakt/neu", headers={"HX-Request": "true"})
+    assert 'id="kontaktblatt"' in blatt.text
+
+
+def test_the_quick_touchpoint_search(angemeldet, con, nid):
+    personen.anlegen(con, nid, "Anna Beispiel")
+    personen.anlegen(con, nid, "Clara Probe")
+    kopf = {"HX-Request": "true"}
+    html = angemeldet.get("/touchpoint/personen?suche=cla", headers=kopf).text
+    assert "Clara Probe" in html and "Anna Beispiel" not in html
+    leer = angemeldet.get("/touchpoint/personen?suche=Dora", headers=kopf).text
+    assert "Niemand gefunden" in leer and 'hx-get="/personen/neu?name=Dora"' in leer
+    ohne = angemeldet.get("/touchpoint/personen", follow_redirects=False)
+    assert ohne.status_code == 303
 
 
 def test_the_manifest_has_shortcuts_for_the_main_pages(client):

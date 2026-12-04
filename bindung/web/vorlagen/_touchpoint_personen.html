@@ -1,0 +1,22 @@
+{# Die waehlbaren Personen: ein Tipp oeffnet fuer sie das Blatt "Touchpoint eintragen". #}
+<div id="touchpoint-personen">
+  {% if auswahl %}
+  <ul class="zeilen">
+    {% for p in auswahl %}
+    <li class="zeilenpunkt">
+      <a class="zeile" href="/?person={{ p.id }}" hx-get="/personen/{{ p.id }}/kontakt/neu" hx-target="#personenseite" hx-swap="outerHTML">
+        <span class="zeile-text">
+          <span class="zeile-name">{{ p.name }}</span>
+          {% if p.firma %}<span class="zeile-firma">{{ p.firma }}</span>{% endif %}
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="leer">{{ t("bindung.touchpoint.niemand") if suche else t("bindung.touchpoint.leer") }}</p>
+  <div class="leer-aktion">
+    <button type="button" class="gf-knopf gf-knopf--haupt" hx-get="/personen/neu?name={{ (suche or '')|urlencode }}" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.touchpoint.anlegen") }}</button>
+  </div>
+  {% endif %}
+</div>

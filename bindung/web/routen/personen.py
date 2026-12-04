@@ -73,32 +73,38 @@ def _tag_ids(tag_id: list[int], neuer_tag: str, request: Request) -> set[int]:
 # -------------------------------------------------------------------- Seite
 
 @router.get("/")
-def start(request: Request, neu: str = "", mehrere: str = ""):
-    """Die ganze Seite. `?neu=1` und `?mehrere=1` oeffnen die Formulare als eigene Seite
-    (Tab "Neu" der Shell und Verknuepfung des Manifests); sonst gilt die Ansicht der Adresse."""
+def start(request: Request, neu: str = "", mehrere: str = "", touchpoint: str = ""):
+    """Die ganze Seite. `?neu=1`, `?mehrere=1` und `?touchpoint=1` oeffnen die Formulare als
+    eigene Seite ("+ Kontakt" und "Touchpoint" der Shell, auch Verknuepfungen des Manifests);
+    sonst gilt die Ansicht der Adresse."""
     ansicht = gepruefte_ansicht(request, Ansicht.aus_parametern(request.query_params),
                                  streng=True)
     kontext = kontext_bauen(request, ansicht)
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
     person = (personen.laden(con, nutzer_id, ansicht.person)
               if ansicht.person is not None else None)
-    modus = "mehrere" if mehrere else "neu" if neu else "person" if person else "leer"
-    if modus in ("neu", "mehrere"):
+    modus = ("mehrere" if mehrere else "neu" if neu else "touchpoint" if touchpoint
+             else "person" if person else "leer")
+    formular = modus in ("neu", "mehrere", "touchpoint")
+    if formular:
         person = None
     # Die offene Person oder ein Formular ist eine Unterseite: oben links der Pfeil zurueck.
     zurueck = ansicht.mit(person=None).url() if modus != "leer" else None
-    if modus in ("neu", "mehrere"):
+    if formular:
         zurueck = "/"
-    aktiv = ("neu" if modus in ("neu", "mehrere")
+    aktiv = ("kontakt" if modus in ("neu", "mehrere") else "touchpoint" if modus == "touchpoint"
              else "woche" if ansicht.karte == "woche" and not ansicht.tag and not ansicht.filter
              else "personen")
-    daten = {"gewaehlt": {ansicht.tag} if ansicht.tag is not None else set(), "werte": {}}
+    daten = {}
+    if modus in ("neu", "mehrere"):
+        daten = {"gewaehlt": {ansicht.tag} if ansicht.tag is not None else set(), "werte": {}}
+    elif modus == "touchpoint":
+        daten = {"auswahl": personen.liste(con, nutzer_id)}
     return basis.seite(request, "start.html", seitentitel=kontext["titel"],
                        aktiv=aktiv, zurueck=zurueck, **kontext,
                        spalte="person" if modus != "leer" else "liste",
                        hinweis=hinweis_bauen(request),
-                       pane=spalte_bauen(request, kontext, modus, person,
-                                         **(daten if modus in ("neu", "mehrere") else {})))
+                       pane=spalte_bauen(request, kontext, modus, person, **daten))
 
 
 @router.get("/liste")
