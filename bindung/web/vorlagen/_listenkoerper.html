@@ -2,14 +2,14 @@
   {% if tag %}
   <details class="tag-verwalten">
     <summary class="gf-knopf gf-knopf--zweit">Tag bearbeiten</summary>
-    <form class="tag-verwalten-formular" hx-post="/tags/{{ tag.id }}" hx-swap="none">
+    <form class="tag-verwalten-formular" hx-post="{{ B }}/tags/{{ tag.id }}" hx-swap="none">
       <div class="gf-feld">
         <label for="tag-umbenennen">Neuer Name</label>
         <input type="text" id="tag-umbenennen" name="name" value="{{ tag.name }}" maxlength="60" autocomplete="off" required>
       </div>
       <button type="submit" class="gf-knopf gf-knopf--rand">Umbenennen</button>
     </form>
-    <form hx-post="/tags/{{ tag.id }}/loeschen" hx-swap="none" hx-confirm="Den Tag „{{ tag.name }}“ löschen? Die Personen bleiben erhalten.">
+    <form hx-post="{{ B }}/tags/{{ tag.id }}/loeschen" hx-swap="none" hx-confirm="Den Tag „{{ tag.name }}“ löschen? Die Personen bleiben erhalten.">
       <button type="submit" class="gf-knopf gf-knopf--rand knopf-gefahr">Tag löschen</button>
     </form>
   </details>
@@ -26,7 +26,7 @@
   <p class="leer">Niemand gefunden für „{{ ansicht.suche }}“.</p>
   {% if ansicht.filter != "archiv" %}
   <div class="leer-aktion">
-    <button type="button" class="gf-knopf gf-knopf--haupt" data-suche-anlegen hx-get="/personen/neu?name={{ ansicht.suche|urlencode }}" hx-target="#personenseite" hx-swap="outerHTML">„{{ ansicht.suche }}“ als Person anlegen</button>
+    <button type="button" class="gf-knopf gf-knopf--haupt" data-suche-anlegen hx-get="{{ B }}/personen/neu?name={{ ansicht.suche|urlencode }}" hx-target="#personenseite" hx-swap="outerHTML">„{{ ansicht.suche }}“ als Person anlegen</button>
   </div>
   {% endif %}
   {% elif ansicht.karte == "aufmerksamkeit" %}

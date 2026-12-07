@@ -17,7 +17,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from bindung import kontakte, personen
+from bindung import basispfad, kontakte, personen
 from bindung.web import basis
 from bindung.web.ansicht import (
     aktualisierung,
@@ -65,7 +65,7 @@ def _blatt_antwort(request: Request, person_id: int, *, werte: dict | None = Non
 @router.get("/personen/{person_id}/kontakt/neu")
 def blatt_oeffnen(request: Request, person_id: int):
     person_oder_404(request, person_id)
-    if (umleitung := nur_htmx(request, f"/?person={person_id}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={person_id}"))):
         return umleitung
     return _blatt_antwort(request, person_id)
 
@@ -95,7 +95,7 @@ def kontakt_eintragen(request: Request, person_id: int,
 @router.get("/touchpoint/personen")
 def auswahl_suchen(request: Request, suche: str = ""):
     """Die Personenwahl hinter "Touchpoint" der Navigation, beim Tippen neu."""
-    if (umleitung := nur_htmx(request, "/?touchpoint=1")):
+    if (umleitung := nur_htmx(request, basispfad.zu("/?touchpoint=1"))):
         return umleitung
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
     suche = suche.strip()
@@ -122,7 +122,7 @@ def _kontext_zu(request: Request, kontakt) -> dict:
 def eintrag_zeigen(request: Request, kontakt_id: int):
     """Der Eintrag ohne Formular -- das Ziel von „Abbrechen“."""
     kontakt = _kontakt_oder_404(request, kontakt_id)
-    if (umleitung := nur_htmx(request, f"/?person={kontakt['person_id']}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={kontakt['person_id']}"))):
         return umleitung
     return antwort([_eintrag_teil(request, _kontext_zu(request, kontakt),
                                   "_kontakt_eintrag.html", kontakt)])
@@ -131,7 +131,7 @@ def eintrag_zeigen(request: Request, kontakt_id: int):
 @router.get("/kontakte/{kontakt_id}/bearbeiten")
 def eintrag_bearbeiten(request: Request, kontakt_id: int):
     kontakt = _kontakt_oder_404(request, kontakt_id)
-    if (umleitung := nur_htmx(request, f"/?person={kontakt['person_id']}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={kontakt['person_id']}"))):
         return umleitung
     werte = {"datum": kontakt["datum"], "art": kontakt["art"], "notiz": kontakt["notiz"] or ""}
     return antwort([_eintrag_teil(request, _kontext_zu(request, kontakt),

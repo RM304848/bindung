@@ -16,7 +16,7 @@
   {% set w = neu_werte or {"rolle": "partner"} %}
   <details class="hinzufuegen"{% if neu_offen %} open{% endif %}>
     <summary class="gf-knopf gf-knopf--zweit">Angehörigen hinzufügen</summary>
-    <form class="posten-formular" hx-post="/personen/{{ person.id }}/angehoerige" hx-target="#angehoerige" hx-swap="outerHTML">
+    <form class="posten-formular" hx-post="{{ B }}/personen/{{ person.id }}/angehoerige" hx-target="#angehoerige" hx-swap="outerHTML">
       <div class="felder">
         <div class="gf-feld">
           <label for="angehoeriger-neu-name">Name</label>
@@ -38,7 +38,7 @@
       {{ datumsfelder("angehoeriger-neu", w, monate, "Geburtstag (optional)") }}
       <div class="gf-feld">
         <label for="angehoeriger-neu-suche">In der App: Person suchen (optional)</label>
-        <input type="search" id="angehoeriger-neu-suche" name="suche" data-ohne-enter autocomplete="off" placeholder="Name der Person in Bindung" hx-get="/personen/{{ person.id }}/kandidaten?ziel=neu" hx-trigger="input changed delay:250ms" hx-target="#kandidaten-neu" hx-swap="outerHTML">
+        <input type="search" id="angehoeriger-neu-suche" name="suche" data-ohne-enter autocomplete="off" placeholder="Name der Person in Bindung" hx-get="{{ B }}/personen/{{ person.id }}/kandidaten?ziel=neu" hx-trigger="input changed delay:250ms" hx-target="#kandidaten-neu" hx-swap="outerHTML">
         <div id="kandidaten-neu" class="kandidaten"><p class="hilfe">Ist der Angehörige auch eine Person in der App, verknüpfst du ihn hier. Bei der anderen Person entsteht dann das Gegenstück.</p></div>
       </div>
       <div class="knopfreihe">

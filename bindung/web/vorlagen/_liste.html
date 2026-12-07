@@ -9,7 +9,7 @@
   {% include "_karten.html" %}
 
   <div class="werkzeuge">
-    <form class="suche" role="search" hx-get="/liste/suche" hx-trigger="input delay:300ms, submit" hx-target="#listenkoerper" hx-swap="outerHTML">
+    <form class="suche" role="search" hx-get="{{ B }}/liste/suche" hx-trigger="input delay:300ms, submit" hx-target="#listenkoerper" hx-swap="outerHTML">
       {% if ansicht.tag %}<input type="hidden" name="tag" value="{{ ansicht.tag }}">{% endif %}
       {% if ansicht.filter %}<input type="hidden" name="filter" value="{{ ansicht.filter }}">{% endif %}
       {% if ansicht.karte %}<input type="hidden" name="karte" value="{{ ansicht.karte }}">{% endif %}
@@ -23,7 +23,7 @@
   {% include "_listenkoerper.html" %}
 
   <div class="knopfreihe liste-anlegen">
-    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/personen/neu" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.person_neu") }}</button>
-    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.mehrere") }}</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="{{ B }}/personen/neu" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.person_neu") }}</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="{{ B }}/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.liste.mehrere") }}</button>
   </div>
 </section>

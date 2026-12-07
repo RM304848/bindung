@@ -22,7 +22,7 @@ import datetime as dt
 import sqlite3
 from dataclasses import dataclass
 
-from bindung import faelligkeit, kalender, stichtage
+from bindung import basispfad, faelligkeit, kalender, stichtage
 
 TITEL = "Bindung"
 #: Das Symbol der Meldung (der Service Worker zeigt es neben dem Text); liegt in `statisch/`.
@@ -63,8 +63,8 @@ class Tagesmeldung:
     @property
     def nutzlast(self) -> dict:
         """Was der Service Worker bekommt. `tag` laesst eine neue Meldung die alte ersetzen."""
-        return {"titel": self.titel, "text": self.text, "url": self.url, "tag": "tagesmeldung",
-                "icon": SYMBOL}
+        return {"titel": self.titel, "text": self.text, "url": basispfad.zu(self.url),
+                "tag": "tagesmeldung", "icon": basispfad.zu(SYMBOL)}
 
 
 # ------------------------------------------------------------------ Worte

@@ -2,7 +2,7 @@
 {% if s_passwort.moeglich %}
 <section id="einstellung-passwort" class="einstellung" aria-labelledby="einstellung-passwort-titel">
   <h2 id="einstellung-passwort-titel" class="einstellung-titel">Passwort ändern</h2>
-  <form class="formular" method="post" action="/einstellungen/passwort" hx-post="/einstellungen/passwort" hx-target="#einstellung-passwort" hx-swap="outerHTML">
+  <form class="formular" method="post" action="{{ B }}/einstellungen/passwort" hx-post="{{ B }}/einstellungen/passwort" hx-target="#einstellung-passwort" hx-swap="outerHTML">
     {% if s_passwort.meldung %}<p class="meldung meldung-fehler" role="alert">{{ s_passwort.meldung }}</p>{% endif %}
     <div class="gf-feld">
       <label for="passwort-aktuell">Aktuelles Passwort</label>

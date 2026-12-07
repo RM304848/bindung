@@ -4,7 +4,7 @@
   {% if person.archiviert_am %}
   <div class="hinweis">
     <p>Diese Person liegt im Archiv.</p>
-    <form hx-post="/personen/{{ person.id }}/wiederherstellen" hx-target="#personenseite" hx-swap="outerHTML">
+    <form hx-post="{{ B }}/personen/{{ person.id }}/wiederherstellen" hx-target="#personenseite" hx-swap="outerHTML">
       <button type="submit" class="gf-knopf gf-knopf--rand">Wiederherstellen</button>
     </form>
   </div>
@@ -17,7 +17,7 @@
     <summary class="gf-knopf gf-knopf--rand">Angaben bearbeiten</summary>
     <div class="bearbeiten-inhalt">
       {% include "_speicherstatus.html" %}
-      <form class="stamm" hx-post="/personen/{{ person.id }}" hx-trigger="change, submit" hx-swap="none" hx-sync="this:queue last">
+      <form class="stamm" hx-post="{{ B }}/personen/{{ person.id }}" hx-trigger="change, submit" hx-swap="none" hx-sync="this:queue last">
         <div class="felder">
           <div class="gf-feld feld-breit">
             <label for="name">Name</label>
@@ -36,7 +36,7 @@
 
       {% include "_personentags.html" %}
 
-      <form class="stamm" hx-post="/personen/{{ person.id }}" hx-trigger="change, submit" hx-swap="none" hx-sync="this:queue last">
+      <form class="stamm" hx-post="{{ B }}/personen/{{ person.id }}" hx-trigger="change, submit" hx-swap="none" hx-sync="this:queue last">
         <div class="felder">
           <div class="gf-feld">
             <label for="telefon">Telefon</label>
@@ -72,7 +72,7 @@
       </form>
 
       {% if not person.archiviert_am %}
-      <form class="person-fuss" hx-post="/personen/{{ person.id }}/archivieren" hx-target="#personenseite" hx-swap="outerHTML">
+      <form class="person-fuss" hx-post="{{ B }}/personen/{{ person.id }}/archivieren" hx-target="#personenseite" hx-swap="outerHTML">
         <button type="submit" class="gf-knopf gf-knopf--rand">Archivieren</button>
       </form>
       {% endif %}
@@ -81,7 +81,7 @@
 
   {% if not person.archiviert_am %}
   <div class="kontakt-aktion">
-    <button type="button" class="gf-knopf gf-knopf--haupt gf-knopf--voll" hx-get="/personen/{{ person.id }}/kontakt/neu" hx-target="#personenseite" hx-swap="outerHTML">Touchpoint eintragen</button>
+    <button type="button" class="gf-knopf gf-knopf--haupt gf-knopf--voll" hx-get="{{ B }}/personen/{{ person.id }}/kontakt/neu" hx-target="#personenseite" hx-swap="outerHTML">Touchpoint eintragen</button>
   </div>
   {% endif %}
   {% if gespeichert %}<p class="bestaetigung" role="status">Touchpoint gespeichert.</p>{% endif %}

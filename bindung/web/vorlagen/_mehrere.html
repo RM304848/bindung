@@ -1,5 +1,5 @@
 {% from "_makros.html" import tagwahl %}
-<form class="blatt" hx-post="/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">
+<form class="blatt" hx-post="{{ B }}/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">
   <header class="kopfleiste">
     <h2 class="blatt-titel">Mehrere hinzufügen</h2>
   </header>
@@ -31,6 +31,6 @@
   </fieldset>
   <div class="knopfreihe">
     <button type="submit" class="gf-knopf gf-knopf--haupt">Alle anlegen</button>
-    <button type="button" class="gf-knopf gf-knopf--rand" data-zeige="liste" hx-get="/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">Abbrechen</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" data-zeige="liste" hx-get="{{ B }}/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">Abbrechen</button>
   </div>
 </form>

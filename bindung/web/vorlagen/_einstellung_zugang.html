@@ -5,7 +5,7 @@
   {% if s_zugang.modus == "pocket-id" %}
   <p class="hilfe">Die Anmeldung läuft über Pocket ID. Das stellt der Server ein, nicht diese Seite.</p>
   {% else %}
-  <form class="formular" method="post" action="/einstellungen/zugang/modus" hx-post="/einstellungen/zugang/modus" hx-target="#einstellung-zugang" hx-swap="outerHTML">
+  <form class="formular" method="post" action="{{ B }}/einstellungen/zugang/modus" hx-post="{{ B }}/einstellungen/zugang/modus" hx-target="#einstellung-zugang" hx-swap="outerHTML">
     {% if s_zugang.meldung %}<p class="meldung meldung-fehler" role="alert">{{ s_zugang.meldung }}</p>{% endif %}
     <fieldset class="gruppe">
       <legend>Wie meldet man sich an?</legend>

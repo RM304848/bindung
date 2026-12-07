@@ -1,7 +1,7 @@
 {# Ein Stichtag zum Bearbeiten, an Ort und Stelle. #}
 {% from "_makros.html" import datumsfelder %}
 <li class="posten posten-bearbeiten" id="stichtag-{{ s.id }}">
-  <form class="posten-formular" hx-post="/stichtage/{{ s.id }}" hx-target="#stichtage" hx-swap="outerHTML">
+  <form class="posten-formular" hx-post="{{ B }}/stichtage/{{ s.id }}" hx-target="#stichtage" hx-swap="outerHTML">
     {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
     <fieldset class="gruppe">
       <legend>Art</legend>
@@ -22,7 +22,7 @@
     </div>
     <div class="knopfreihe">
       <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
-      <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/stichtage/{{ s.id }}" hx-target="#stichtag-{{ s.id }}" hx-swap="outerHTML">Abbrechen</button>
+      <button type="button" class="gf-knopf gf-knopf--rand" hx-get="{{ B }}/stichtage/{{ s.id }}" hx-target="#stichtag-{{ s.id }}" hx-swap="outerHTML">Abbrechen</button>
     </div>
   </form>
 </li>

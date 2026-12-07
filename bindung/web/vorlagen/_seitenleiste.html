@@ -22,7 +22,7 @@
 
   <details class="tag-neu">
     <summary class="gf-knopf gf-knopf--zweit">{{ t("bindung.liste.tag_neu") }}</summary>
-    <form class="tag-neu-formular" hx-post="/tags" hx-swap="none">
+    <form class="tag-neu-formular" hx-post="{{ B }}/tags" hx-swap="none">
       <div class="gf-feld">
         <label for="tag-name">{{ t("bindung.liste.tag_name") }}</label>
         <input type="text" id="tag-name" name="name" maxlength="60" autocomplete="off" required>

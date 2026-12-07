@@ -7,7 +7,7 @@
   <div class="knopfreihe">
     <button type="button" class="gf-knopf gf-knopf--haupt" data-push-aktivieren hidden>In diesem Browser aktivieren</button>
     <button type="button" class="gf-knopf gf-knopf--rand" data-push-deaktivieren hidden>Deaktivieren</button>
-    <form method="post" action="/push/test" hx-post="/push/test" hx-target="#einstellung-benachrichtigungen" hx-swap="outerHTML">
+    <form method="post" action="{{ B }}/push/test" hx-post="{{ B }}/push/test" hx-target="#einstellung-benachrichtigungen" hx-swap="outerHTML">
       <button type="submit" class="gf-knopf gf-knopf--rand"{% if not s_benachrichtigungen.anzahl %} disabled{% endif %}>Testmeldung senden</button>
     </form>
   </div>

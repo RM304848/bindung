@@ -8,7 +8,7 @@
   {% if error %}
   <p class="meldung meldung-fehler" role="alert">{{ error }}</p>
   {% endif %}
-  <form method="post" action="/einrichten" class="formular">
+  <form method="post" action="{{ B }}/einrichten" class="formular">
     <fieldset class="gruppe">
       <legend>Anmeldung</legend>
       <label class="option"><input type="radio" name="mode" value="none" checked>

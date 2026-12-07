@@ -3,6 +3,9 @@
 (function () {
   "use strict";
 
+  // Der Basispfad hinter dem oeffentlichen Host (leer am eigenen Rechner): die Seite sagt ihn.
+  var B = (document.querySelector('meta[name="gefuehl-base"]') || {}).content || "";
+
   function zeigen(spalte) {
     var app = document.getElementById("app");
     if (app) { app.dataset.ansicht = spalte; }
@@ -19,7 +22,7 @@
   // hoert auf, und die Seite sagt, dass es vorbei ist, statt eine tote Liste stehen zu lassen.
   document.addEventListener("click", function (ereignis) {
     if (!ereignis.target.closest("[data-beenden]")) { return; }
-    fetch("/api/beenden", { method: "POST" }).catch(function () { /* der Server ist schon weg */ })
+    fetch(B + "/api/beenden", { method: "POST" }).catch(function () { /* der Server ist schon weg */ })
       .then(function () {
         var haupt = document.createElement("main");
         haupt.className = "anmeldung";
@@ -99,7 +102,7 @@
     if (spalte === "person" && links && links.classList.contains("gf-start-oben")) {
       var zurueck = document.createElement("a");
       zurueck.className = "gf-rund gf-zurueck";
-      zurueck.setAttribute("href", "/");
+      zurueck.setAttribute("href", B + "/");
       zurueck.setAttribute("aria-label", START.getAttribute("data-zurueck") || "Zurück");
       zurueck.innerHTML = '<svg class="gf-symbol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-zurueck"/></svg>';
       links.replaceWith(zurueck);
@@ -123,7 +126,7 @@
   }
   document.addEventListener("click", function (ereignis) {
     if (ereignis.metaKey || ereignis.ctrlKey || ereignis.shiftKey) { return; }
-    if (!ereignis.target.closest('a[href="/?touchpoint=1"]')) { return; }
+    if (!ereignis.target.closest('a[href="' + B + '/?touchpoint=1"]')) { return; }
     var knopf = offenePersonKnopf();
     if (knopf) { ereignis.preventDefault(); knopf.click(); }
   });
@@ -140,7 +143,7 @@
       return;
     }
     if (ereignis.key === "n") { ziel = document.querySelector(".liste-anlegen button"); }
-    if (ereignis.key === "t") { ziel = offenePersonKnopf() || document.querySelector('.gf-nav-link[href="/?touchpoint=1"]'); }
+    if (ereignis.key === "t") { ziel = offenePersonKnopf() || document.querySelector('.gf-nav-link[href="' + B + '/?touchpoint=1"]'); }
     if (ziel && ziel.offsetParent) { ereignis.preventDefault(); ziel.click(); }
   });
 
@@ -294,7 +297,7 @@
   }
 
   function worker() {
-    return navigator.serviceWorker.register("/sw.js").then(function () {
+    return navigator.serviceWorker.register(B + "/sw.js").then(function () {
       return navigator.serviceWorker.ready;
     });
   }
@@ -302,14 +305,14 @@
   // Bei jedem Besuch, nicht erst beim Einschalten der Mitteilungen: so zeigt auch ein
   // Telefon ohne Push "nicht erreichbar" statt der Fehlerseite des Browsers. Nur ueber
   // HTTPS oder auf diesem Rechner; sonst gibt es `serviceWorker` nicht.
-  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function () {}); }
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register(B + "/sw.js").catch(function () {}); }
 
   // Eins von: nicht_unterstuetzt, verweigert, offen, ohne_abo, aktiv.
   function pushZustand() {
     if (!pushMoeglich) { return Promise.resolve("nicht_unterstuetzt"); }
     if (Notification.permission === "denied") { return Promise.resolve("verweigert"); }
     if (Notification.permission === "default") { return Promise.resolve("offen"); }
-    return navigator.serviceWorker.getRegistration("/").then(function (anmeldung) {
+    return navigator.serviceWorker.getRegistration(B + "/").then(function (anmeldung) {
       return anmeldung ? anmeldung.pushManager.getSubscription() : null;
     }).then(function (abo) { return abo ? "aktiv" : "ohne_abo"; }, function () { return "ohne_abo"; });
   }
@@ -331,11 +334,11 @@
       if (erlaubnis !== "granted") { throw new Error("Mitteilungen sind nicht erlaubt."); }
       return worker();
     }).then(function (anmeldung) {
-      return fetch("/push/schluessel", { credentials: "same-origin" })
+      return fetch(B + "/push/schluessel", { credentials: "same-origin" })
         .then(function (antwort) { return antwort.json(); })
         .then(function (daten) { return abonnieren(anmeldung, daten.schluessel); });
     }).then(function (abo) {
-      return jsonSenden("/push/abo", "POST", abo.toJSON()).then(function (antwort) {
+      return jsonSenden(B + "/push/abo", "POST", abo.toJSON()).then(function (antwort) {
         if (!antwort.ok) {
           return abo.unsubscribe().then(function () { throw new Error("Der Server hat die Anmeldung abgelehnt."); });
         }
@@ -345,11 +348,11 @@
   }
 
   function pushDeaktivieren() {
-    return navigator.serviceWorker.getRegistration("/").then(function (anmeldung) {
+    return navigator.serviceWorker.getRegistration(B + "/").then(function (anmeldung) {
       return anmeldung ? anmeldung.pushManager.getSubscription() : null;
     }).then(function (abo) {
       if (!abo) { return null; }
-      return jsonSenden("/push/abo", "DELETE", { endpoint: abo.endpoint }).then(function () {
+      return jsonSenden(B + "/push/abo", "DELETE", { endpoint: abo.endpoint }).then(function () {
         return abo.unsubscribe();
       });
     });
@@ -360,11 +363,11 @@
   function pushAbgleichen() {
     var heute = new Date().toISOString().slice(0, 10);
     try { if (window.localStorage.getItem("bindungPushAbgleich") === heute) { return; } } catch (fehler) { /* egal */ }
-    navigator.serviceWorker.getRegistration("/").then(function (anmeldung) {
+    navigator.serviceWorker.getRegistration(B + "/").then(function (anmeldung) {
       return anmeldung ? anmeldung.pushManager.getSubscription() : null;
     }).then(function (abo) {
       if (!abo) { return null; }
-      return jsonSenden("/push/abo", "POST", abo.toJSON()).then(function (antwort) {
+      return jsonSenden(B + "/push/abo", "POST", abo.toJSON()).then(function (antwort) {
         if (antwort.ok) {
           try { window.localStorage.setItem("bindungPushAbgleich", heute); } catch (fehler) { /* egal */ }
         }
@@ -414,7 +417,7 @@
 
   function pushAbschnittNeu() {
     if (window.htmx && document.getElementById("einstellung-benachrichtigungen")) {
-      window.htmx.ajax("GET", "/einstellungen/benachrichtigungen",
+      window.htmx.ajax("GET", B + "/einstellungen/benachrichtigungen",
         { target: "#einstellung-benachrichtigungen", swap: "outerHTML" });
     }
   }

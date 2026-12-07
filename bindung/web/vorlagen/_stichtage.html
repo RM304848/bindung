@@ -16,7 +16,7 @@
   {% set w = neu_werte or {"art": "geburtstag"} %}
   <details class="hinzufuegen"{% if neu_offen %} open{% endif %}>
     <summary class="gf-knopf gf-knopf--zweit">Stichtag hinzufügen</summary>
-    <form class="posten-formular" hx-post="/personen/{{ person.id }}/stichtage" hx-target="#stichtage" hx-swap="outerHTML">
+    <form class="posten-formular" hx-post="{{ B }}/personen/{{ person.id }}/stichtage" hx-target="#stichtage" hx-swap="outerHTML">
       <fieldset class="gruppe">
         <legend>Art</legend>
         <div class="segmente">

@@ -20,7 +20,7 @@ from pathlib import Path
 from fastapi import HTTPException, Request
 from gefuehl import Gefuehl, Section, Texte
 
-from bindung import angehoerige, faelligkeit, stichtage
+from bindung import angehoerige, basispfad, faelligkeit, stichtage
 
 PAKET = Path(__file__).resolve().parent
 VORLAGEN = PAKET / "vorlagen"
@@ -107,15 +107,20 @@ def _vor_datum(wert: str | dt.date, heute: dt.date) -> str:
 
 
 
-@cache
 def gefuehl_fuer(hosted: bool) -> Gefuehl:
+    """Die Shell fuer den aktuellen Basispfad (`BINDUNG_BASE_PATH`), je eine je Kombination."""
+    return _gefuehl(hosted, basispfad.basis())
+
+
+@cache
+def _gefuehl(hosted: bool, base: str) -> Gefuehl:
     """Die Verbindung zu gefuehl: Shell, Bausteine, Manifest. `hosted` ist wahr hinter Pocket ID.
 
     Zwei Faelle gibt es (auf dem Heimserver und auf dem eigenen Computer), je einen Mal gebaut.
     Die Wahl von Dunkel, Hell oder System liegt in gefuehls Cookie, nicht in Bindungs Datenbank.
     """
     g = Gefuehl(
-        app="bindung", name="Bindung", hosted=hosted,
+        app="bindung", name="Bindung", hosted=hosted, base=base,
         sections=[Section(k, bereich_text(k), url, symbol) for k, url, symbol in BEREICHE],
         icons=[
             {"src": statisch("symbol-192.png"), "sizes": "192x192", "type": "image/png",
@@ -131,6 +136,7 @@ def gefuehl_fuer(hosted: bool) -> Gefuehl:
         description="Den Kontakt zu den Menschen halten, die einem wichtig sind.",
         templates_dir=VORLAGEN, texte=TEXTE)
     _tauschen(g.env)
+    g.env.globals["statisch"] = lambda name: basispfad.zu(statisch(name))
     g.env.globals["gf_css"] = g.css_url   # die Seiten vor der Anmeldung binden es selbst ein
     return g
 

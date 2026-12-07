@@ -212,7 +212,9 @@ def test_every_textarea_carries_the_hook(regel, vorlage):
 def test_file_contains_what_the_convention_requires(regel):
     p = regel["pruefung"]
     for datei in p.get("dateien") or [p["datei"]]:
-        text = (WURZEL / datei).read_text(encoding="utf-8")
+        # Der Basispfad ({{ B }}) gehoert zur Adresse, nicht zur Gestaltung: er wird fuer
+        # die Regel weggelassen.
+        text = (WURZEL / datei).read_text(encoding="utf-8").replace("{{ B }}", "")
         fehlt = [m for m in p["muster"] if not re.search(m, text)]
         assert not fehlt, f"{regel['id']}: {datei} fehlt: {fehlt}"
 

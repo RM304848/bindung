@@ -7,7 +7,7 @@
   </div>
   {% if k.notiz %}<p class="verlauf-notiz">{{ k.notiz }}</p>{% endif %}
   <div class="verlauf-aktionen">
-    <button type="button" class="gf-knopf gf-knopf--zweit" hx-get="/kontakte/{{ k.id }}/bearbeiten" hx-target="#kontakt-{{ k.id }}" hx-swap="outerHTML">Bearbeiten</button>
-    <button type="button" class="gf-knopf gf-knopf--zweit knopf-gefahr" hx-post="/kontakte/{{ k.id }}/loeschen" hx-target="#verlauf" hx-swap="outerHTML" hx-confirm="Den Touchpoint vom {{ k.datum|datum_de }} löschen?">Löschen</button>
+    <button type="button" class="gf-knopf gf-knopf--zweit" hx-get="{{ B }}/kontakte/{{ k.id }}/bearbeiten" hx-target="#kontakt-{{ k.id }}" hx-swap="outerHTML">Bearbeiten</button>
+    <button type="button" class="gf-knopf gf-knopf--zweit knopf-gefahr" hx-post="{{ B }}/kontakte/{{ k.id }}/loeschen" hx-target="#verlauf" hx-swap="outerHTML" hx-confirm="Den Touchpoint vom {{ k.datum|datum_de }} löschen?">Löschen</button>
   </div>
 </li>

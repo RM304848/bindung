@@ -1,6 +1,6 @@
 {# Ein Touchpoint zum Bearbeiten, an Ort und Stelle. Eine Schätzung hat nur ein Datum. #}
 <li class="verlauf-eintrag verlauf-bearbeiten" id="kontakt-{{ k.id }}">
-  <form class="verlauf-formular" hx-post="/kontakte/{{ k.id }}" hx-target="#verlauf" hx-swap="outerHTML">
+  <form class="verlauf-formular" hx-post="{{ B }}/kontakte/{{ k.id }}" hx-target="#verlauf" hx-swap="outerHTML">
     {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
     <div class="felder">
       <div class="gf-feld">
@@ -24,7 +24,7 @@
     </div>
     <div class="knopfreihe">
       <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
-      <button type="button" class="gf-knopf gf-knopf--rand" hx-get="/kontakte/{{ k.id }}" hx-target="#kontakt-{{ k.id }}" hx-swap="outerHTML">Abbrechen</button>
+      <button type="button" class="gf-knopf gf-knopf--rand" hx-get="{{ B }}/kontakte/{{ k.id }}" hx-target="#kontakt-{{ k.id }}" hx-swap="outerHTML">Abbrechen</button>
     </div>
   </form>
 </li>

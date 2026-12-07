@@ -1,7 +1,7 @@
 {# Einstellungen: Sprache des Diktats (WP6 liest sie). #}
 <section id="einstellung-diktat" class="einstellung" aria-labelledby="einstellung-diktat-titel">
   <h2 id="einstellung-diktat-titel" class="einstellung-titel">Diktat</h2>
-  <form class="formular" method="post" action="/einstellungen/diktat" hx-post="/einstellungen/diktat" hx-target="#einstellung-diktat" hx-swap="outerHTML">
+  <form class="formular" method="post" action="{{ B }}/einstellungen/diktat" hx-post="{{ B }}/einstellungen/diktat" hx-target="#einstellung-diktat" hx-swap="outerHTML">
     {% if s_diktat.meldung %}<p class="meldung meldung-fehler" role="alert">{{ s_diktat.meldung }}</p>{% endif %}
     <div class="gf-feld">
       <label for="diktat-sprache">Sprache</label>

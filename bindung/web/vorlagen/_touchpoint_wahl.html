@@ -3,7 +3,7 @@
   <header>
     <h2 class="blatt-titel">{{ t("bindung.touchpoint.titel") }}</h2>
   </header>
-  <form class="suche" role="search" hx-get="/touchpoint/personen" hx-trigger="input delay:300ms, submit" hx-target="#touchpoint-personen" hx-swap="outerHTML">
+  <form class="suche" role="search" hx-get="{{ B }}/touchpoint/personen" hx-trigger="input delay:300ms, submit" hx-target="#touchpoint-personen" hx-swap="outerHTML">
     <div class="gf-feld">
       <label for="touchpoint-suche">{{ t("bindung.touchpoint.mit_wem") }}</label>
       <input type="search" id="touchpoint-suche" name="suche" placeholder="{{ t('bindung.liste.suchen') }}" autocomplete="off" autofocus>
@@ -11,6 +11,6 @@
   </form>
   {% include "_touchpoint_personen.html" %}
   <div class="knopfreihe">
-    <button type="button" class="gf-knopf gf-knopf--rand" data-zeige="liste" hx-get="/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.touchpoint.abbrechen") }}</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" data-zeige="liste" hx-get="{{ B }}/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">{{ t("bindung.touchpoint.abbrechen") }}</button>
   </div>
 </div>

@@ -17,7 +17,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from bindung import angehoerige, personen, stichtage
+from bindung import angehoerige, basispfad, personen, stichtage
 from bindung.web import basis
 from bindung.web.ansicht import (
     aktualisierung,
@@ -104,7 +104,7 @@ def kandidaten(request: Request, person_id: int, ziel: str = "neu", suche: str =
     person_oder_404(request, person_id)
     if not _ZIEL.match(ziel):
         raise HTTPException(404)
-    if (umleitung := nur_htmx(request, f"/?person={person_id}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={person_id}"))):
         return umleitung
     treffer, mehr = angehoerige.verknuepfbare(
         basis.con(request), basis.nutzer(request)["id"], person_id, suche)
@@ -141,7 +141,7 @@ def angehoeriger_anlegen(request: Request, person_id: int,
 def eintrag_zeigen(request: Request, angehoeriger_id: int):
     """Der Eintrag ohne Formular -- das Ziel von „Abbrechen“."""
     zeile = _eintrag_oder_404(request, angehoeriger_id)
-    if (umleitung := nur_htmx(request, f"/?person={zeile['person_id']}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={zeile['person_id']}"))):
         return umleitung
     return _eintrag_antwort(request, zeile, "_angehoeriger.html")
 
@@ -149,7 +149,7 @@ def eintrag_zeigen(request: Request, angehoeriger_id: int):
 @router.get("/angehoerige/{angehoeriger_id}/bearbeiten")
 def eintrag_bearbeiten(request: Request, angehoeriger_id: int):
     zeile = _eintrag_oder_404(request, angehoeriger_id)
-    if (umleitung := nur_htmx(request, f"/?person={zeile['person_id']}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={zeile['person_id']}"))):
         return umleitung
     return _eintrag_antwort(request, zeile, "_angehoeriger_form.html",
                             werte=werte_aus_eintrag(zeile))

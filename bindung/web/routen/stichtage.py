@@ -15,7 +15,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from bindung import personen, stichtage
+from bindung import basispfad, personen, stichtage
 from bindung.web import basis
 from bindung.web.ansicht import (
     aktualisierung,
@@ -100,7 +100,7 @@ def stichtag_anlegen(request: Request, person_id: int, formular: dict = Depends(
 def eintrag_zeigen(request: Request, stichtag_id: int):
     """Der Eintrag ohne Formular -- das Ziel von „Abbrechen“."""
     zeile = _stichtag_oder_404(request, stichtag_id)
-    if (umleitung := nur_htmx(request, f"/?person={zeile['person_id']}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={zeile['person_id']}"))):
         return umleitung
     return _eintrag_antwort(request, zeile, "_stichtag.html")
 
@@ -108,7 +108,7 @@ def eintrag_zeigen(request: Request, stichtag_id: int):
 @router.get("/stichtage/{stichtag_id}/bearbeiten")
 def eintrag_bearbeiten(request: Request, stichtag_id: int):
     zeile = _stichtag_oder_404(request, stichtag_id)
-    if (umleitung := nur_htmx(request, f"/?person={zeile['person_id']}")):
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={zeile['person_id']}"))):
         return umleitung
     if zeile["angehoeriger_id"] is not None:
         # Der Geburtstag eines Angehoerigen wird dort bearbeitet.

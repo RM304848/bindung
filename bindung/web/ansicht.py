@@ -25,7 +25,16 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from bindung import angehoerige, faelligkeit, kontakte, personen, push, stichtage, tagesmeldung
+from bindung import (
+    angehoerige,
+    basispfad,
+    faelligkeit,
+    kontakte,
+    personen,
+    push,
+    stichtage,
+    tagesmeldung,
+)
 from bindung.web import basis
 
 _FILTER = (personen.FILTER_OHNE_KONTAKT, personen.FILTER_ARCHIV)
@@ -75,7 +84,8 @@ class Ansicht:
         parameter = [(name, wert) for name, wert in (
             ("tag", self.tag), ("filter", self.filter), ("karte", self.karte),
             ("suche", self.suche), ("person", self.person)) if wert not in (None, "")]
-        return f"{pfad}?{urlencode(parameter)}" if parameter else pfad
+        adresse = f"{pfad}?{urlencode(parameter)}" if parameter else pfad
+        return basispfad.zu(adresse)
 
     @property
     def spalte(self) -> str:

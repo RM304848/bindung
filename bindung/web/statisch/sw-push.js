@@ -10,7 +10,7 @@ self.addEventListener("push", function (ereignis) {
   try { daten = ereignis.data ? ereignis.data.json() : {}; } catch (fehler) { /* kein JSON */ }
   var optionen = {
     body: daten.text || "",
-    data: { url: daten.url || "/" },
+    data: { url: daten.url || self.registration.scope },
     // Gleiche Kennung: eine neue Tagesmeldung ersetzt die alte, statt sich zu stapeln.
     tag: daten.tag || "tagesmeldung",
     renotify: true
@@ -22,8 +22,9 @@ self.addEventListener("push", function (ereignis) {
 
 self.addEventListener("notificationclick", function (ereignis) {
   ereignis.notification.close();
-  var ziel = new URL((ereignis.notification.data && ereignis.notification.data.url) || "/",
-                     self.location.origin).href;
+  // Ohne Adresse: die Startseite der App, unter dem Basispfad (der Umfang des Workers).
+  var ziel = new URL((ereignis.notification.data && ereignis.notification.data.url)
+                     || self.registration.scope, self.location.origin).href;
   ereignis.waitUntil((async function () {
     var fenster = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (var i = 0; i < fenster.length; i += 1) {

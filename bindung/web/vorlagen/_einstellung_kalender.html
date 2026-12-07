@@ -19,8 +19,8 @@
   </div>
   <p class="hilfe">Wer die Adresse kennt, sieht deine Stichtage und wen du anrufen willst. Gib sie nicht weiter.</p>
   <div class="knopfreihe">
-    <a class="gf-knopf gf-knopf--rand" href="/kalender/herunterladen" download="bindung.ics">Herunterladen</a>
-    <form method="post" action="/einstellungen/kalender/neu" hx-post="/einstellungen/kalender/neu" hx-target="#einstellung-kalender" hx-swap="outerHTML" hx-confirm="Die bisherige Kalenderadresse funktioniert danach nicht mehr. Du musst die neue in jeden Kalender eintragen, der sie abonniert hat. Neu erzeugen?">
+    <a class="gf-knopf gf-knopf--rand" href="{{ B }}/kalender/herunterladen" download="bindung.ics">Herunterladen</a>
+    <form method="post" action="{{ B }}/einstellungen/kalender/neu" hx-post="{{ B }}/einstellungen/kalender/neu" hx-target="#einstellung-kalender" hx-swap="outerHTML" hx-confirm="Die bisherige Kalenderadresse funktioniert danach nicht mehr. Du musst die neue in jeden Kalender eintragen, der sie abonniert hat. Neu erzeugen?">
       <button type="submit" class="gf-knopf gf-knopf--rand knopf-gefahr">Adresse neu erzeugen</button>
     </form>
   </div>

@@ -17,7 +17,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from gefuehl import pwa
 from gefuehl.shell import OFFLINE_URL
 
-from bindung import personen, push, tagesmeldung
+from bindung import basispfad, personen, push, tagesmeldung
 from bindung.personen import EingabeFehler
 from bindung.web import basis
 from bindung.web.routen.einstellungen import abschnitt_antwort
@@ -116,4 +116,4 @@ def hinweis_wegklicken(request: Request):
     tagesmeldung.hinweis_wegklicken(con, nutzer_id, personen.heute(con, nutzer_id))
     if request.headers.get("hx-request"):
         return HTMLResponse("")   # der Streifen wird durch nichts ersetzt
-    return RedirectResponse("/", status_code=303)
+    return RedirectResponse(basispfad.zu("/"), status_code=303)

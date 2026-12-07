@@ -4,11 +4,11 @@
   <h3 class="zwischentitel">Tags</h3>
   {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
   {% if tags %}
-  <form hx-post="/personen/{{ person.id }}/tags" hx-trigger="change" hx-target="#personentags" hx-swap="outerHTML" hx-sync="this:queue last">
+  <form hx-post="{{ B }}/personen/{{ person.id }}/tags" hx-trigger="change" hx-target="#personentags" hx-swap="outerHTML" hx-sync="this:queue last">
     {{ tagwahl(tags, gewaehlt) }}
   </form>
   {% endif %}
-  <form class="tag-neu-zeile" hx-post="/personen/{{ person.id }}/tags/neu" hx-target="#personentags" hx-swap="outerHTML">
+  <form class="tag-neu-zeile" hx-post="{{ B }}/personen/{{ person.id }}/tags/neu" hx-target="#personentags" hx-swap="outerHTML">
     <div class="gf-feld">
       <label for="person-neuer-tag">Neuer Tag</label>
       <input type="text" id="person-neuer-tag" name="neuer_tag" maxlength="60" autocomplete="off" required>

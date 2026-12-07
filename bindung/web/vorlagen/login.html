@@ -8,7 +8,7 @@
   {% if error %}
   <p class="meldung meldung-fehler" role="alert">{{ error }}</p>
   {% endif %}
-  <form method="post" action="/anmeldung{% if next %}?next={{ next | urlencode }}{% endif %}" class="formular">
+  <form method="post" action="{{ B }}/anmeldung{% if next %}?next={{ next | urlencode }}{% endif %}" class="formular">
     <div class="gf-feld">
       <label for="name">Name</label>
       <input type="text" id="name" name="name" autocomplete="username" autocapitalize="none" autofocus required>

@@ -11,7 +11,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 
-from bindung import personen
+from bindung import basispfad, personen
 from bindung.web import basis
 from bindung.web.ansicht import (
     Ansicht,
@@ -110,7 +110,7 @@ def start(request: Request, neu: str = "", mehrere: str = "", touchpoint: str = 
 @router.get("/liste")
 def liste_oeffnen(request: Request):
     """Ein Eintrag der Seitenleiste: neue Liste, keine Person offen."""
-    if (umleitung := nur_htmx(request, "/")):
+    if (umleitung := nur_htmx(request, basispfad.zu("/"))):
         return umleitung
     ansicht = gepruefte_ansicht(request, Ansicht.aus_parametern(request.query_params),
                                  streng=True).mit(person=None)
@@ -124,7 +124,7 @@ def liste_oeffnen(request: Request):
 @router.get("/liste/suche")
 def liste_suchen(request: Request):
     """Die Suche tippt: nur die Personen der Liste werden getauscht."""
-    if (umleitung := nur_htmx(request, "/")):
+    if (umleitung := nur_htmx(request, basispfad.zu("/"))):
         return umleitung
     ansicht = gepruefte_ansicht(request, Ansicht.aus_parametern(request.query_params),
                                 streng=True)
@@ -140,7 +140,7 @@ def liste_suchen(request: Request):
 
 @router.get("/personen/leer")
 def person_abwaehlen(request: Request):
-    if (umleitung := nur_htmx(request, "/")):
+    if (umleitung := nur_htmx(request, basispfad.zu("/"))):
         return umleitung
     ansicht = aktuelle_ansicht(request).mit(person=None)
     kontext = kontext_bauen(request, ansicht)
@@ -151,7 +151,7 @@ def person_abwaehlen(request: Request):
 @router.get("/personen/neu")
 def person_formular(request: Request, name: str = ""):
     """„Person hinzufügen“; `name` belegt das Namensfeld vor (Knopf der leeren Suche)."""
-    if (umleitung := nur_htmx(request, "/")):
+    if (umleitung := nur_htmx(request, basispfad.zu("/"))):
         return umleitung
     ansicht = aktuelle_ansicht(request)
     kontext = kontext_bauen(request, ansicht)
@@ -163,7 +163,7 @@ def person_formular(request: Request, name: str = ""):
 
 @router.get("/personen/mehrere")
 def mehrere_formular(request: Request):
-    if (umleitung := nur_htmx(request, "/")):
+    if (umleitung := nur_htmx(request, basispfad.zu("/"))):
         return umleitung
     ansicht = aktuelle_ansicht(request)
     kontext = kontext_bauen(request, ansicht)
@@ -354,7 +354,7 @@ def tag_loeschen(request: Request, tag_id: int):
     """Loescht den Tag; die Personen bleiben. Danach zeigt die Seite wieder „Alle“."""
     _tag_oder_404(request, tag_id)
     personen.tag_loeschen(basis.con(request), basis.nutzer(request)["id"], tag_id)
-    return Response(status_code=204, headers={"HX-Redirect": "/"})
+    return Response(status_code=204, headers={"HX-Redirect": basispfad.zu("/")})
 
 
 def _tags_geaendert(request: Request, *, titel_tauschen: bool = False) -> HTMLResponse:
