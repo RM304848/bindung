@@ -104,7 +104,8 @@ def service_worker(request: Request):
     Aus dem Wurzelpfad, sonst deckt der Worker nur `/statisch/` ab; nie aus dem Cache.
     """
     g = basis.gefuehl(request)
-    js = pwa.service_worker(app=g.app, pages=g.cache_pages, offline_url=OFFLINE_URL)
+    js = pwa.service_worker(app=g.app, pages=g.cache_pages,
+                            offline_url=basispfad.zu(OFFLINE_URL))
     js += "\n" + PUSH_TEIL.read_text(encoding="utf-8")
     return Response(js, media_type="text/javascript",
                     headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})

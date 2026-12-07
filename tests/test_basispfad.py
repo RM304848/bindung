@@ -73,3 +73,35 @@ def test_push_nachricht_traegt_pfad_und_symbol(unter_pfad):
     nutzlast = meldung.nutzlast
     assert nutzlast["url"] == "/bindung/"
     assert nutzlast["icon"] == "/bindung/statisch/symbol-192.png"
+
+
+def _konfig(text):
+    import json
+    import re
+
+    return json.loads(re.search(r"var KONFIG = (\{.*?\});", text).group(1))
+
+
+def test_der_worker_cached_seite_und_offline_tragen_den_pfad(unter_pfad, client):
+    """Hinter dem Host: Vorcache und Ausweichseite sind die Adressen unter dem Pfad,
+    sonst liefert der Worker beim Ausfall die Seite unter einer falschen Adresse."""
+    konfig = _konfig(client.get("/sw.js").text)
+    assert konfig["offline"] == "/bindung/gefuehl/offline"
+    assert konfig["pages"][0] == "/bindung/gefuehl/offline"
+    assert all(p.startswith("/bindung/") for p in konfig["pages"])
+    # Die Adressen tragen den Pfad; der Server selbst sieht sie ohne ihn (der Proxy entfernt ihn).
+    for pfad in konfig["pages"]:
+        assert client.get(pfad.removeprefix("/bindung")).status_code == 200
+
+
+def test_der_worker_ohne_pfad_bleibt_unveraendert(monkeypatch, client):
+    monkeypatch.delenv("BINDUNG_BASE_PATH", raising=False)
+    from gefuehl import pwa
+
+    text = client.get("/sw.js").text
+    konfig = _konfig(text)
+    assert konfig["offline"] == "/gefuehl/offline"
+    assert all(p.startswith("/gefuehl/") for p in konfig["pages"])
+    gefuehl_seite = client.app.state.gefuehl.cache_pages
+    assert text.startswith(pwa.service_worker(app="bindung", pages=gefuehl_seite,
+                                              offline_url="/gefuehl/offline"))
