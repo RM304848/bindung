@@ -1,4 +1,4 @@
-"""Die Einstellungen: Passwort, Erinnern, Kalender, Diktat (PLAN.md, Abschnitt 4).
+"""Die Einstellungen: Passwort, Erinnern, Kalender (PLAN.md, Abschnitt 4).
 
 Die Uhr steht auf Mittwoch, 11. November 2026 (Berlin: 13:00).
 """
@@ -54,7 +54,7 @@ def test_page_needs_login(client):
 
 
 @pytest.mark.parametrize("pfad", ["/einstellungen/passwort", "/einstellungen/erinnern",
-                                  "/einstellungen/diktat", "/einstellungen/kalender/neu"])
+                                  "/einstellungen/kalender/neu"])
 def test_every_save_needs_login(client, pfad):
     antwort = client.post(pfad, data={})
     assert antwort.status_code == 303 and antwort.headers["location"].startswith("/anmeldung")
@@ -65,7 +65,7 @@ def test_the_account_menu_links_to_the_page(angemeldet):
     seite = angemeldet.get("/einstellungen")
     assert seite.status_code == 200
     assert 'class="gf-konto-punkt" href="/einstellungen" aria-current="page"' in seite.text
-    for abschnitt in ("passwort", "erinnern", "kalender", "diktat", "darstellung"):
+    for abschnitt in ("passwort", "erinnern", "kalender", "darstellung"):
         assert f'<section id="einstellung-{abschnitt}"' in seite.text
 
 
@@ -75,7 +75,6 @@ def test_page_shows_the_stored_values(angemeldet, con, nid):
     assert 'name="vorgabe_vorlauf_tage" value="7"' in seite
     assert 'name="tagesmeldung_zeit" value="08:00"' in seite
     assert '<option value="Europe/Berlin" selected>' in seite
-    assert '<option value="de-DE" selected>' in seite
     assert not gespeichert(seite)
 
 
@@ -89,11 +88,11 @@ def test_every_listed_zone_exists():
 
 
 def test_htmx_gets_only_the_section_and_plain_posts_the_whole_page(angemeldet):
-    teil = angemeldet.post("/einstellungen/diktat", data={"diktat_sprache": "en-US"}, headers=HX)
-    assert teil.text.lstrip().startswith('<section id="einstellung-diktat"')
-    assert "<html" not in teil.text and "einstellung-erinnern" not in teil.text
-    ganz = angemeldet.post("/einstellungen/diktat", data={"diktat_sprache": "de-DE"})
-    assert "<html" in ganz.text and 'id="einstellung-erinnern"' in ganz.text
+    teil = angemeldet.post("/einstellungen/erinnern", data=erinnern(), headers=HX)
+    assert teil.text.lstrip().startswith('<section id="einstellung-erinnern"')
+    assert "<html" not in teil.text and "einstellung-kalender" not in teil.text
+    ganz = angemeldet.post("/einstellungen/erinnern", data=erinnern())
+    assert "<html" in ganz.text and 'id="einstellung-kalender"' in ganz.text
     assert gespeichert(ganz.text)
 
 
@@ -280,23 +279,6 @@ def test_defaults_change_what_a_person_without_own_interval_needs(angemeldet, co
     assert faelligkeit.bindungen(con, nid, heute)[pid].zustand == faelligkeit.UEBERFAELLIG
 
 
-# ---------------------------------------------------------------------- Diktat
-
-def test_dictation_language_saves(angemeldet, con, nid):
-    antwort = angemeldet.post("/einstellungen/diktat", data={"diktat_sprache": "en-US"},
-                              headers=HX)
-    assert antwort.status_code == 200 and gespeichert(antwort.text)
-    assert zeile(con, nid)["diktat_sprache"] == "en-US"
-    assert '<option value="en-US" selected>' in antwort.text
-
-
-@pytest.mark.parametrize("wert", ["fr-FR", "", "de", "de-DE; drop table nutzer"])
-def test_unknown_dictation_language_is_rejected(angemeldet, con, nid, wert):
-    antwort = angemeldet.post("/einstellungen/diktat", data={"diktat_sprache": wert}, headers=HX)
-    assert antwort.status_code == 422 and 'role="alert"' in antwort.text
-    assert zeile(con, nid)["diktat_sprache"] == "de-DE"
-
-
 # --------------------------------------------------------------------- Kalender
 
 def adressen(text: str) -> tuple[str, str]:
@@ -388,7 +370,6 @@ def test_settings_belong_to_the_user_who_saves_them(angemeldet, con, nid):
     fremd = konten.anlegen(con, "Anderer", PASSWORT)
     vorher = tuple(zeile(con, fremd))
     angemeldet.post("/einstellungen/erinnern", data=erinnern(), headers=HX)
-    angemeldet.post("/einstellungen/diktat", data={"diktat_sprache": "en-US"}, headers=HX)
     angemeldet.post("/einstellungen/kalender/neu", headers=HX)
     passwort_senden(angemeldet)
     assert tuple(zeile(con, fremd)) == vorher

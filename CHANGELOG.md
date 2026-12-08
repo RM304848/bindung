@@ -7,7 +7,7 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 - **Seitenleiste:** Am Computer lässt sie sich mit dem Knopf oben links aus- und einblenden.
 
-- Das Mikrofon steht jetzt als Knopf „Diktieren“ rechts neben der Beschriftung des Textfelds.
+- **Diktieren ist entfernt.** Der Mikrofonknopf in den Textfeldern und die Spracheinstellung unter „Einstellungen › Diktat“ sind weg. Ein späteres Spracherkennungsmodell bringt das Diktieren mit eigener Sprachwahl zurück.
 
 - Die Startseite heißt „Launchpad“: der Knopf nennt sie jetzt so (gefuehl 0.5.2).
 

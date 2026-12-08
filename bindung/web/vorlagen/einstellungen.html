@@ -1,10 +1,9 @@
 {% extends "rahmen.html" %}
 {% block inhalt %}
-<div class="einstellungen" data-diktat-sprache="{{ nutzer.diktat_sprache }}">
+<div class="einstellungen">
   {% include "_einstellung_erinnern.html" %}
   {% include "_einstellung_benachrichtigungen.html" %}
   {% include "_einstellung_kalender.html" %}
-  {% include "_einstellung_diktat.html" %}
   {% include "_einstellung_darstellung.html" %}
   {% include "_einstellung_passwort.html" %}
   {% include "_einstellung_daten.html" %}

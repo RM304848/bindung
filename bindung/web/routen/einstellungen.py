@@ -1,4 +1,4 @@
-"""Die Einstellungen (PLAN.md, Abschnitt 4): Passwort, Erinnern, Kalender, Diktat.
+"""Die Einstellungen (PLAN.md, Abschnitt 4): Passwort, Erinnern, Kalender.
 
 Die Darstellung (Dunkel, Hell, System) waehlt der Mensch im Menue der Shell (gefuehl).
 
@@ -27,7 +27,7 @@ from bindung.web.ansicht import formular_lesen, teil_rendern
 router = APIRouter()
 
 TITEL = "Einstellungen"
-ABSCHNITTE = ("passwort", "erinnern", "benachrichtigungen", "kalender", "diktat", "darstellung",
+ABSCHNITTE = ("passwort", "erinnern", "benachrichtigungen", "kalender", "darstellung",
               "zugang", "daten")
 
 
@@ -52,7 +52,6 @@ def kontext(request: Request, **abweichend: dict) -> dict:
         "benachrichtigungen": {"anzahl": push.abos_zaehlen(con, nutzer_id)},
         "kalender": {"webcal": f"webcal://{host}{pfad}", "adresse": f"{schema}://{host}{pfad}",
                      "schema": schema},
-        "diktat": {"sprache": e["diktat_sprache"], "sprachen": einstellungen.DIKTAT_SPRACHEN},
         "darstellung": {},   # nur ein Hinweis: die Wahl steht im Menue der Shell
     }
     kontext = {f"s_{name}": {**standard[name], **abweichend.get(name, {})} for name in ABSCHNITTE}
@@ -116,16 +115,6 @@ def erinnern(request: Request, formular: dict = Depends(formular_lesen)):
 def kalender_neu(request: Request):
     kalender.token_erneuern(basis.con(request), basis.nutzer(request)["id"])
     return abschnitt_antwort(request, "kalender", neu=True)
-
-
-@router.post("/einstellungen/diktat")
-def diktat(request: Request, formular: dict = Depends(formular_lesen)):
-    try:
-        einstellungen.diktat_speichern(basis.con(request), basis.nutzer(request)["id"],
-                                       formular.get("diktat_sprache", ""))
-    except EingabeFehler as fehler:
-        return abschnitt_antwort(request, "diktat", 422, meldung=str(fehler))
-    return abschnitt_antwort(request, "diktat", gespeichert=True)
 
 
 @router.post("/einstellungen/zugang/modus")

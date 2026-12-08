@@ -102,7 +102,7 @@ def test_ausgewaehlte_person_steht_in_der_personenseite(angemeldet, con, nid):
 
 # ------------------------------------------------------------- Personenseite
 
-def test_personenseite_hat_alle_felder_inline_und_diktat_haken(angemeldet, con, nid):
+def test_personenseite_hat_alle_felder_inline(angemeldet, con, nid):
     anna = personen.anlegen(con, nid, "Anna Beispiel")
     teil = angemeldet.get(f"/personen/{anna}", headers=HX)
     assert teil.status_code == 200
@@ -112,7 +112,6 @@ def test_personenseite_hat_alle_felder_inline_und_diktat_haken(angemeldet, con, 
     for feld in ("name", "firma", "rolle", "telefon", "email", "ort", "herkunft",
                  "profilnotiz", "intervall_tage", "naechster_termin"):
         assert f'name="{feld}"' in text, feld
-    assert re.search(r"<textarea[^>]*data-diktat", text)
     assert "Archivieren" in text and "Wiederherstellen" not in text
     assert _spalte(teil) == "person"
     assert teil.headers["hx-push-url"] == f"/?person={anna}"
@@ -510,7 +509,6 @@ def test_mehrere_formular(angemeldet, con, nid):
     assert antwort.status_code == 200
     text = antwort.text
     assert 'hx-post="/personen/mehrere"' in text
-    assert re.search(r"<textarea[^>]*data-diktat", text)
     for wert in ("diesen_monat", "vor_monaten", "ueber_ein_jahr", "unbekannt"):
         assert f'value="{wert}"' in text
     assert re.search(r'value="unbekannt" checked', text)
