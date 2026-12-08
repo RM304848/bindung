@@ -213,7 +213,9 @@ no dictation button and no dictation language setting.
   `faellig_am`, with a `VALARM` the morning of; overdue and cold people on the
   next Sunday (the weekly review), not on every new day. People with state `unbekannt`
   are not in the feed. Stable `UID`s per person and per Stichtag, so Calendar
-  updates rather than duplicates.
+  updates rather than duplicates. Every entry links to its person's page: `URL`
+  and a line „Zur Person: …“ in `DESCRIPTION`, with the public URL (or, without one,
+  the address the settings page uses) plus the base path. The link has no secret.
 
 ## 10. Notifications
 

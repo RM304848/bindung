@@ -5,6 +5,8 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Kalender verlinkt die Person.** Jeder Eintrag im Kalender (Geburtstage, Stichtage und „Melden bei“) hat einen Link auf die Seite der Person. Ein Tipp darauf öffnet das Profil in Bindung.
+
 - **Seitenleiste:** Am Computer lässt sie sich mit dem Knopf oben links aus- und einblenden.
 
 - **Diktieren ist entfernt.** Der Mikrofonknopf in den Textfeldern und die Spracheinstellung unter „Einstellungen › Diktat“ sind weg. Ein späteres Spracherkennungsmodell bringt das Diktieren mit eigener Sprachwahl zurück.

@@ -145,3 +145,38 @@ def test_each_token_shows_only_its_own_people(client, con, nid, anna):
     assert "Anna" in meins and "Bea" not in meins and "Geheimer" not in meins
     assert "Bea" in seins and "Anna" not in seins and "Lissabon" not in seins
     assert token_von(con, nid) != token_von(con, fremd)
+
+
+# ------------------------------------------------------------ Link zur Person
+
+def test_feed_links_to_the_person_through_the_request_host(client, con, nid, anna):
+    """Ohne `BINDUNG_PUBLIC_URL` gilt dieselbe Adresse wie in den Einstellungen."""
+    text = client.get(kalender.pfad(token_von(con, nid))).text
+    assert f"URL:http://testserver/personen/{anna}" in text
+
+
+def test_public_url_and_base_path_build_the_link(monkeypatch, con, nid, anna):
+    monkeypatch.setenv("BINDUNG_PUBLIC_URL", "https://bindung.example.test")
+    monkeypatch.setenv("BINDUNG_BASE_PATH", "/bindung")
+    konten.vergessen()
+    from fastapi.testclient import TestClient
+
+    from bindung.web.server import bauen
+
+    with TestClient(bauen(), follow_redirects=False) as c:
+        text = c.get(kalender.pfad(token_von(con, nid))).text
+    assert f"URL:https://bindung.example.test/bindung/personen/{anna}" in text
+    assert token_von(con, nid) not in text
+
+
+def test_signed_out_person_page_returns_to_the_page_after_login(client, nutzer, anna):
+    from urllib.parse import parse_qs, urlsplit
+
+    weg = client.get(f"/personen/{anna}")
+    assert weg.status_code == 303 and weg.headers["location"].startswith("/anmeldung?next=")
+    weiter = parse_qs(urlsplit(weg.headers["location"]).query)["next"][0]
+    assert weiter == f"/personen/{anna}"
+    # So schickt das Anmeldeformular den Nutzer zurueck (Adresse mit `?next=`).
+    angemeldet = client.post(weg.headers["location"], data={"name": nutzer, "password": PASSWORT})
+    assert angemeldet.headers["location"] == f"/personen/{anna}"
+    assert client.get(f"/personen/{anna}").headers["location"] == f"/?person={anna}"

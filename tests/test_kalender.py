@@ -414,3 +414,63 @@ def test_renewing_the_token_kills_the_old_one(con, nid):
 
 def test_path_of_the_address():
     assert kalender.pfad("abc") == "/kalender/abc.ics"
+
+
+# ------------------------------------------------------------ Link zur Person
+
+WURZEL = "https://bindung.example.test/bindung"
+
+
+def test_every_entry_links_to_its_person_page(con, nid, anna):
+    stichtage.anlegen(con, nid, anna, bezeichnung="", art="geburtstag", datum="--03-24")
+    kontakt_vor(con, nid, anna, 70, notiz="Reise nach Lissabon")
+    eintraege = nach_uid(kalender.kalender_text(con, nid, wurzel=WURZEL))
+    adresse = f"{WURZEL}/personen/{anna}"
+    for uid in ("stichtag-1@bindung", f"melden-{anna}@bindung"):
+        e = eintraege[uid]
+        assert e["URL"] == adresse
+        assert "Zur Person: " + adresse in entmaskieren(e["DESCRIPTION"]).split("\n")
+
+
+def test_note_and_link_share_the_description_on_separate_lines(con, nid, anna):
+    kontakt_vor(con, nid, anna, 70, notiz="Reise nach Lissabon")
+    e = nach_uid(kalender.kalender_text(con, nid, wurzel=WURZEL))[f"melden-{anna}@bindung"]
+    assert entmaskieren(e["DESCRIPTION"]).split("\n") == [
+        "Zuletzt besprochen: Reise nach Lissabon", f"Zur Person: {WURZEL}/personen/{anna}"]
+
+
+def test_without_a_root_there_is_no_link(con, nid, anna):
+    stichtage.anlegen(con, nid, anna, bezeichnung="", art="geburtstag", datum="--03-24")
+    kontakt_vor(con, nid, anna, 70)
+    for e in nach_uid(kalender.kalender_text(con, nid)).values():
+        assert "URL" not in e and "DESCRIPTION" not in e
+
+
+def test_the_link_carries_no_secret(con, nid, anna):
+    kontakt_vor(con, nid, anna, 70)
+    token = con.execute("SELECT kalender_token FROM nutzer WHERE id = ?", (nid,)).fetchone()[0]
+    text = kalender.kalender_text(con, nid, wurzel=WURZEL)
+    assert token not in text
+    assert "kalender" not in nach_uid(text)[f"melden-{anna}@bindung"]["URL"]
+
+
+@pytest.mark.parametrize("wurzel", [
+    None, "", "bindung.example.test", "http:/bindung.example.test",
+    "https://bindung.example.test/bind ung", "https://nutzer:geheim@bindung.example.test",
+    "https://bindung.example.test/?x=1", "https://bindung.example.test/a\nURL:x",
+])
+def test_an_unusable_root_leaves_the_link_out(wurzel):
+    assert kalender.personen_adresse(wurzel, 7) is None
+
+
+def test_a_usable_root_gives_the_person_page():
+    assert kalender.personen_adresse("http://127.0.0.1:8785", 7) == \
+        "http://127.0.0.1:8785/personen/7"
+
+
+def test_a_long_link_is_folded_and_reads_back_whole(con, nid, anna):
+    kontakt_vor(con, nid, anna, 70)
+    lang = "https://" + "a" * 60 + ".example.test/bindung"
+    text = kalender.kalender_text(con, nid, wurzel=lang)
+    assert all(len(zeile.encode()) <= 75 for zeile in text.split("\r\n"))
+    assert nach_uid(text)[f"melden-{anna}@bindung"]["URL"] == f"{lang}/personen/{anna}"

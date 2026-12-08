@@ -91,12 +91,14 @@ def _jetzt() -> dt.datetime:
 
 
 def ereignis(uid: str, beginn: dt.date, zusammenfassung: str, stempel: dt.datetime, *,
-             beschreibung: str | None = None, jaehrlich: bool = False,
-             erinnerung: bool = False) -> list[str]:
+             beschreibung: str | None = None, adresse: str | None = None,
+             jaehrlich: bool = False, erinnerung: bool = False) -> list[str]:
     """Ein ganztaegiges VEVENT als Liste ungefalteter Zeilen.
 
     `jaehrlich` haengt `RRULE:FREQ=YEARLY` an, `erinnerung` einen VALARM um 9 Uhr
     des Tages. Das Ereignis haelt den Kalender nicht belegt (`TRANSPARENT`).
+    `adresse` ist die Seite der Person: sie steht als `URL` und als eigene Zeile in
+    `DESCRIPTION`, weil Kalender mal das eine, mal das andere zeigen.
     """
     zeilen = [
         "BEGIN:VEVENT",
@@ -109,8 +111,16 @@ def ereignis(uid: str, beginn: dt.date, zusammenfassung: str, stempel: dt.dateti
     if jaehrlich:
         zeilen.append("RRULE:FREQ=YEARLY")
     zeilen.append(f"SUMMARY:{maskieren(zusammenfassung)}")
-    if beschreibung:
-        zeilen.append(f"DESCRIPTION:{maskieren(beschreibung)}")
+    text = beschreibung
+    if adresse:
+        zeile = f"Zur Person: {adresse}"
+        text = f"{text}\n{zeile}" if text else zeile
+    if text:
+        zeilen.append(f"DESCRIPTION:{maskieren(text)}")
+    if adresse:
+        # Ein URI-Wert wird nicht maskiert; `personen_adresse` laesst nur Zeichen durch,
+        # fuer die das gilt.
+        zeilen.append(f"URL:{adresse}")
     zeilen.append("TRANSP:TRANSPARENT")
     if erinnerung:
         # Eine Dauer nach Beginn des Tages statt einer Uhrzeit in UTC: sie gilt in der
@@ -180,16 +190,34 @@ def stichtag_beschreibung(art: str, stichtag_datum: str) -> str | None:
     return f"Geburtsjahr {jahr}" if art == stichtage.ART_GEBURTSTAG else f"Seit {jahr}"
 
 
+#: Was eine Person-Adresse sein darf: `https://host[:port]/basis`, nichts sonst (kein
+#: Benutzername, keine Abfrage, keine Leerzeichen). Die Adresse steht im Kalender unveraendert.
+_ADRESSE = re.compile(r"https?://[A-Za-z0-9.\-:\[\]]+(/[A-Za-z0-9._~\-]+)*")
+
+
+def personen_adresse(wurzel: str | None, person_id: int) -> str | None:
+    """Die absolute Adresse der Personenseite, oder `None`, wenn keine brauchbare Wurzel da ist.
+
+    `wurzel` ist Ursprung plus Basispfad (`https://host/bindung`). Die Adresse enthaelt
+    kein Geheimnis: nicht die Kalenderadresse, nur den Weg zur Seite der Person.
+    """
+    if not wurzel or not _ADRESSE.fullmatch(wurzel):
+        return None
+    return f"{wurzel}/personen/{person_id}"
+
+
 def _stichtag_ereignisse(con: sqlite3.Connection, nutzer_id: int, heute: dt.date,
-                         stempel: dt.datetime) -> list[list[str]]:
+                         stempel: dt.datetime, wurzel: str | None) -> list[list[str]]:
     zeilen = con.execute(
-        "SELECT s.id, s.bezeichnung, s.art, s.datum, s.angehoeriger_id, p.name AS person_name "
+        "SELECT s.id, s.bezeichnung, s.art, s.datum, s.angehoeriger_id, s.person_id, "
+        "p.name AS person_name "
         "FROM stichtag s JOIN person p ON p.id = s.person_id AND p.nutzer_id = s.nutzer_id "
         "WHERE s.nutzer_id = ? AND p.archiviert_am IS NULL ORDER BY s.id", (nutzer_id,))
     return [ereignis(
         f"stichtag-{z['id']}@bindung", erster_tag(z["datum"], heute),
         stichtag_titel(z["art"], z["bezeichnung"], z["person_name"], z["angehoeriger_id"]),
-        stempel, beschreibung=stichtag_beschreibung(z["art"], z["datum"]), jaehrlich=True)
+        stempel, beschreibung=stichtag_beschreibung(z["art"], z["datum"]),
+        adresse=personen_adresse(wurzel, z["person_id"]), jaehrlich=True)
         for z in zeilen]
 
 
@@ -212,7 +240,7 @@ def melden_tag(faellig_am: dt.date, heute: dt.date) -> dt.date:
 
 
 def _melden_ereignisse(con: sqlite3.Connection, nutzer_id: int, heute: dt.date,
-                       stempel: dt.datetime) -> list[list[str]]:
+                       stempel: dt.datetime, wurzel: str | None) -> list[list[str]]:
     namen = {z["id"]: z["name"] for z in con.execute(
         "SELECT id, name FROM person WHERE nutzer_id = ? AND archiviert_am IS NULL", (nutzer_id,))}
     notizen = kontakte.letzte_notizen(con, nutzer_id)
@@ -224,7 +252,8 @@ def _melden_ereignisse(con: sqlite3.Connection, nutzer_id: int, heute: dt.date,
         ergebnis.append(ereignis(
             f"melden-{person_id}@bindung", melden_tag(bindung.faellig_am, heute),
             f"Melden bei {namen[person_id]}", stempel,
-            beschreibung=f"Zuletzt besprochen: {zeile}" if zeile else None, erinnerung=True))
+            beschreibung=f"Zuletzt besprochen: {zeile}" if zeile else None,
+            adresse=personen_adresse(wurzel, person_id), erinnerung=True))
     return ergebnis
 
 
@@ -239,12 +268,16 @@ def _erste_zeile(text: str | None) -> str:
 # ------------------------------------------------------------------ Zusammen
 
 def kalender_text(con: sqlite3.Connection, nutzer_id: int, *, heute: dt.date | None = None,
-                  jetzt: dt.datetime | None = None) -> str:
-    """Der `.ics`-Text eines Nutzers. Nur seine Personen kommen vor."""
+                  jetzt: dt.datetime | None = None, wurzel: str | None = None) -> str:
+    """Der `.ics`-Text eines Nutzers. Nur seine Personen kommen vor.
+
+    `wurzel` (Ursprung plus Basispfad) macht jeden Eintrag zum Link auf seine Person;
+    ohne `wurzel` bleibt der Eintrag ohne Link.
+    """
     heute = heute or personen.heute(con, nutzer_id)
     stempel = (jetzt or _jetzt()).replace(microsecond=0)
-    return kalender(_stichtag_ereignisse(con, nutzer_id, heute, stempel)
-                    + _melden_ereignisse(con, nutzer_id, heute, stempel))
+    return kalender(_stichtag_ereignisse(con, nutzer_id, heute, stempel, wurzel)
+                    + _melden_ereignisse(con, nutzer_id, heute, stempel, wurzel))
 
 
 # ---------------------------------------------------------- Kalenderadresse
