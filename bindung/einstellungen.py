@@ -32,9 +32,6 @@ ZEITZONEN = (
     "America/Argentina/Buenos_Aires", "UTC",
 )
 
-#: Die Sprachen des Diktats mit ihrem Wort in der Oberflaeche.
-DIKTAT_SPRACHEN = {"de-DE": "Deutsch", "en-US": "Englisch (USA)"}
-
 #: Die Darstellung mit ihrem Wort in der Oberflaeche; `system` folgt dem Geraet.
 DARSTELLUNGEN = {"system": "System", "hell": "Hell", "dunkel": "Dunkel"}
 
@@ -45,7 +42,7 @@ def lesen(con: sqlite3.Connection, nutzer_id: int) -> sqlite3.Row:
     """Die Einstellungen des Nutzers."""
     return con.execute(
         "SELECT id, name, tagesmeldung_zeit, zeitzone, vorgabe_intervall_tage, "
-        "vorgabe_vorlauf_tage, diktat_sprache, darstellung, kalender_token "
+        "vorgabe_vorlauf_tage, darstellung, kalender_token "
         "FROM nutzer WHERE id = ?",
         (nutzer_id,)).fetchone()
 
@@ -99,15 +96,6 @@ def erinnern_speichern(con: sqlite3.Connection, nutzer_id: int, *, vorgabe_inter
     con.execute("UPDATE nutzer SET vorgabe_intervall_tage = ?, vorgabe_vorlauf_tage = ?, "
                 "zeitzone = ?, tagesmeldung_zeit = ? WHERE id = ?",
                 (intervall, vorlauf, zone, uhrzeit, nutzer_id))
-    con.commit()
-
-
-def diktat_speichern(con: sqlite3.Connection, nutzer_id: int, sprache: object) -> None:
-    """Speichert die Sprache des Diktats."""
-    text = str(sprache or "").strip()
-    if text not in DIKTAT_SPRACHEN:
-        raise EingabeFehler("Wähle eine der Sprachen aus der Liste.")
-    con.execute("UPDATE nutzer SET diktat_sprache = ? WHERE id = ?", (text, nutzer_id))
     con.commit()
 
 

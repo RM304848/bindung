@@ -1,6 +1,6 @@
 {% extends "rahmen.html" %}
 {% block inhalt %}
-<div class="app" id="app" data-ansicht="{{ spalte }}" data-diktat-sprache="{{ nutzer.diktat_sprache }}">
+<div class="app" id="app" data-ansicht="{{ spalte }}">
   {% include "_seitenleiste.html" %}
   {% include "_liste.html" %}
   {{ pane|safe }}

@@ -31,7 +31,7 @@ def test_frische_datenbank_hat_alle_tabellen(con):
 
 
 def test_frische_datenbank_steht_auf_der_aktuellen_version(con):
-    assert db.version(con) == db.aktuelle_version() == 4
+    assert db.version(con) == db.aktuelle_version() == 5
 
 
 def test_datenbank_liegt_im_datenordner_des_tests(con, daten):
@@ -41,7 +41,7 @@ def test_datenbank_liegt_im_datenordner_des_tests(con, daten):
 
 def test_zweites_verbinden_aendert_nichts(con):
     db.verbinden().close()
-    assert db.version(con) == 4
+    assert db.version(con) == 5
     assert con.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0] == 1
 
 
@@ -57,7 +57,8 @@ def test_jede_tabelle_mit_nutzerdaten_traegt_nutzer_id(con, tabelle):
 
 def test_spalten_laut_plan(con):
     assert {"name", "zugang_id", "tagesmeldung_zeit", "zeitzone", "vorgabe_intervall_tage",
-            "vorgabe_vorlauf_tage", "kalender_token", "diktat_sprache"} <= _spalten(con, "nutzer")
+            "vorgabe_vorlauf_tage", "kalender_token"} <= _spalten(con, "nutzer")
+    assert "diktat_sprache" not in _spalten(con, "nutzer")
     assert {"name", "firma", "rolle", "telefon", "email", "ort", "herkunft", "profilnotiz",
             "intervall_tage", "naechster_termin", "archiviert_am"} <= _spalten(con, "person")
     assert {"datum", "art", "notiz"} <= _spalten(con, "kontakt")
@@ -74,7 +75,6 @@ def test_vorgaben_des_nutzers(con):
     assert zeile["zeitzone"] == "Europe/Berlin"
     assert zeile["vorgabe_intervall_tage"] == 56
     assert zeile["vorgabe_vorlauf_tage"] == 7
-    assert zeile["diktat_sprache"] == "de-DE"
     assert zeile["erstellt_am"].endswith("Z")
 
 
@@ -125,9 +125,26 @@ def test_alte_datenbank_bekommt_die_spalte_darstellung(tmp_path):
     assert "darstellung" not in [z[1] for z in alt.execute("PRAGMA table_info(nutzer)")]
     alt.close()
     con = db.verbinden(pfad)
-    assert db.version(con) == 4
+    assert db.version(con) == 5
     # Wer schon da war, folgt weiter dem Geraet; die Daten bleiben.
     assert con.execute("SELECT name, darstellung FROM nutzer").fetchone()[:] == ("a", "system")
     with pytest.raises(sqlite3.IntegrityError):
         con.execute("UPDATE nutzer SET darstellung = 'bunt'")
+    con.close()
+
+
+def test_alte_datenbank_verliert_diktat_sprache_und_behaelt_die_daten(tmp_path):
+    """Version 1 hat die Spalte diktat_sprache; Migration 5 nimmt sie weg, Nutzer bleiben."""
+    pfad = tmp_path / "alt.db"
+    alt = sqlite3.connect(pfad)
+    alt.executescript(db.SCHEMA.read_text(encoding="utf-8"))
+    alt.execute("INSERT INTO schema_version (version) VALUES (1)")
+    alt.execute("INSERT INTO nutzer (name, passwort_hash, kalender_token) VALUES ('a', 'x', 't')")
+    alt.commit()
+    assert "diktat_sprache" in [z[1] for z in alt.execute("PRAGMA table_info(nutzer)")]
+    alt.close()
+    con = db.verbinden(pfad)
+    assert db.version(con) == 5
+    assert "diktat_sprache" not in _spalten(con, "nutzer")
+    assert con.execute("SELECT name FROM nutzer").fetchone()[0] == "a"
     con.close()

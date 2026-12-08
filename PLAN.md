@@ -83,7 +83,7 @@ calendar feed only work while the server runs.
   per-user secret in the URL (§9).
 - **Settings page** (`/einstellungen`): change password, digest time, default
   interval, default lead time, time zone, calendar feed URL (with "neu
-  erzeugen"), push on/off, dictation language, appearance (System / Hell /
+  erzeugen"), push on/off, appearance (System / Hell /
   Dunkel).
 
 ## 5. Domain model
@@ -92,7 +92,7 @@ Vocabulary is in CONTEXT.md. Tables (all with `nutzer_id` where user data):
 
 | Table | Holds |
 |---|---|
-| `nutzer` | name, password hash, digest time (default 08:00), time zone, default interval days (56), default lead days (7), calendar token, dictation language, appearance (`darstellung`: `system`, `hell`, `dunkel`; default `system`) |
+| `nutzer` | name, password hash, digest time (default 08:00), time zone, default interval days (56), default lead days (7), calendar token, appearance (column `diktat_sprache` dropped by migration 5) (`darstellung`: `system`, `hell`, `dunkel`; default `system`) |
 | `sitzung` | login sessions |
 | `person` | name, company, job role, phone, email, city, how we met, profile note, interval days (NULL → user default), next-date override (NULL → from interval), archived-at |
 | `tag` | user-defined tag names, order |
@@ -197,18 +197,8 @@ in templates.
 
 ## 8. Dictation
 
-A mic button next to every multi-line text field (notes) and the quick-add
-area. v1 uses the browser's built-in recognition (`SpeechRecognition` /
-`webkitSpeechRecognition`), which uses the device microphone and Apple's
-recogniser in Safari on Mac and iPhone. The language (de-DE / en-US) is a user
-setting (Einstellungen › Diktat; the toggle on the button was dropped in WP6,
-see section 13).
-
-The button talks to one small JS interface (`diktat.js`: `starten(feld)`,
-`stoppen()`, `verfuegbar()`), so a later server-side transcriber (record with
-`MediaRecorder`, POST the audio, run Parakeet v3 in a sidecar container) can
-replace the backend without touching templates. Browsers without recognition
-hide the button.
+Removed on 2026-12-08; see the decision change at the end of section 13. Bindung has
+no dictation button and no dictation language setting.
 
 ## 9. Calendar
 
@@ -590,8 +580,7 @@ Small decisions taken while building WP4, where the plan was silent:
   defaults needs no migration: states are computed when read. The time of the
   Tagesmeldung is stored now, the note under the field says the push itself comes
   later (WP5; update that text then).
-- **Diktat.** `de-DE` ("Deutsch") or `en-US` ("Englisch (USA)") in
-  `nutzer.diktat_sprache`; WP6 reads it.
+- **Diktat.** Removed on 2026-12-08, see section 8 and section 13.
 - **Code layout.** `bindung/kalender.py` (file, address, token), `bindung/
   einstellungen.py` (read, validate, save), routers `routen/kalender.py` and
   `routen/einstellungen.py`, templates `einstellungen.html` and one partial per
@@ -1042,3 +1031,19 @@ The owner did not like the round mic under (before: inside) the note field. It i
 with icon and the word "Diktieren", right-aligned in the label's line, on every field with
 dictation. While recording it reads "Diktat beenden". The interim text stays under the field.
 This replaces the strip below the field described in section 13.
+
+## Decision change 2026-12-08: dictation removed
+
+The mic button and the dictation language setting are removed. The button only
+worked while the phone's screen stayed on, and the browser's recognition (Apple
+or Google) is not the planned local model. Rahul decided to remove both now and
+to define the language choice with the later speech-recognition model.
+
+Removed: the button and its script `diktat.js`, the CSS, the `data-diktat`
+markup, the Einstellungen section and its route. `nutzer.diktat_sprache` is no
+longer read; migration 5 drops the column.
+Bindung no longer sends audio anywhere, so the exception in CLAUDE.md is gone.
+
+**Why:** the screen lock stops the button; the language choice belongs to the model.
+**How to apply:** do not bring back a browser-based dictation button. The later
+speech-recognition model defines its own UI and language choice.

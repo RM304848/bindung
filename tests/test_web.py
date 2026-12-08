@@ -118,6 +118,6 @@ def test_static_files_carry_a_content_fingerprint(angemeldet):
 
     from bindung.web import basis
     seite = angemeldet.get("/").text
-    for name in ("bindung.css", "htmx.min.js", "diktat.js", "bindung.js"):
+    for name in ("bindung.css", "htmx.min.js", "bindung.js"):
         kennung = hashlib.sha256((basis.STATISCH / name).read_bytes()).hexdigest()[:10]
         assert f"/statisch/{name}?v={kennung}" in seite

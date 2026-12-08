@@ -34,6 +34,9 @@ MIGRATIONEN: list[str | Callable[[sqlite3.Connection], None]] = [
     # Erst nach der Uebernahme in 3; vorher liegt eine Sicherung (`_sichern`).
     lambda con: (con.execute("ALTER TABLE nutzer DROP COLUMN passwort_hash"),
                  con.execute("DROP TABLE IF EXISTS sitzung")),
+    # 5: Die Sprache des Diktats ist weg (Diktieren entfernt, PLAN.md Abschnitt 13). Das spaetere
+    # Spracherkennungsmodell legt seine Sprachwahl neu an.
+    "ALTER TABLE nutzer DROP COLUMN diktat_sprache;",
 ]
 
 #: Der Stand, auf dem schema.sql eine frische Datenbank anlegt.

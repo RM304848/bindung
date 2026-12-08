@@ -152,7 +152,6 @@ def test_blatt_oeffnen(angemeldet, fuenf):
         assert f"<span>{art}</span>" in text
     assert re.search(r'name="art" value="anruf" checked', text)
     assert 'name="datum" value="2026-11-11"' in text and 'max="2026-11-11"' in text
-    assert re.search(r'<textarea[^>]*data-diktat', text)
     assert antwort.headers["hx-push-url"] == f"/?person={fuenf['ueber']}"
     assert json.loads(antwort.headers["hx-trigger"]) == {"spalte": "person"}
     assert "zeile-ausgewaehlt" in text  # die Person ist ausgewaehlt
@@ -288,7 +287,6 @@ def test_eintrag_bearbeiten_formular_und_abbrechen(angemeldet, con, nid):
     assert form.status_code == 200
     assert f'id="kontakt-{kid}"' in form.text and f'hx-post="/kontakte/{kid}"' in form.text
     assert re.search(r'<option value="treffen" selected>', form.text) and "Mit Kuchen." in form.text
-    assert re.search(r"<textarea[^>]*data-diktat", form.text)
     zurueck = angemeldet.get(f"/kontakte/{kid}", headers=hx())
     assert f'id="kontakt-{kid}"' in zurueck.text and "Mit Kuchen." in zurueck.text
     assert "<form" not in zurueck.text

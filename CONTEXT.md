@@ -17,7 +17,7 @@ Eine Anmeldung in einem Browser, gültig bis zum Abmelden oder bis sie abläuft.
 _Avoid_: Session, Token (als Nutzerbegriff), Login
 
 **Einstellungen**:
-Die Vorgaben eines Nutzers: Passwort, Uhrzeit der Tagesmeldung, Vorgabe-Intervall, Vorgabe-Vorlauf, Zeitzone, Kalenderadresse, Diktatsprache.
+Die Vorgaben eines Nutzers: Passwort, Uhrzeit der Tagesmeldung, Vorgabe-Intervall, Vorgabe-Vorlauf, Zeitzone, Kalenderadresse.
 _Avoid_: Profil, Konfiguration, Settings
 
 ## Menschen
@@ -163,7 +163,7 @@ Das Feld, in das der Nutzer mehrere Namen auf einmal einträgt, mit Tags und Sch
 _Avoid_: Import, Bulk-Add, Massenanlage
 
 **Diktat**:
-Das Sprechen in ein Textfeld über das Mikrofon des Geräts; die Sprache ist eine Einstellung.
+Das Sprechen in ein Textfeld über das Mikrofon des Geräts. Bindung hat es seit 2026-12-08 nicht mehr (PLAN.md, Abschnitt 13); ein späteres Spracherkennungsmodell bringt es zurück.
 _Avoid_: Spracheingabe, Voice input, Transkription (für die Nutzerhandlung)
 
 ## Erinnern
