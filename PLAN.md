@@ -92,7 +92,7 @@ Vocabulary is in CONTEXT.md. Tables (all with `nutzer_id` where user data):
 
 | Table | Holds |
 |---|---|
-| `nutzer` | name, password hash, digest time (default 08:00), time zone, default interval days (56), default lead days (7), calendar token, appearance (column `diktat_sprache` kept, unused since 2026-12-08) (`darstellung`: `system`, `hell`, `dunkel`; default `system`) |
+| `nutzer` | name, password hash, digest time (default 08:00), time zone, default interval days (56), default lead days (7), calendar token, appearance (column `diktat_sprache` dropped by migration 5) (`darstellung`: `system`, `hell`, `dunkel`; default `system`) |
 | `sitzung` | login sessions |
 | `person` | name, company, job role, phone, email, city, how we met, profile note, interval days (NULL → user default), next-date override (NULL → from interval), archived-at |
 | `tag` | user-defined tag names, order |
@@ -1041,7 +1041,7 @@ to define the language choice with the later speech-recognition model.
 
 Removed: the button and its script `diktat.js`, the CSS, the `data-diktat`
 markup, the Einstellungen section and its route. `nutzer.diktat_sprache` is no
-longer read; the column stays, as with `darstellung`, until a checked migration.
+longer read; migration 5 drops the column.
 Bindung no longer sends audio anywhere, so the exception in CLAUDE.md is gone.
 
 **Why:** the screen lock stops the button; the language choice belongs to the model.
