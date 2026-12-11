@@ -38,5 +38,21 @@
   "bindung.leer.tag": "Diesem Tag ist noch niemand zugeordnet. Wähle ihn auf der Personenseite aus.",
   "bindung.leer.alle": "Noch keine Personen. Mit „Person hinzufügen“ oder „Mehrere hinzufügen“ legst du die ersten an.",
   "bindung.leer.person": "Wähle eine Person aus der Liste. Hier siehst du, worüber ihr zuletzt gesprochen habt.",
-  "bindung.darstellung.hinweis": "Dunkel, Hell oder System wählst du oben rechts im Menü (Konto). Die Wahl gilt für alle Apps zu Hause auf diesem Gerät."
+  "bindung.darstellung.hinweis": "Dunkel, Hell oder System wählst du oben rechts im Menü (Konto). Die Wahl gilt für alle Apps zu Hause auf diesem Gerät.",
+  "bindung.melden.titel": "Benachrichtigungen",
+  "bindung.melden.erklaerung": "Zur eingestellten Uhrzeit schickt Bindung die Tagesmeldung als Mitteilung an deinen Browser, aber nur, wenn jemand fällig ist oder ein Stichtag nah ist. Dafür muss der Server laufen. Safari auf dem Mac braucht Bindung zuerst im Dock (Ablage › Zum Dock hinzufügen), auf dem iPhone auf dem Startbildschirm (über „Teilen“).",
+  "bindung.melden.knopf_an": "In diesem Browser aktivieren",
+  "bindung.melden.knopf_aus": "Deaktivieren",
+  "bindung.melden.knopf_test": "Testmeldung senden",
+  "bindung.melden.zustand_nicht_unterstuetzt": "Dieser Browser: nicht unterstützt.",
+  "bindung.melden.zustand_verweigert": "Dieser Browser: nicht erlaubt (in den Einstellungen des Browsers änderbar).",
+  "bindung.melden.zustand_offen": "Dieser Browser: noch nicht erlaubt.",
+  "bindung.melden.zustand_ohne_abo": "Dieser Browser: erlaubt, aber nicht angemeldet.",
+  "bindung.melden.zustand_aktiv": "Dieser Browser: erlaubt und angemeldet.",
+  "bindung.melden.an_gut": "Die Mitteilungen sind in diesem Browser eingeschaltet.",
+  "bindung.melden.aus_gut": "Die Mitteilungen sind in diesem Browser ausgeschaltet.",
+  "bindung.melden.abgelehnt": "Der Server hat die Anmeldung abgelehnt.",
+  "bindung.melden.test_gut": "Testmeldung an {gesendet} Browser gesendet.",
+  "bindung.melden.test_teilweise": "Nur {gesendet} von {abos} Browser haben die Testmeldung angenommen. Mehr steht im Protokoll des Servers.",
+  "bindung.melden.test_kein_abo": "Es ist noch kein Browser angemeldet."
 }

@@ -16,10 +16,10 @@ from __future__ import annotations
 import json
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, Response
 from zugang import ModeError
 
-from bindung import basispfad, einstellungen, export, kalender, konten, push, zugriff
+from bindung import basispfad, einstellungen, export, kalender, konten, zugriff
 from bindung.personen import EingabeFehler
 from bindung.web import basis
 from bindung.web.ansicht import formular_lesen, teil_rendern
@@ -27,8 +27,7 @@ from bindung.web.ansicht import formular_lesen, teil_rendern
 router = APIRouter()
 
 TITEL = "Einstellungen"
-ABSCHNITTE = ("passwort", "erinnern", "benachrichtigungen", "kalender", "darstellung",
-              "zugang", "daten")
+ABSCHNITTE = ("passwort", "erinnern", "kalender", "darstellung", "zugang", "daten")
 
 
 def kontext(request: Request, **abweichend: dict) -> dict:
@@ -49,7 +48,6 @@ def kontext(request: Request, **abweichend: dict) -> dict:
                 "tagesmeldung_zeit")},
             "zonen": einstellungen.zeitzonen(e["zeitzone"]),
         },
-        "benachrichtigungen": {"anzahl": push.abos_zaehlen(con, nutzer_id)},
         "kalender": {"webcal": f"webcal://{host}{pfad}", "adresse": f"{schema}://{host}{pfad}",
                      "schema": schema},
         "darstellung": {},   # nur ein Hinweis: die Wahl steht im Menue der Shell
@@ -70,14 +68,6 @@ def abschnitt_antwort(request: Request, abschnitt: str, status: int = 200,
                             status_code=status)
     return basis.seite(request, "einstellungen.html", seitentitel=TITEL, aktiv="einstellungen",
                        status_code=status, **daten)
-
-
-@router.get("/einstellungen/benachrichtigungen", response_class=HTMLResponse)
-def benachrichtigungen(request: Request):
-    """Der Abschnitt allein, frisch gezaehlt: `bindung.js` holt ihn nach jedem An- und Abmelden."""
-    if request.headers.get("hx-request"):
-        return abschnitt_antwort(request, "benachrichtigungen")
-    return RedirectResponse(basispfad.zu("/einstellungen"), status_code=303)
 
 
 @router.get("/einstellungen", response_class=HTMLResponse)

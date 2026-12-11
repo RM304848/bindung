@@ -190,8 +190,12 @@ summary::-webkit-details-marker { display: none; }
 .hinweis-kopf { font-weight: 600; }
 .hinweis-rest { color: var(--text-leise); font-size: 0.875rem; }
 .hinweis-knoepfe, .hinweis-knoepfe form { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; }
-/* Die Tagesmeldung ueber der Startliste: zwei kurze Zeilen und der Knopf daneben. */
-.hinweisplatz:not(:has(.hinweis:not([hidden]))) { display: none; }
+/* Die Tagesmeldung ueber der Startliste: zwei kurze Zeilen und der Knopf daneben. Ohne Tagesmeldung
+   kein Platz. Der Anker `data-melden-aus` ist nie zu sehen; melden.js setzt ihm „none“, sobald dieser
+   Browser keine Mitteilungen hat. Vorher (und mit Mitteilungen) bleibt der Platz zu. */
+.hinweis [data-melden-aus] { display: none; }
+.hinweisplatz:not(:has(.hinweis)) { display: none; }
+.hinweisplatz:has([data-melden-aus]:not([style*="none"])) { display: none; }
 #hinweis { margin-bottom: 0; padding: var(--abstand-1) var(--abstand-1) var(--abstand-1) var(--abstand-3); }
 #hinweis .hinweis-text { flex: 1 1 0; }
 #hinweis .hinweis-kopf, #hinweis .hinweis-rest { font-size: 0.875rem; }

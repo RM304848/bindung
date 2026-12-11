@@ -31,7 +31,6 @@ from bindung import (
     faelligkeit,
     kontakte,
     personen,
-    push,
     stichtage,
     tagesmeldung,
 )
@@ -205,15 +204,14 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
 def hinweis_bauen(request: Request) -> dict | None:
     """Der Hinweis (die Tagesmeldung als Streifen) fuer die Startseite, oder `None`.
 
-    Hat der Nutzer irgendwo ein Push-Abo, ist der Streifen zunaechst versteckt: ob *dieser*
-    Browser Push hat, weiss nur der Browser, und `bindung.js` zeigt den Streifen, wenn nicht.
-    Ohne jedes Abo ist er sofort da.
+    Ob der Streifen bleibt, entscheidet `melden.js` im Browser: hat dieser Browser ein Abo, blendet
+    das CSS (`.hinweis:has(...)`) ihn aus. Der Server weiss das nicht und fragt es nicht ab.
     """
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
     meldung = tagesmeldung.hinweis(con, nutzer_id, personen.heute(con, nutzer_id))
     if meldung is None:
         return None
-    return {"meldung": meldung, "versteckt": push.abos_zaehlen(con, nutzer_id) > 0}
+    return {"meldung": meldung}
 
 
 def teil_rendern(name: str, kontext: dict, **mehr) -> str:

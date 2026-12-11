@@ -1060,3 +1060,13 @@ Bindung no longer sends audio anywhere, so the exception in CLAUDE.md is gone.
 **Why:** the screen lock stops the button; the language choice belongs to the model.
 **How to apply:** do not bring back a browser-based dictation button. The later
 speech-recognition model defines its own UI and language choice.
+
+
+## Decision change: push runs on `melden` (2026-12-11)
+
+Bindung's own Web-Push code (`push.py` internals, routes, `sw-push.js`, the push part in `bindung.js`) is replaced by the shared library `melden` 0.1.0 (vendored wheel). The reasons, the scheduling and the texts stay in Bindung.
+
+- Routes are the same URLs (`/push/schluessel`, `/push/abo`, `/push/test`), mounted by `melden.router`. The test route now answers JSON `{abos, gesendet}`; the settings count of browsers and its HTMX reload are gone.
+- Keys stay in `pfade.VAPID_PATH` in the same format; existing subscriptions keep working.
+- The contact is `BINDUNG_PUSH_KONTAKT`, else the public URL. Without either, nothing is sent (the old `mailto:bindung@localhost` fallback is gone, because `melden` refuses local addresses).
+- Push writes are origin-checked like `/api/beenden` (`basis.nur_eigener_ursprung`).

@@ -32,6 +32,8 @@ import sqlite3
 from dataclasses import dataclass
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from melden import abos as melden_abos
+
 from bindung import db, push, tagesmeldung
 
 log = logging.getLogger(__name__)
@@ -79,7 +81,7 @@ def _nutzer_pruefen(con: sqlite3.Connection, nutzer: sqlite3.Row,
     heute = lokal.date()
     if not _beanspruchen(con, nutzer["id"], heute):
         return None
-    abos = push.abos(con, nutzer["id"])
+    abos = melden_abos.abos(con, nutzer["id"])
     if not abos:
         return Ergebnis(nutzer["id"], heute, False, 0, 0)
     meldung = tagesmeldung.bauen(con, nutzer["id"], heute)

@@ -91,7 +91,7 @@ Compose-Datei und TLS-Proxy ist geplant, aber noch nicht gebaut.
 | `BINDUNG_HOST` | Adresse, an die der Server bindet | `127.0.0.1` |
 | `BINDUNG_PORT` | Port von `bindung serve` | `8785` |
 | `BINDUNG_SICHER` | `1`, wenn ein TLS-Proxy davorsteht (Cookie wird `Secure`) | aus |
-| `BINDUNG_PUSH_KONTAKT` | Kontaktadresse (`sub`) in den Push-Schlüsseln | `mailto:bindung@localhost` |
+| `BINDUNG_PUSH_KONTAKT` | Kontaktadresse (`sub`) in den Push-Schlüsseln; optional | die öffentliche Adresse (`BINDUNG_PUBLIC_URL`); ohne beides wird nichts gesendet |
 | `BINDUNG_TAGESAUFGABE` | `0` schaltet die Tagesmeldung dieses Prozesses aus | an |
 
 Nur für die Mac-App (`bindung app`): `BINDUNG_APP_PORT` (Vorgabe `8788`),

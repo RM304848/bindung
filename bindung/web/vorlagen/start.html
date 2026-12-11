@@ -5,4 +5,6 @@
   {% include "_liste.html" %}
   {{ pane|safe }}
 </div>
+{# melden.js: der Hinweis oben in der Liste braucht es; die Seite selbst laedt es nur hier, weil htmx Skripte aus Teilen nicht ausfuehrt. #}
+<script src="{{ melden_skript() }}" defer></script>
 {% endblock %}

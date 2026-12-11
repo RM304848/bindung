@@ -19,6 +19,10 @@ from pathlib import Path
 
 from fastapi import HTTPException, Request
 from gefuehl import Gefuehl, Section, Texte
+from jinja2 import FileSystemLoader
+from melden import STATISCH as MELDEN_STATISCH
+from melden import VORLAGEN as MELDEN_VORLAGEN
+from melden.texte import mit as melden_texte_mit
 
 from bindung import angehoerige, basispfad, faelligkeit, stichtage
 
@@ -30,20 +34,42 @@ TEXTE = {"de": json.loads((PAKET / "texte" / "de.json").read_text(encoding="utf-
 
 
 @cache
+def _fingerabdruck(pfad: Path) -> str:
+    """Ein kurzer Fingerabdruck des Inhalts einer Datei; je Prozess einmal gelesen."""
+    return hashlib.sha256(pfad.read_bytes()).hexdigest()[:10]
+
+
 def statisch_kennung(name: str) -> str:
-    """Ein kurzer Fingerabdruck des Inhalts einer statischen Datei.
+    """Der Fingerabdruck einer Datei aus `statisch/`.
 
     Er haengt als `?v=` an der Adresse: aendert sich die Datei mit einem Update,
     aendert sich die Adresse, und kein Browser zeigt ein altes Stylesheet oder
     Skript aus seinem Cache. Je Prozess einmal gelesen; `serve --reload`
     startet den Prozess neu.
     """
-    return hashlib.sha256((STATISCH / name).read_bytes()).hexdigest()[:10]
+    return _fingerabdruck(STATISCH / name)
 
 
 def statisch(name: str) -> str:
     """Die Adresse einer statischen Datei mit Fingerabdruck, fuer die Vorlagen."""
     return f"/statisch/{name}?v={statisch_kennung(name)}"
+
+
+def melden_skript() -> str:
+    """Das Skript der Bibliothek `melden` (Anmelden im Browser), mit Fingerabdruck.
+
+    Es liegt im Paket `melden` und wird unter `/statisch/melden/` ausgeliefert (siehe `server.py`).
+    """
+    return f"/statisch/melden/melden.js?v={_fingerabdruck(MELDEN_STATISCH / 'melden.js')}"
+
+
+def _melden_texte() -> dict[str, str]:
+    """Die Texte des Blocks in Bindungs Wortlaut: `bindung.melden.<name>` aus `de.json`."""
+    eigene = {}
+    for schluessel, wert in TEXTE["de"].items():
+        if schluessel.startswith("bindung.melden."):
+            eigene[schluessel.removeprefix("bindung.melden.")] = wert
+    return melden_texte_mit(eigene)
 
 
 #: Gesetzt vom Starter der Mac-App (`bindung/starter.py`): beendet den Server. Nur dann
@@ -136,6 +162,9 @@ def _gefuehl(hosted: bool, base: str) -> Gefuehl:
         description="Den Kontakt zu den Menschen halten, die einem wichtig sind.",
         templates_dir=VORLAGEN, texte=TEXTE)
     _tauschen(g.env)
+    g.env.loader.loaders.append(FileSystemLoader(str(MELDEN_VORLAGEN)))   # melden_block.html
+    g.env.globals["melden_skript"] = lambda: basispfad.zu(melden_skript())
+    g.env.globals["melden_texte"] = _melden_texte()
     g.env.globals["statisch"] = lambda name: basispfad.zu(statisch(name))
     g.env.globals["gf_css"] = g.css_url   # die Seiten vor der Anmeldung binden es selbst ein
     return g

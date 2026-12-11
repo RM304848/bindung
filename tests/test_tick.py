@@ -10,9 +10,11 @@ import asyncio
 import datetime as dt
 import json
 
+import melden.senden as melden_senden
 import pytest
+from melden import abos as melden_abos
 
-from bindung import db, kontakte, konten, personen, push, tagesaufgabe, tagesmeldung
+from bindung import db, kontakte, konten, personen, tagesaufgabe, tagesmeldung
 
 from .conftest import PASSWORT
 from .test_push import ENDPUNKT, Webpush, antwort, browser_schluessel
@@ -26,14 +28,17 @@ def utc(stunde: int, minute: int = 0, tag: dt.date = TAG) -> dt.datetime:
 
 @pytest.fixture(autouse=True)
 def uhr(monkeypatch):
-    """`personen.heute` (fuer Kontakte eintragen) laeuft auf demselben Tag wie die Tests."""
+    """`personen.heute` (fuer Kontakte eintragen) laeuft auf demselben Tag wie die Tests.
+    Der Kontakt fuer den Push steht in BINDUNG_PUSH_KONTAKT (sonst wird nichts gesendet)."""
     monkeypatch.setattr(personen, "_jetzt", lambda: utc(12))
+    monkeypatch.setenv("BINDUNG_PUSH_KONTAKT", "https://bindung.example.org")
+    monkeypatch.delenv("BINDUNG_PUBLIC_URL", raising=False)
 
 
 @pytest.fixture
 def ersatz(monkeypatch) -> Webpush:
     ersatz = Webpush()
-    monkeypatch.setattr(push, "webpush", ersatz)
+    monkeypatch.setattr(melden_senden, "webpush", ersatz)
     return ersatz
 
 
@@ -51,7 +56,7 @@ def wartende(con, nid: int, name: str = "Anna Beispiel") -> int:
 
 def abo(con, nid: int, endpunkt: str = ENDPUNKT) -> None:
     p256dh, auth_ = browser_schluessel()
-    push.abo_speichern(con, nid, endpunkt, p256dh, auth_)
+    melden_abos.speichern(con, nid, endpunkt, p256dh, auth_)
 
 
 def einstellen(con, nid: int, *, zeit: str = "08:00", zone: str = "Europe/Berlin") -> None:
@@ -142,7 +147,7 @@ def test_two_zones_get_their_digest_at_their_own_hour(con, bereit, ersatz):
     kalifornien = konten.anlegen(con, "Westkueste", PASSWORT)
     einstellen(con, kalifornien, zone="America/Los_Angeles")
     wartende(con, kalifornien, "Ben Muster")
-    abo(con, kalifornien, "https://push.example.test/westkueste")
+    abo(con, kalifornien, "https://push.example.org/westkueste")
     # 07:00 UTC: Berlin 08:00 am 11.; in Los Angeles ist es 23:00 am 10., die Uhrzeit des
     # 10. ist laengst vorbei -- der Server startet spaet, der 10. wird noch gesendet.
     ergebnis = tagesaufgabe.tick(con, utc(7, 0))
@@ -187,23 +192,23 @@ def test_no_subscription_means_no_push_but_the_day_is_recorded(con, nid, ersatz)
 def test_two_users_get_their_own_digest(con, bereit, ersatz):
     zweiter = konten.anlegen(con, "Zweiter", PASSWORT)
     wartende(con, zweiter, "Ben Muster")
-    abo(con, zweiter, "https://push.example.test/zweiter")
+    abo(con, zweiter, "https://push.example.org/zweiter")
     tagesaufgabe.tick(con, utc(7, 0))
     texte = {a["subscription_info"]["endpoint"]: json.loads(a["data"])["text"]
              for a in ersatz.aufrufe}
     assert texte == {ENDPUNKT: "1 Person wartet\nAnna Beispiel",
-                     "https://push.example.test/zweiter": "1 Person wartet\nBen Muster"}
+                     "https://push.example.org/zweiter": "1 Person wartet\nBen Muster"}
 
 
 def test_every_subscription_of_the_user_gets_it(con, bereit, ersatz):
-    abo(con, bereit, "https://push.example.test/zweites-geraet")
+    abo(con, bereit, "https://push.example.org/zweites-geraet")
     ergebnis = tagesaufgabe.tick(con, utc(7, 0))
     assert (ergebnis[0].abos, ergebnis[0].gesendet) == (2, 2)
     assert len(ersatz.aufrufe) == 2
 
 
 def test_a_dead_subscription_is_dropped_and_the_others_still_get_it(con, bereit, monkeypatch):
-    abo(con, bereit, "https://push.example.test/tot")
+    abo(con, bereit, "https://push.example.org/tot")
     aufrufe = []
 
     def webpush(**kwargs):
@@ -211,10 +216,10 @@ def test_a_dead_subscription_is_dropped_and_the_others_still_get_it(con, bereit,
         if kwargs["subscription_info"]["endpoint"].endswith("/tot"):
             raise antwort(410)
 
-    monkeypatch.setattr(push, "webpush", webpush)
+    monkeypatch.setattr(melden_senden, "webpush", webpush)
     ergebnis = tagesaufgabe.tick(con, utc(7, 0))
     assert (ergebnis[0].abos, ergebnis[0].gesendet) == (2, 1)
-    assert [a["endpunkt"] for a in push.abos(con, bereit)] == [ENDPUNKT]
+    assert [a["endpunkt"] for a in melden_abos.abos(con, bereit)] == [ENDPUNKT]
 
 
 # ------------------------------------------------------------ Sicherheit des Laufs
@@ -239,7 +244,7 @@ def test_claiming_the_day_is_one_atomic_step(con, nid):
 def test_one_failing_user_does_not_stop_the_others(con, bereit, ersatz, monkeypatch, caplog):
     zweiter = konten.anlegen(con, "Zweiter", PASSWORT)
     wartende(con, zweiter, "Ben Muster")
-    abo(con, zweiter, "https://push.example.test/zweiter")
+    abo(con, zweiter, "https://push.example.org/zweiter")
     echt = tagesmeldung.bauen
 
     def bauen(con_, nutzer_id, heute):

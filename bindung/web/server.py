@@ -15,9 +15,10 @@ import contextlib
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from melden import STATISCH as MELDEN_STATISCH
 from zugang import Zugang
 
-from bindung import db, konten, tagesaufgabe, zugriff
+from bindung import db, konten, push, tagesaufgabe, zugriff
 from bindung.web import basis
 from bindung.web.routen import (
     angehoerige,
@@ -26,14 +27,24 @@ from bindung.web.routen import (
     kalender,
     kontakte,
     personen,
-    push,
     stichtage,
+)
+from bindung.web.routen import (
+    push as push_routen,
 )
 
 
 @contextlib.asynccontextmanager
 async def _lebensdauer(_app: FastAPI):
-    """Die Tagesaufgabe (Tagesmeldung per Push) laeuft, solange die App laeuft."""
+    """Die Tagesaufgabe (Tagesmeldung per Push) laeuft, solange die App laeuft.
+
+    Vorher prueft sie, dass die Tabelle der Abos da ist (`melden` legt sie nur an, wenn sie fehlt).
+    """
+    con = db.verbinden()
+    try:
+        push.tabelle_anlegen(con)
+    finally:
+        con.close()
     async with tagesaufgabe.laufen():
         yield
 
@@ -58,6 +69,8 @@ def bauen(z: Zugang | None = None) -> FastAPI:
     # Cookie mit den anderen Apps; sonst bleibt beides auf diesem Computer.
     g = basis.gefuehl_fuer(bool(z.config.pocket_id))
     app.state.gefuehl = g
+    # Vor dem Ordner `statisch`: das Skript der Bibliothek liegt unter `/statisch/melden/`.
+    app.mount("/statisch/melden", StaticFiles(directory=str(MELDEN_STATISCH)), name="melden")
     app.mount("/statisch", StaticFiles(directory=str(basis.STATISCH)), name="statisch")
 
     @app.middleware("http")
@@ -99,6 +112,6 @@ def bauen(z: Zugang | None = None) -> FastAPI:
     app.include_router(stichtage.router)
     app.include_router(kalender.router)
     app.include_router(einstellungen.router)
-    app.include_router(push.router)       # vor gefuehl: sein /sw.js bringt zusaetzlich Push
+    app.include_router(push_routen.router)  # vor gefuehl: sein /sw.js bringt zusaetzlich Push
     g.install(app)                        # /gefuehl/static, /manifest.webmanifest, Darstellung
     return app

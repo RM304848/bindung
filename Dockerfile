@@ -13,10 +13,10 @@ WORKDIR /app
 COPY requirements.lock ./
 RUN pip install --no-deps -r requirements.lock
 
-# Die gemeinsame Anmeldung (zugang) und das gemeinsame Design (gefuehl) als gebaute Pakete, genau
-# diese Versionen; die Pruefsummen stehen in vendor/SHA256SUMS und werden hier geprueft.
+# Die gemeinsame Anmeldung (zugang), das gemeinsame Design (gefuehl) und der Web-Push (melden) als
+# gebaute Pakete, genau diese Versionen; die Pruefsummen stehen in vendor/SHA256SUMS und werden hier geprueft.
 COPY vendor ./vendor
-RUN cd vendor && sha256sum -c SHA256SUMS && pip install --no-deps ./zugang-*.whl ./gefuehl-*.whl
+RUN cd vendor && sha256sum -c SHA256SUMS && pip install --no-deps ./melden-*.whl ./zugang-*.whl ./gefuehl-*.whl
 
 # Dann die App selbst, ohne etwas ausserhalb der Sperrliste nachzuladen.
 COPY pyproject.toml LICENSE.md ./

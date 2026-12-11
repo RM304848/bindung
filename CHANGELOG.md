@@ -5,6 +5,10 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Tagesmeldung läuft über das gemeinsame Paket `melden`.** Die Anmeldung, der Testknopf und die Pflege der Abos kommen von dort; die Adressen `/push/…` bleiben gleich, bestehende Browser bleiben angemeldet. Die Einstellung zeigt nicht mehr die Zahl der angemeldeten Browser; der Testknopf meldet das Ergebnis jetzt mit Zahl. Der Hinweis über der Liste zeigt sich nur, solange dieser Browser keine Mitteilungen hat.
+
+- **`BINDUNG_PUSH_KONTAKT` ist optional.** Ohne Angabe nimmt Bindung die öffentliche Adresse (`BINDUNG_PUBLIC_URL`). Ist keine der beiden gesetzt, wird keine Tagesmeldung gesendet.
+
 - **Kalender verlinkt die Person.** Jeder Eintrag im Kalender (Geburtstage, Stichtage und „Melden bei“) hat einen Link auf die Seite der Person. Ein Tipp darauf öffnet das Profil in Bindung.
 
 - **Seitenleiste:** Am Computer lässt sie sich mit dem Knopf oben links aus- und einblenden.

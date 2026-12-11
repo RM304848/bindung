@@ -7,11 +7,13 @@ import re
 from pathlib import Path
 
 import gefuehl
+import melden
 import pytest
 import zugang
 
 VENDOR = Path(__file__).resolve().parent.parent / "vendor"
-PAKETE = {"zugang": zugang.__version__, "gefuehl": gefuehl.__version__}
+PAKETE = {"zugang": zugang.__version__, "gefuehl": gefuehl.__version__,
+          "melden": melden.__version__}
 
 
 def test_die_pruefsumme_stimmt_mit_den_paketen_ueberein():
