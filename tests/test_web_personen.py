@@ -691,3 +691,6 @@ def test_javascript_kennt_beide_wege():
     js = (STATISCH / "bindung.js").read_text(encoding="utf-8")
     assert "data-zeige" in js or "dataset.zeige" in js
     assert '"spalte"' in js
+    # Beide Wege nach oben: das Dokument (Browser) und der Inhalt .gf-huelle (installierte App).
+    assert "window.scrollTo(0, 0)" in js
+    assert 'document.querySelector(".gf-huelle")' in js and "huelle.scrollTop = 0" in js

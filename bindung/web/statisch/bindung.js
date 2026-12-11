@@ -10,6 +10,9 @@
     var app = document.getElementById("app");
     if (app) { app.dataset.ansicht = spalte; }
     window.scrollTo(0, 0);
+    // In der installierten Telefon-App scrollt .gf-huelle statt des Dokuments (gefuehl 0.9.1).
+    var huelle = document.querySelector(".gf-huelle");
+    if (huelle) { huelle.scrollTop = 0; }
   }
 
   // Der Zurueck-Pfeil im Kopf einer Spalte.
