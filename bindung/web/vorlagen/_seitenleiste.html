@@ -2,7 +2,7 @@
 {% macro eintrag(name, ziel, anzahl, aktiv) %}
 <li><a class="eintrag{% if aktiv %} eintrag-aktiv{% endif %}" href="{{ ziel.url() }}" hx-get="{{ ziel.url('/liste') }}" hx-target="#liste" hx-swap="outerHTML"{% if aktiv %} aria-current="page"{% endif %}><span class="eintrag-name">{{ name }}</span><span class="zahl">{{ anzahl }}</span></a></li>
 {% endmacro %}
-<nav id="seitenleiste" class="seitenleiste" aria-label="{{ t('bindung.liste.ansicht') }}"{% if oob_seitenleiste %} hx-swap-oob="true"{% endif %}>
+<nav id="seitenleiste" class="seitenleiste gf-wischen" aria-label="{{ t('bindung.liste.ansicht') }}"{% if oob_seitenleiste %} hx-swap-oob="true"{% endif %}>
   <ul class="eintraege">
     {{ eintrag(t("bindung.liste.alle"), neue_ansicht(), zaehler.alle, not ansicht.tag and not ansicht.filter and not ansicht.karte) }}
     {{ eintrag(t("bindung.liste.ohne_kontakt"), neue_ansicht(filter="ohne_kontakt"), zaehler.ohne_kontakt, ansicht.filter == "ohne_kontakt") }}
