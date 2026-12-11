@@ -244,16 +244,28 @@ _NICHTE_NEFFE = {"nichte": "Nichte", "niece": "Nichte", "neffe": "Neffe", "nephe
 
 
 def _nachfragen(con: sqlite3.Connection, nutzer_id: int) -> dict[int, list[str]]:
-    """Je Person die Kinder, Nichten und Neffen als „Name (Kind)“, in Eingabereihenfolge."""
+    """Je Person die Kinder, Nichten und Neffen als „Name (Kind)“, in Eingabereihenfolge.
+
+    Ein Spiegel einer Verknuepfung (das Gegenstueck, das `verknuepfen` anlegt, mit
+    kleinerer Nummer als seine Gegenseite und dem gleichen Freitext) faellt weg: er
+    stellt die Verwandtschaft von der anderen Seite aus dar, nicht von dieser Person aus.
+    """
     ergebnis: dict[int, list[str]] = {}
     for z in con.execute(
-            "SELECT person_id, name, rolle, rolle_text FROM angehoeriger "
-            "WHERE nutzer_id = ? AND (rolle = 'kind' OR rolle = 'sonstiges') ORDER BY id",
+            "SELECT a.id, a.person_id, a.name, a.rolle, a.rolle_text, a.gegenstueck_id, "
+            " g.rolle_text AS gegen_text "
+            "FROM angehoeriger a "
+            "LEFT JOIN angehoeriger g ON g.id = a.gegenstueck_id AND g.nutzer_id = a.nutzer_id "
+            "WHERE a.nutzer_id = ? AND (a.rolle = 'kind' OR a.rolle = 'sonstiges') ORDER BY a.id",
             (nutzer_id,)):
+        text = (z["rolle_text"] or "").strip().lower()
         if z["rolle"] == "kind":
             wort = "Kind"
         else:
-            wort = _NICHTE_NEFFE.get((z["rolle_text"] or "").strip().lower())
+            wort = _NICHTE_NEFFE.get(text)
+            if (wort and z["gegenstueck_id"] is not None and z["gegenstueck_id"] < z["id"]
+                    and (z["gegen_text"] or "").strip().lower() == text):
+                continue  # Spiegel der Verknuepfung
         if wort:
             ergebnis.setdefault(z["person_id"], []).append(f"{z['name']} ({wort})")
     return ergebnis

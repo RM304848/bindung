@@ -33,6 +33,11 @@ def anna(con, nid) -> int:
     return personen.anlegen(con, nid, "Anna Beispiel")
 
 
+@pytest.fixture
+def ben(con, nid) -> int:
+    return personen.anlegen(con, nid, "Ben Muster")
+
+
 def kontakt_vor(con, nid, pid, tage: int, notiz: str | None = None) -> None:
     kontakte.eintragen(con, nid, pid, datum=HEUTE - dt.timedelta(days=tage), art="anruf",
                        notiz=notiz)
@@ -551,8 +556,37 @@ def test_only_the_relatives_of_the_person_are_asked_after(con, nid, anna):
 def test_relatives_of_another_user_are_not_asked_after(con, nid, anna):
     kontakt_vor(con, nid, anna, 10)
     fremd = konten.anlegen(con, "Anderer", PASSWORT)
-    bea = personen.anlegen(con, fremd, "Bea Fremd")
-    angehoerige.anlegen(con, fremd, bea, name="Lea", rolle="kind")
-    angehoerige.anlegen(con, fremd, bea, name="Noah", rolle="sonstiges", rolle_text="Neffe")
+    # Zeilen des Fremden, die auf Annas Person zeigen (kein Pruefpfad fuer die Verknuepfung)
+    for rolle, text in (("kind", None), ("sonstiges", "Neffe")):
+        con.execute("INSERT INTO angehoeriger (nutzer_id, person_id, name, rolle, rolle_text) "
+                    "VALUES (?, ?, ?, ?, ?)", (fremd, anna, "Lea Fremd", rolle, text))
     assert "DESCRIPTION" not in melden(con, nid, anna)
-    assert "Lea" not in kalender.kalender_text(con, fremd)
+    assert "Lea" not in kalender.kalender_text(con, nid)
+
+
+def test_a_linked_nephew_is_asked_after_on_the_side_that_names_him(con, nid, anna, ben):
+    kontakt_vor(con, nid, anna, 10)
+    kontakt_vor(con, nid, ben, 10)
+    angehoerige.anlegen(con, nid, anna, name="Ben Muster", rolle="sonstiges",
+                        rolle_text="Neffe", verknuepfte_person_id=ben)
+    assert zeilen_der_beschreibung(melden(con, nid, anna)) == ["Frag nach: Ben Muster (Neffe)"]
+    assert "DESCRIPTION" not in melden(con, nid, ben)
+
+
+def test_a_linked_mirror_renamed_to_nichte_counts_on_the_other_side(con, nid, anna, ben):
+    kontakt_vor(con, nid, anna, 10)
+    kontakt_vor(con, nid, ben, 10)
+    neffe = angehoerige.anlegen(con, nid, anna, name="Ben Muster", rolle="sonstiges",
+                                rolle_text="Neffe", verknuepfte_person_id=ben)
+    spiegel = angehoerige.laden(con, nid, neffe)["gegenstueck_id"]
+    angehoerige.aendern(con, nid, spiegel, rolle_text="Nichte")
+    assert zeilen_der_beschreibung(melden(con, nid, ben)) == [
+        "Frag nach: Anna Beispiel (Nichte)"]
+
+
+def test_a_linked_kid_is_asked_after_only_by_the_parent(con, nid, anna, ben):
+    kontakt_vor(con, nid, anna, 10)
+    kontakt_vor(con, nid, ben, 10)
+    angehoerige.anlegen(con, nid, anna, name="Mia", rolle="kind", verknuepfte_person_id=ben)
+    assert zeilen_der_beschreibung(melden(con, nid, anna)) == ["Frag nach: Mia (Kind)"]
+    assert "DESCRIPTION" not in melden(con, nid, ben)

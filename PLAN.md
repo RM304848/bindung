@@ -222,6 +222,9 @@ no dictation button and no dictation language setting.
   „Frag nach: Mia (Kind), Ben (Neffe)“ in the entry order, after „Zuletzt
   besprochen“ and before „Zur Person“. Partners, parents, siblings and other
   Sonstiges do not appear; without matching relatives the description is unchanged.
+  The mirror row that a link creates (Sonstiges with the same text, the lower
+  number) is not listed on the other person's event; the names on each side
+  come from that side's own rows.
   The names are then in the calendar subscription, also on the phone's calendar
   service; the rule is fixed, no AI.
 
