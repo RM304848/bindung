@@ -216,6 +216,14 @@ no dictation button and no dictation language setting.
   updates rather than duplicates. Every entry links to its person's page: `URL`
   and a line „Zur Person: …“ in `DESCRIPTION`, with the public URL (or, without one,
   the address the settings page uses) plus the base path. The link has no secret.
+- **"Frag nach" line.** A "Melden bei" event also lists the person's children,
+  nieces and nephews (relatives with role `kind`, and role `sonstiges` whose free
+  text is Nichte or Neffe, also niece or nephew, any case): one line
+  „Frag nach: Mia (Kind), Ben (Neffe)“ in the entry order, after „Zuletzt
+  besprochen“ and before „Zur Person“. Partners, parents, siblings and other
+  Sonstiges do not appear; without matching relatives the description is unchanged.
+  The names are then in the calendar subscription, also on the phone's calendar
+  service; the rule is fixed, no AI.
 
 ## 10. Notifications
 

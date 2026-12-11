@@ -1,6 +1,6 @@
 # 002: Im Kalendereintrag nach Kindern, Nichten und Neffen fragen
 
-Status: **offen**
+Status: **umgesetzt, wartet auf Review**
 
 ## Idee
 Sind bei einer Person Kinder, Nichten oder Neffen eingetragen, erinnert der Eintrag

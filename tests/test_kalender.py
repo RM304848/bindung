@@ -474,3 +474,85 @@ def test_a_long_link_is_folded_and_reads_back_whole(con, nid, anna):
     text = kalender.kalender_text(con, nid, wurzel=lang)
     assert all(len(zeile.encode()) <= 75 for zeile in text.split("\r\n"))
     assert nach_uid(text)[f"melden-{anna}@bindung"]["URL"] == f"{lang}/personen/{anna}"
+
+
+# ------------------------------------------------- Melden bei: nach Kindern fragen
+
+def melden(con, nid, pid, wurzel=None) -> dict:
+    return nach_uid(kalender.kalender_text(con, nid, wurzel=wurzel))[f"melden-{pid}@bindung"]
+
+
+def zeilen_der_beschreibung(e: dict) -> list[str]:
+    return entmaskieren(e["DESCRIPTION"]).split("\n")
+
+
+def test_kids_and_nieces_and_nephews_are_asked_after_in_entry_order(con, nid, anna):
+    kontakt_vor(con, nid, anna, 10, notiz="Umzug")
+    angehoerige.anlegen(con, nid, anna, name="Mia", rolle="kind")
+    angehoerige.anlegen(con, nid, anna, name="Ben", rolle="sonstiges", rolle_text="Neffe")
+    angehoerige.anlegen(con, nid, anna, name="Lea", rolle="sonstiges", rolle_text="Nichte")
+    e = melden(con, nid, anna)
+    assert zeilen_der_beschreibung(e) == [
+        "Zuletzt besprochen: Umzug", "Frag nach: Mia (Kind), Ben (Neffe), Lea (Nichte)"]
+
+
+def test_the_ask_line_sits_between_last_talk_and_the_person_link(con, nid, anna):
+    kontakt_vor(con, nid, anna, 10, notiz="Umzug")
+    angehoerige.anlegen(con, nid, anna, name="Mia", rolle="kind")
+    e = melden(con, nid, anna, wurzel="https://bindung.example/app")
+    assert zeilen_der_beschreibung(e) == [
+        "Zuletzt besprochen: Umzug", "Frag nach: Mia (Kind)",
+        "Zur Person: https://bindung.example/app/personen/" + str(anna)]
+
+
+def test_the_ask_line_works_without_a_note(con, nid, anna):
+    kontakt_vor(con, nid, anna, 10)
+    angehoerige.anlegen(con, nid, anna, name="Mia", rolle="kind")
+    e = melden(con, nid, anna)
+    assert zeilen_der_beschreibung(e) == ["Frag nach: Mia (Kind)"]
+
+
+@pytest.mark.parametrize("text, wort", [
+    ("NICHTE", "Nichte"), ("nichte", "Nichte"), ("  Neffe ", "Neffe"),
+    ("niece", "Nichte"), ("Nephew", "Neffe"),
+])
+def test_niece_and_nephew_words_in_any_case(con, nid, anna, text, wort):
+    kontakt_vor(con, nid, anna, 10)
+    angehoerige.anlegen(con, nid, anna, name="Lea", rolle="sonstiges", rolle_text=text)
+    assert zeilen_der_beschreibung(melden(con, nid, anna)) == [f"Frag nach: Lea ({wort})"]
+
+
+@pytest.mark.parametrize("rolle, rolle_text", [
+    ("partner", None), ("elternteil", None), ("geschwister", None),
+    ("sonstiges", "Patentante"), ("sonstiges", "Onkel"), ("sonstiges", None),
+    ("sonstiges", "Tochter der Nichte"),
+])
+def test_other_relatives_are_not_asked_after(con, nid, anna, rolle, rolle_text):
+    kontakt_vor(con, nid, anna, 10)
+    angehoerige.anlegen(con, nid, anna, name="Ute", rolle=rolle, rolle_text=rolle_text)
+    assert "DESCRIPTION" not in melden(con, nid, anna)
+
+
+def test_without_matching_relatives_the_entry_stays_as_before(con, nid, anna):
+    kontakt_vor(con, nid, anna, 10, notiz="Umzug")
+    angehoerige.anlegen(con, nid, anna, name="Ute", rolle="geschwister")
+    assert zeilen_der_beschreibung(melden(con, nid, anna)) == ["Zuletzt besprochen: Umzug"]
+
+
+def test_only_the_relatives_of_the_person_are_asked_after(con, nid, anna):
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    kontakt_vor(con, nid, anna, 10)
+    kontakt_vor(con, nid, ben, 10)
+    angehoerige.anlegen(con, nid, ben, name="Mia", rolle="kind")
+    assert "DESCRIPTION" not in melden(con, nid, anna)
+    assert zeilen_der_beschreibung(melden(con, nid, ben)) == ["Frag nach: Mia (Kind)"]
+
+
+def test_relatives_of_another_user_are_not_asked_after(con, nid, anna):
+    kontakt_vor(con, nid, anna, 10)
+    fremd = konten.anlegen(con, "Anderer", PASSWORT)
+    bea = personen.anlegen(con, fremd, "Bea Fremd")
+    angehoerige.anlegen(con, fremd, bea, name="Lea", rolle="kind")
+    angehoerige.anlegen(con, fremd, bea, name="Noah", rolle="sonstiges", rolle_text="Neffe")
+    assert "DESCRIPTION" not in melden(con, nid, anna)
+    assert "Lea" not in kalender.kalender_text(con, fremd)

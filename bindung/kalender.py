@@ -239,20 +239,46 @@ def melden_tag(faellig_am: dt.date, heute: dt.date) -> dt.date:
     return naechste_durchsicht(heute)
 
 
+#: Die Verwandtschaft aus dem Freitext einer Nichte oder eines Neffen (Gross/Klein egal).
+_NICHTE_NEFFE = {"nichte": "Nichte", "niece": "Nichte", "neffe": "Neffe", "nephew": "Neffe"}
+
+
+def _nachfragen(con: sqlite3.Connection, nutzer_id: int) -> dict[int, list[str]]:
+    """Je Person die Kinder, Nichten und Neffen als „Name (Kind)“, in Eingabereihenfolge."""
+    ergebnis: dict[int, list[str]] = {}
+    for z in con.execute(
+            "SELECT person_id, name, rolle, rolle_text FROM angehoeriger "
+            "WHERE nutzer_id = ? AND (rolle = 'kind' OR rolle = 'sonstiges') ORDER BY id",
+            (nutzer_id,)):
+        if z["rolle"] == "kind":
+            wort = "Kind"
+        else:
+            wort = _NICHTE_NEFFE.get((z["rolle_text"] or "").strip().lower())
+        if wort:
+            ergebnis.setdefault(z["person_id"], []).append(f"{z['name']} ({wort})")
+    return ergebnis
+
+
 def _melden_ereignisse(con: sqlite3.Connection, nutzer_id: int, heute: dt.date,
                        stempel: dt.datetime, wurzel: str | None) -> list[list[str]]:
     namen = {z["id"]: z["name"] for z in con.execute(
         "SELECT id, name FROM person WHERE nutzer_id = ? AND archiviert_am IS NULL", (nutzer_id,))}
     notizen = kontakte.letzte_notizen(con, nutzer_id)
+    nachfragen = _nachfragen(con, nutzer_id)
     ergebnis = []
     for person_id, bindung in sorted(faelligkeit.bindungen(con, nutzer_id, heute).items()):
         if bindung.zustand == faelligkeit.UNBEKANNT or person_id not in namen:
             continue
         zeile = _erste_zeile(notizen.get(person_id))
+        zeilen = []
+        if zeile:
+            zeilen.append(f"Zuletzt besprochen: {zeile}")
+        if nachfragen.get(person_id):
+            zeilen.append("Frag nach: " + ", ".join(nachfragen[person_id]))
         ergebnis.append(ereignis(
             f"melden-{person_id}@bindung", melden_tag(bindung.faellig_am, heute),
             f"Melden bei {namen[person_id]}", stempel,
-            beschreibung=f"Zuletzt besprochen: {zeile}" if zeile else None,
+            beschreibung="\n".join(zeilen) or None,
             adresse=personen_adresse(wurzel, person_id), erinnerung=True))
     return ergebnis
 
