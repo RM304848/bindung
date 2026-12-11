@@ -114,6 +114,15 @@ summary::-webkit-details-marker { display: none; }
 .knopfreihe > * { flex: 1 1 auto; }
 .suche .gf-feld { margin-top: 0; }
 
+/* Die Suche bleibt oben stehen, wenn man in der Liste weiter nach unten scrollt: sie haftet am Rand
+   des Scrollbereichs (Seite, Spalte am Computer, Seite "Touchpoint"), am Telefon unter der Statusleiste. Der
+   negative Aussenabstand haelt die Hoehe im Ruhezustand wie vorher; der volle Grund deckt die
+   Zeilen ab, die darunter durchlaufen. */
+.werkzeuge, .blatt > .suche {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2;
+  padding-block: var(--abstand-2); margin-block: calc(-1 * var(--abstand-2)); background: var(--grund);
+}
+
 /* Personen in der Liste */
 .listenkoerper { display: flex; flex-direction: column; gap: var(--abstand-2); }
 .zeilen { display: flex; flex-direction: column; gap: var(--abstand-1); }
