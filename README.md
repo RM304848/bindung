@@ -8,18 +8,21 @@ am Mac: Seitenleiste mit Tags, Liste mit drei Karten, Seite zur Person.
 Deine Daten bleiben auf deinem eigenen Rechner oder Server. Es gibt keine
 KI zur Laufzeit; Fälligkeiten und Meldungen kommen aus festen Regeln.
 
-Stand: Version 0.1.0, das erste Release (siehe [`CHANGELOG.md`](CHANGELOG.md)).
+Stand: Version 0.5.1; was seither dazukam, steht in
+[`CHANGELOG.md`](CHANGELOG.md) unter „Unveröffentlicht“.
 Der Plan steht in [`PLAN.md`](PLAN.md), die Begriffe in [`CONTEXT.md`](CONTEXT.md).
 
 ## Installation
 
 ### Im Terminal
 
-Python 3.12 vorausgesetzt.
+Python 3.12 vorausgesetzt. Die gemeinsamen Pakete `zugang` (Anmeldung), `gefuehl`
+(Design) und `melden` (Web-Push) liegen als Wheels in `vendor/` und werden beim
+Installieren mit angegeben:
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
+.venv/bin/pip install vendor/*.whl -e '.[dev]'
 ```
 
 Einen Nutzer anlegen (das Passwort wird zweimal abgefragt):
@@ -54,7 +57,7 @@ App läuft; sie in den Anmeldeobjekten des Macs einzutragen (Systemeinstellungen
 Selbst bauen (braucht die `paket`-Abhängigkeiten, siehe `pyproject.toml`):
 
 ```bash
-.venv/bin/pip install -e '.[dev,paket]'
+.venv/bin/pip install vendor/*.whl -e '.[dev,paket]'
 werkzeuge/paket/bauen.sh
 ```
 
@@ -76,12 +79,21 @@ gebauten App in einem leeren Datenordner.
 
 ## Betrieb auf einem Server
 
-Das gibt es heute: `bindung serve` mit Einstellungen aus der Umgebung (Tabelle
-unten), die Daten in einem einzigen Ordner (`BINDUNG_DATEN`, im Container als
-eingehängtes Volume gedacht), Nutzer von der Kommandozeile. Bindung selbst
-spricht nur http und erwartet davor einen Proxy, der https übernimmt;
-`BINDUNG_SICHER=1` sagt, dass er davorsteht. Ein **Docker-Image** mit
-Compose-Datei und TLS-Proxy ist geplant, aber noch nicht gebaut.
+Das [`Dockerfile`](Dockerfile) baut das Image: genaue Versionen aus
+`requirements.lock`, die Wheels aus `vendor/` mit geprüften Prüfsummen, ein
+gewöhnlicher Nutzer statt root. Alle Daten liegen in einem Ordner (`/daten`), den
+du als Volume einhängst. Compose-Datei und Proxy gehören nicht zu diesem
+Repository (beim Autor liegen sie im Repository `homeserver`).
+
+Bindung selbst spricht nur http und erwartet davor einen Proxy, der https
+übernimmt. `BINDUNG_PUBLIC_URL` nennt die Adresse, unter der du Bindung erreichst.
+
+Angemeldet wird mit Passwörtern, die Bindung selbst verwaltet, oder über
+Pocket ID (`BINDUNG_LOGIN=pocket-id`); ohne Anmeldung geht es nur auf dem eigenen
+Rechner. Im Container hört der Server auf `0.0.0.0`: Solange nicht Pocket ID
+eingestellt oder ein Nutzer mit Passwort angelegt ist, startet er dort nur mit
+`BINDUNG_ONLY_THIS_COMPUTER=1`, und der Port darf dann nur auf `127.0.0.1`
+veröffentlicht sein.
 
 ## Einstellungen aus der Umgebung
 
@@ -90,8 +102,15 @@ Compose-Datei und TLS-Proxy ist geplant, aber noch nicht gebaut.
 | `BINDUNG_DATEN` | Datenordner | `~/Library/Application Support/Bindung` (Mac) |
 | `BINDUNG_HOST` | Adresse, an die der Server bindet | `127.0.0.1` |
 | `BINDUNG_PORT` | Port von `bindung serve` | `8785` |
-| `BINDUNG_SICHER` | `1`, wenn ein TLS-Proxy davorsteht (Cookie wird `Secure`) | aus |
-| `BINDUNG_PUSH_KONTAKT` | Kontaktadresse (`sub`) in den Push-Schlüsseln; optional | die öffentliche Adresse (`BINDUNG_PUBLIC_URL`); ohne beides wird nichts gesendet |
+| `BINDUNG_PUBLIC_URL` | Öffentliche Adresse, beginnt mit `https://`: das Cookie wird `Secure`, die Links in den Kalendereinträgen und der Push-Kontakt nutzen sie | leer |
+| `BINDUNG_BASE_PATH` | Unterpfad hinter dem Proxy, z. B. `/bindung` | leer (Wurzel) |
+| `BINDUNG_SICHER` | `1`: die unter „Einstellungen › Kalender“ angezeigte Adresse beginnt immer mit `https`, auch wenn der Proxy kein `X-Forwarded-Proto` setzt | aus |
+| `BINDUNG_LOGIN` | `pocket-id` für die Anmeldung über Pocket ID | leer (Wahl auf dem Startbildschirm) |
+| `BINDUNG_OIDC_ISSUER` | Adresse von Pocket ID (`https://…`); nötig mit `pocket-id` | leer |
+| `BINDUNG_OIDC_CLIENT_ID` | Client-ID aus Pocket ID; nötig mit `pocket-id` | leer |
+| `BINDUNG_OIDC_CLIENT_SECRET` | Client-Geheimnis aus Pocket ID; nötig mit `pocket-id` | leer |
+| `BINDUNG_ONLY_THIS_COMPUTER` | `1`, wenn der Server ohne Pocket ID auf `0.0.0.0` hört und der Port nur auf diesem Rechner veröffentlicht ist | aus |
+| `BINDUNG_PUSH_KONTAKT` | Kontaktadresse (`sub`) in den Push-Schlüsseln; optional | `BINDUNG_PUBLIC_URL`; ohne beides wird nichts gesendet |
 | `BINDUNG_TAGESAUFGABE` | `0` schaltet die Tagesmeldung dieses Prozesses aus | an |
 
 Nur für die Mac-App (`bindung app`): `BINDUNG_APP_PORT` (Vorgabe `8788`),
