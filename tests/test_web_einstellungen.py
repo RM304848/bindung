@@ -408,11 +408,20 @@ def test_darstellung_ist_vorgabe_dunkel_und_steht_am_html(angemeldet):
     assert 'data-modus="dunkel"' in _html_kopf(angemeldet.get("/").text)
     seite = angemeldet.get("/einstellungen").text
     assert ">Darstellung<" in seite and "oben rechts im Menü" in seite
-    # Die Wahl steht im Menue der Shell: Dunkel, Hell, System.
-    menue = re.search(r'<details class="gf-konto".*?</details>', seite, flags=re.S).group(0)
-    assert re.findall(r'name="modus" value="(\w+)"', menue) == ["dunkel", "hell", "system"]
-    # Daneben der Knopf, der mit einem Klick zwischen Hell und Dunkel wechselt.
+    # Mit Skript waehlt man die Darstellung am Umschalter (Sonne/Mond): Gedrueckthalten oder
+    # Rechtsklick oeffnet das verborgene Menue Dunkel, Hell, System.
     assert 'class="gf-umschalter"' in seite
+    umschalter_menue = re.search(
+        r'<form[^>]*id="gf-darstellung-menue".*?</form>', seite, flags=re.S).group(0)
+    assert " hidden" in umschalter_menue.split(">", 1)[0]
+    assert re.findall(r'name="modus" value="(\w+)"', umschalter_menue) == [
+        "dunkel", "hell", "system"]
+    # Das Kontomenue fuehrt die Darstellung nur ohne Skript (noscript), nicht doppelt.
+    konto = re.search(r'<details class="gf-konto".*?</details>', seite, flags=re.S).group(0)
+    ohne_skript = re.search(r"<noscript>(.*?)</noscript>", konto, flags=re.S).group(1)
+    assert re.findall(r'name="modus" value="(\w+)"', ohne_skript) == [
+        "dunkel", "hell", "system"]
+    assert konto.count('name="modus"') == 3
     assert 'name="darstellung"' not in seite
 
 
