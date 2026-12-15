@@ -5,37 +5,74 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
-- **Tagesmeldung läuft über das gemeinsame Paket `melden`.** Die Anmeldung, der Testknopf und die Pflege der Abos kommen von dort; die Adressen `/push/…` bleiben gleich, bestehende Browser bleiben angemeldet. Die Einstellung zeigt nicht mehr die Zahl der angemeldeten Browser; der Testknopf meldet das Ergebnis jetzt mit Zahl. Der Hinweis über der Liste zeigt sich nur, solange dieser Browser keine Mitteilungen hat.
+## 0.6.0 (2026-12-15)
 
-- **`BINDUNG_PUSH_KONTAKT` ist optional.** Ohne Angabe nimmt Bindung die öffentliche Adresse (`BINDUNG_PUBLIC_URL`). Ist keine der beiden gesetzt, wird keine Tagesmeldung gesendet.
+Die Seite einer Person ist zuerst zum Lesen da, der Kalender erinnert an Kinder, Nichten und Neffen, und Bindung nimmt Änderungen nur noch von der eigenen Seite an. Die Datenbank verliert eine ungenutzte Spalte (die Sprache des Diktats); alle Daten bleiben erhalten.
 
-- **Kalender verlinkt die Person.** Jeder Eintrag im Kalender (Geburtstage, Stichtage und „Melden bei“) hat einen Link auf die Seite der Person. Ein Tipp darauf öffnet das Profil in Bindung.
-
-- **Seitenleiste:** Am Computer lässt sie sich mit dem Knopf oben links aus- und einblenden.
-
-- **Diktieren ist entfernt.** Der Mikrofonknopf in den Textfeldern und die Spracheinstellung unter „Einstellungen › Diktat“ sind weg. Ein späteres Spracherkennungsmodell bringt das Diktieren mit eigener Sprachwahl zurück.
-
-- Die Startseite heißt „Launchpad“: der Knopf nennt sie jetzt so (gefuehl 0.5.2).
+### Personen und Touchpoints
 
 - **Erst lesen, dann bearbeiten.** Die Seite einer Person zeigt oben Name, Stand,
   Kontakt, Notiz und worüber ihr zuletzt gesprochen habt. Die Felder liegen unter
   „Angaben bearbeiten“.
-- **Du siehst, dass gespeichert ist.** Nach einem Touchpoint steht „Touchpoint
-  gespeichert“ da, der neue Eintrag ist markiert, und die Tagesmeldung stimmt.
-- **Tagesmeldung** nur noch kurz über der Startliste, nicht mehr in jeder Ansicht.
-- **„Diese Woche“ heißt auch so.** Die Überschrift nennt die gewählte Karte.
 - **Schneller anlegen.** Name eintragen und „Anlegen“; alles Weitere steht unter
   „Mehr Angaben“.
 - **„Touchpoint“ meint die offene Person**, ohne erst „Mit wem?“ zu fragen.
+- **Du siehst, dass gespeichert ist.** Nach einem Touchpoint steht „Touchpoint
+  gespeichert“ da, der neue Eintrag ist markiert, und die Tagesmeldung stimmt.
+- **Die Suche bleibt oben stehen**, wenn du in der Liste oder in der Auswahl beim
+  Touchpoint weiter scrollst.
 - **Am Computer** rollen Liste und Person getrennt, und es gibt Tasten: „/“ sucht,
-  „n“ legt eine Person an, „t“ trägt einen Touchpoint ein.
+  „n“ legt eine Person an, „t“ trägt einen Touchpoint ein. Die Seitenleiste lässt sich
+  mit dem Knopf oben links aus- und einblenden.
 
+### Liste und Aussehen
+
+- **Liste weiter oben.** Kennzahlen und Filter sind kompakter, die Knöpfe zum
+  Hinzufügen stehen unter der Liste. Auf dem Telefon lässt sich die Filterreihe seitlich
+  wischen.
+- **„Diese Woche“ heißt auch so.** Die Überschrift nennt die gewählte Karte.
+- **Tagesmeldung** nur noch kurz über der Startliste, nicht mehr in jeder Ansicht.
 - **Neue Farben.** Hell ist jetzt warm mit Terrakotta, Dunkel ein warmes
   Anthrazit mit Petrol. Auch das App-Symbol hat die neuen Farben.
 - **„Erkaltet“ fällt auf.** Die Markierung hat eine eigene Beerenfarbe und sieht
   nicht mehr aus wie ein Knopf oder Link.
-- **Liste weiter oben.** Kennzahlen und Filter sind kompakter, die Knöpfe zum
-  Hinzufügen stehen unter der Liste.
+- **Hell und Dunkel** wählst du im Menü oben rechts. Beim Seitenwechsel zeigt ein
+  schmaler Balken, dass geladen wird. Datums- und Uhrzeitfelder sind auf dem iPhone nicht
+  mehr zu breit.
+- Die Startseite heißt „Launchpad“, und der Knopf nennt sie so.
+
+### Kalender
+
+- **Jeder Eintrag verlinkt die Person.** Geburtstage, Stichtage und „Melden bei“ haben
+  einen Link; ein Tipp darauf öffnet ihre Seite in Bindung.
+- **„Melden bei“ erinnert an die Kinder.** Sind bei der Person Kinder, Nichten oder Neffen
+  eingetragen, steht im Eintrag „Frag nach: …“ mit ihren Namen.
+
+### Mitteilungen und Anmeldung
+
+- **Die Tagesmeldung läuft über das gemeinsame Paket der Apps.** Bestehende Browser bleiben
+  angemeldet. Die Einstellung zeigt nicht mehr die Zahl der angemeldeten Browser, und der
+  Testknopf meldet das Ergebnis mit Zahl. Der Hinweis über der Liste zeigt sich nur, solange
+  dieser Browser keine Mitteilungen hat.
+- **Abmelden** beendet auch die Anmeldung bei Pocket ID.
+
+### Entfallen
+
+- **Diktieren.** Der Mikrofonknopf in den Textfeldern und die Spracheinstellung unter
+  „Einstellungen › Diktat“ sind weg.
+
+### Sicherheit
+
+- **Änderungen nur von Bindung selbst.** Eine andere Webseite kann über deinen Browser nichts
+  mehr in Bindung anlegen, ändern oder löschen, auch keine andere Adresse unter derselben
+  Domain und auch nicht ohne Anmeldung auf deinem eigenen Rechner. Vorher prüften das nur das
+  Beenden der Mac-App und die Mitteilungen.
+
+### Für den Betrieb
+
+- `BINDUNG_BASE_PATH`: Bindung läuft auch unter einem Pfad wie `/bindung/` hinter einem Proxy.
+- `BINDUNG_PUSH_KONTAKT` ist optional. Ohne Angabe nimmt Bindung die öffentliche Adresse
+  (`BINDUNG_PUBLIC_URL`); ist keine der beiden gesetzt, wird keine Tagesmeldung gesendet.
 
 ## 0.5.1 (2026-12-04)
 
