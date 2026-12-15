@@ -8,7 +8,7 @@ am Mac: Seitenleiste mit Tags, Liste mit drei Karten, Seite zur Person.
 Deine Daten bleiben auf deinem eigenen Rechner oder Server. Es gibt keine
 KI zur Laufzeit; Fälligkeiten und Meldungen kommen aus festen Regeln.
 
-Stand: Version 0.6.0; was seither dazukam, steht in
+Stand: Version 0.6.1; was seither dazukam, steht in
 [`CHANGELOG.md`](CHANGELOG.md) unter „Unveröffentlicht“.
 Der Plan steht in [`PLAN.md`](PLAN.md), die Begriffe in [`CONTEXT.md`](CONTEXT.md).
 

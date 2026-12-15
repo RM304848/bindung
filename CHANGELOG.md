@@ -5,6 +5,12 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+## 0.6.1 (2026-12-15)
+
+Die Mac-App startet wieder. Für die Web-App ändert sich nichts gegenüber 0.6.0, dort steht, was neu ist.
+
+- **Mac-App:** Seit der Umstellung der Tagesmeldung fehlte ihr ein Teil, und sie brach beim Start ab. Jetzt ist er dabei.
+
 ## 0.6.0 (2026-12-15)
 
 Die Seite einer Person ist zuerst zum Lesen da, der Kalender erinnert an Kinder, Nichten und Neffen, und Bindung nimmt Änderungen nur noch von der eigenen Seite an. Die Datenbank verliert eine ungenutzte Spalte (die Sprache des Diktats); alle Daten bleiben erhalten.
