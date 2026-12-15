@@ -19,7 +19,7 @@ from __future__ import annotations
 import datetime as dt
 import sqlite3
 
-from bindung import personen, stichtage
+from bindung import db, personen, stichtage
 from bindung.personen import EingabeFehler, NichtGefunden
 
 #: Die Rollen mit ihrem Wort in der Oberflaeche.
@@ -130,17 +130,13 @@ def anlegen(con: sqlite3.Connection, nutzer_id: int, person_id: int, *, name: ob
     name, rolle = _name(name), _rolle(rolle)
     text = _text_oder_none(rolle_text) if rolle == SONSTIGES else None
     tag = _geburtstag(geburtstag, heute)
-    try:
+    with db.transaktion(con):
         neu = con.execute(
             "INSERT INTO angehoeriger (nutzer_id, person_id, name, rolle, rolle_text, geburtstag) "
             "VALUES (?, ?, ?, ?, ?, ?)", (nutzer_id, person_id, name, rolle, text, tag)).lastrowid
         stichtage.geburtstag_abgleichen(con, nutzer_id, _eintrag(con, nutzer_id, neu))
         if andere is not None:
             _verknuepfen(con, nutzer_id, _eintrag(con, nutzer_id, neu), andere)
-    except Exception:
-        con.rollback()
-        raise
-    con.commit()
     return neu
 
 
@@ -169,14 +165,10 @@ def aendern(con: sqlite3.Connection, nutzer_id: int, angehoeriger_id: int, **fel
     if not werte:
         return
     zuweisung = ", ".join(f"{spalte} = ?" for spalte in werte)
-    try:
+    with db.transaktion(con):
         con.execute(f"UPDATE angehoeriger SET {zuweisung} WHERE id = ? AND nutzer_id = ?",
                     (*werte.values(), angehoeriger_id, nutzer_id))
         stichtage.geburtstag_abgleichen(con, nutzer_id, _eintrag(con, nutzer_id, angehoeriger_id))
-    except Exception:
-        con.rollback()
-        raise
-    con.commit()
 
 
 def _gegenseite_entfernen(con: sqlite3.Connection, nutzer_id: int,
@@ -198,16 +190,12 @@ def loeschen(con: sqlite3.Connection, nutzer_id: int, angehoeriger_id: int) -> i
     Gibt die Nummer der Person zurueck, bei der er stand.
     """
     eintrag = _eintrag(con, nutzer_id, angehoeriger_id)
-    try:
+    with db.transaktion(con):
         _gegenseite_entfernen(con, nutzer_id, eintrag)
         con.execute("DELETE FROM stichtag WHERE angehoeriger_id = ? AND nutzer_id = ?",
                     (angehoeriger_id, nutzer_id))
         con.execute("DELETE FROM angehoeriger WHERE id = ? AND nutzer_id = ?",
                     (angehoeriger_id, nutzer_id))
-    except Exception:
-        con.rollback()
-        raise
-    con.commit()
     return eintrag["person_id"]
 
 
@@ -251,13 +239,8 @@ def verknuepfen(con: sqlite3.Connection, nutzer_id: int, angehoeriger_id: int,
     """
     eintrag = _eintrag(con, nutzer_id, angehoeriger_id)
     andere = _verknuepfbare_person(con, nutzer_id, eintrag["person_id"], person_id)
-    try:
-        gegen = _verknuepfen(con, nutzer_id, eintrag, andere)
-    except Exception:
-        con.rollback()
-        raise
-    con.commit()
-    return gegen
+    with db.transaktion(con):
+        return _verknuepfen(con, nutzer_id, eintrag, andere)
 
 
 def entknuepfen(con: sqlite3.Connection, nutzer_id: int, angehoeriger_id: int) -> None:
@@ -265,11 +248,7 @@ def entknuepfen(con: sqlite3.Connection, nutzer_id: int, angehoeriger_id: int) -
     eintrag = _eintrag(con, nutzer_id, angehoeriger_id)
     if eintrag["verknuepfte_person_id"] is None:
         raise EingabeFehler("Dieser Angehörige ist nicht verknüpft.")
-    try:
+    with db.transaktion(con):
         _gegenseite_entfernen(con, nutzer_id, eintrag)
         con.execute("UPDATE angehoeriger SET verknuepfte_person_id = NULL, gegenstueck_id = NULL "
                     "WHERE id = ? AND nutzer_id = ?", (angehoeriger_id, nutzer_id))
-    except Exception:
-        con.rollback()
-        raise
-    con.commit()

@@ -23,6 +23,9 @@ from bindung.web import basis
 
 router = APIRouter()
 
+# Schreibende Routen nur vom eigenen Ursprung (Ticket 004); GET bleibt offen.
+SCHREIBEN = [Depends(basis.nur_eigener_ursprung)]
+
 
 def _besitzer(request: Request) -> int | None:
     nutzer = basis.nutzer(request)
@@ -58,7 +61,7 @@ def service_worker(request: Request):
                     headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
 
 
-@router.post("/hinweis/weggeklickt")
+@router.post("/hinweis/weggeklickt", dependencies=SCHREIBEN)
 def hinweis_wegklicken(request: Request):
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
     tagesmeldung.hinweis_wegklicken(con, nutzer_id, personen.heute(con, nutzer_id))

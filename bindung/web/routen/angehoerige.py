@@ -34,6 +34,9 @@ from bindung.web.ansicht import (
 
 router = APIRouter()
 
+# Schreibende Routen nur vom eigenen Ursprung (Ticket 004); GET bleibt offen.
+SCHREIBEN = [Depends(basis.nur_eigener_ursprung)]
+
 #: Die Kennung des Ziels der Auswahl: „neu“ oder die Nummer des Eintrags.
 _ZIEL = re.compile(r"^[a-z0-9]{1,12}$")
 
@@ -115,7 +118,7 @@ def kandidaten(request: Request, person_id: int, ziel: str = "neu", suche: str =
 
 # ------------------------------------------------------------------ Anlegen
 
-@router.post("/personen/{person_id}/angehoerige")
+@router.post("/personen/{person_id}/angehoerige", dependencies=SCHREIBEN)
 def angehoeriger_anlegen(request: Request, person_id: int,
                          formular: dict = Depends(formular_lesen)):
     person_oder_404(request, person_id)
@@ -155,7 +158,7 @@ def eintrag_bearbeiten(request: Request, angehoeriger_id: int):
                             werte=werte_aus_eintrag(zeile))
 
 
-@router.post("/angehoerige/{angehoeriger_id}")
+@router.post("/angehoerige/{angehoeriger_id}", dependencies=SCHREIBEN)
 def eintrag_speichern(request: Request, angehoeriger_id: int,
                       formular: dict = Depends(formular_lesen)):
     zeile = _eintrag_oder_404(request, angehoeriger_id)
@@ -175,7 +178,7 @@ def eintrag_speichern(request: Request, angehoeriger_id: int,
     return _abschnitt(request, zeile["person_id"])
 
 
-@router.post("/angehoerige/{angehoeriger_id}/loeschen")
+@router.post("/angehoerige/{angehoeriger_id}/loeschen", dependencies=SCHREIBEN)
 def eintrag_loeschen(request: Request, angehoeriger_id: int):
     _eintrag_oder_404(request, angehoeriger_id)
     person_id = angehoerige.loeschen(basis.con(request), basis.nutzer(request)["id"],
@@ -185,7 +188,7 @@ def eintrag_loeschen(request: Request, angehoeriger_id: int):
 
 # --------------------------------------------------------------- Verknuepfung
 
-@router.post("/angehoerige/{angehoeriger_id}/verknuepfen")
+@router.post("/angehoerige/{angehoeriger_id}/verknuepfen", dependencies=SCHREIBEN)
 def eintrag_verknuepfen(request: Request, angehoeriger_id: int,
                         formular: dict = Depends(formular_lesen)):
     zeile = _eintrag_oder_404(request, angehoeriger_id)
@@ -202,7 +205,7 @@ def eintrag_verknuepfen(request: Request, angehoeriger_id: int,
     return _abschnitt(request, zeile["person_id"])
 
 
-@router.post("/angehoerige/{angehoeriger_id}/entknuepfen")
+@router.post("/angehoerige/{angehoeriger_id}/entknuepfen", dependencies=SCHREIBEN)
 def eintrag_entknuepfen(request: Request, angehoeriger_id: int):
     zeile = _eintrag_oder_404(request, angehoeriger_id)
     try:

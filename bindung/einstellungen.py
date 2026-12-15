@@ -32,9 +32,6 @@ ZEITZONEN = (
     "America/Argentina/Buenos_Aires", "UTC",
 )
 
-#: Die Darstellung mit ihrem Wort in der Oberflaeche; `system` folgt dem Geraet.
-DARSTELLUNGEN = {"system": "System", "hell": "Hell", "dunkel": "Dunkel"}
-
 _UHRZEIT = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 
@@ -97,13 +94,3 @@ def erinnern_speichern(con: sqlite3.Connection, nutzer_id: int, *, vorgabe_inter
                 "zeitzone = ?, tagesmeldung_zeit = ? WHERE id = ?",
                 (intervall, vorlauf, zone, uhrzeit, nutzer_id))
     con.commit()
-
-
-def darstellung_speichern(con: sqlite3.Connection, nutzer_id: int, darstellung: object) -> str:
-    """Speichert die Darstellung (`system`, `hell` oder `dunkel`) und gibt sie zurueck."""
-    text = str(darstellung or "").strip()
-    if text not in DARSTELLUNGEN:
-        raise EingabeFehler("Wähle System, Hell oder Dunkel.")
-    con.execute("UPDATE nutzer SET darstellung = ? WHERE id = ?", (text, nutzer_id))
-    con.commit()
-    return text

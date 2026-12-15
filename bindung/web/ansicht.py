@@ -17,7 +17,6 @@ einem anderen gehoert, ist ein 404 -- nie ein 403, das das Dasein verriete.
 
 from __future__ import annotations
 
-import datetime as dt
 import json
 from dataclasses import dataclass, replace
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -129,15 +128,6 @@ class Zeile:
     notiz: str
     #: Der naechste Stichtag im Vorlauf: die zweite Plakette der Zeile.
     stichtag: stichtage.Vorkommen | None = None
-
-
-def stichtag_personen(con, nutzer_id: int, heute: dt.date) -> set[int]:
-    """Personen mit einem Stichtag im Vorlauf -- sie stehen auf der Karte „Diese Woche“.
-
-    Ein Stichtag aendert den Zustand der Person nicht (PLAN.md, Abschnitt 6);
-    `faelligkeit.karten_nummern` stellt sie nur zusaetzlich auf die Karte.
-    """
-    return {v.person_id for v in stichtage.im_vorlauf(con, nutzer_id, heute)}
 
 
 def _zeilen(con, nutzer_id: int, ansicht: Ansicht, bindungen: dict,

@@ -14,7 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import sqlite3
 
-from bindung import personen
+from bindung import db, personen
 from bindung.personen import EingabeFehler, NichtGefunden
 
 #: Die Arten, die der Nutzer waehlt, mit ihrem Namen in der Oberflaeche.
@@ -94,16 +94,12 @@ def eintragen(con: sqlite3.Connection, nutzer_id: int, person_id: int, *,
     tag = _tag(datum.isoformat() if isinstance(datum, dt.date) else datum, heute)
     art = _art(art)
     termin = _termin(naechster_termin, heute)
-    try:
+    with db.transaktion(con):
         kontakt_id = con.execute(
             "INSERT INTO kontakt (nutzer_id, person_id, datum, art, notiz) VALUES (?, ?, ?, ?, ?)",
             (nutzer_id, person_id, tag, art, _notiz(notiz))).lastrowid
         con.execute("UPDATE person SET naechster_termin = ? WHERE id = ? AND nutzer_id = ?",
                     (termin, person_id, nutzer_id))
-    except Exception:
-        con.rollback()
-        raise
-    con.commit()
     return kontakt_id
 
 

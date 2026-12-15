@@ -32,6 +32,9 @@ from bindung.web.ansicht import (
 
 router = APIRouter()
 
+# Schreibende Routen nur vom eigenen Ursprung (Ticket 004); GET bleibt offen.
+SCHREIBEN = [Depends(basis.nur_eigener_ursprung)]
+
 
 def _tag_oder_404(request: Request, tag_id: int):
     zeile = personen.tag_laden(basis.con(request), basis.nutzer(request)["id"], tag_id)
@@ -172,7 +175,7 @@ def mehrere_formular(request: Request):
                     spalte="person")
 
 
-@router.post("/personen")
+@router.post("/personen", dependencies=SCHREIBEN)
 def person_anlegen(request: Request, name: str = Form(""), firma: str = Form(""),
                    rolle: str = Form(""), telefon: str = Form(""), email: str = Form(""),
                    ort: str = Form(""), herkunft: str = Form(""), profilnotiz: str = Form(""),
@@ -200,7 +203,7 @@ def person_anlegen(request: Request, name: str = Form(""), firma: str = Form("")
                     push=ansicht.url(), spalte="person")
 
 
-@router.post("/personen/mehrere")
+@router.post("/personen/mehrere", dependencies=SCHREIBEN)
 def mehrere_anlegen(request: Request, namen: str = Form(""), tag_id: list[int] = Form([]),
                     neuer_tag: str = Form(""), letzter_kontakt: str = Form("unbekannt")):
     ansicht = aktuelle_ansicht(request)
@@ -240,7 +243,7 @@ def person_oeffnen(request: Request, person_id: int):
         push=ansicht.url(), spalte="person")
 
 
-@router.post("/personen/{person_id}")
+@router.post("/personen/{person_id}", dependencies=SCHREIBEN)
 def person_speichern(request: Request, person_id: int, formular: dict = Depends(formular_lesen)):
     """Speichert die Felder, die das Formular mitschickt; die uebrigen bleiben."""
     person_oder_404(request, person_id)
@@ -261,7 +264,7 @@ def person_speichern(request: Request, person_id: int, formular: dict = Depends(
                     *aktualisierung(kontext, seitenleiste=False)])
 
 
-@router.post("/personen/{person_id}/archivieren")
+@router.post("/personen/{person_id}/archivieren", dependencies=SCHREIBEN)
 def person_archivieren(request: Request, person_id: int):
     person_oder_404(request, person_id)
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
@@ -269,7 +272,7 @@ def person_archivieren(request: Request, person_id: int):
     return _person_neu_zeigen(request, person_id)
 
 
-@router.post("/personen/{person_id}/wiederherstellen")
+@router.post("/personen/{person_id}/wiederherstellen", dependencies=SCHREIBEN)
 def person_wiederherstellen(request: Request, person_id: int):
     person_oder_404(request, person_id)
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
@@ -287,7 +290,7 @@ def _person_neu_zeigen(request: Request, person_id: int) -> HTMLResponse:
 
 # ---------------------------------------------------------------------- Tags
 
-@router.post("/personen/{person_id}/tags")
+@router.post("/personen/{person_id}/tags", dependencies=SCHREIBEN)
 def person_tags_setzen(request: Request, person_id: int, tag_id: list[int] = Form([])):
     """Die Auswahl der Chips: die Person traegt genau diese Tags."""
     person_oder_404(request, person_id)
@@ -299,7 +302,7 @@ def person_tags_setzen(request: Request, person_id: int, tag_id: list[int] = For
     return _tags_antwort(request, person_id)
 
 
-@router.post("/personen/{person_id}/tags/neu")
+@router.post("/personen/{person_id}/tags/neu", dependencies=SCHREIBEN)
 def person_tag_neu(request: Request, person_id: int, neuer_tag: str = Form("")):
     """Ein Tag, der noch fehlt, wird angelegt und gleich an die Person gehaengt."""
     person_oder_404(request, person_id)
@@ -327,7 +330,7 @@ def _tags_antwort(request: Request, person_id: int, *, meldung: str | None = Non
          *aktualisierung(kontext)], status=status)
 
 
-@router.post("/tags")
+@router.post("/tags", dependencies=SCHREIBEN)
 def tag_anlegen(request: Request, name: str = Form("")):
     """„Tag hinzufügen“ in der Seitenleiste."""
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
@@ -338,7 +341,7 @@ def tag_anlegen(request: Request, name: str = Form("")):
     return _tags_geaendert(request)
 
 
-@router.post("/tags/{tag_id}")
+@router.post("/tags/{tag_id}", dependencies=SCHREIBEN)
 def tag_umbenennen(request: Request, tag_id: int, name: str = Form("")):
     _tag_oder_404(request, tag_id)
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
@@ -349,7 +352,7 @@ def tag_umbenennen(request: Request, tag_id: int, name: str = Form("")):
     return _tags_geaendert(request, titel_tauschen=True)
 
 
-@router.post("/tags/{tag_id}/loeschen")
+@router.post("/tags/{tag_id}/loeschen", dependencies=SCHREIBEN)
 def tag_loeschen(request: Request, tag_id: int):
     """Loescht den Tag; die Personen bleiben. Danach zeigt die Seite wieder „Alle“."""
     _tag_oder_404(request, tag_id)

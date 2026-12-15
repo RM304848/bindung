@@ -35,6 +35,9 @@ from bindung.web.ansicht import (
 
 router = APIRouter()
 
+# Schreibende Routen nur vom eigenen Ursprung (Ticket 004); GET bleibt offen.
+SCHREIBEN = [Depends(basis.nur_eigener_ursprung)]
+
 #: Was das Blatt vorbelegt, wenn nichts anderes im Formular stand.
 VORGABE_ART = "anruf"
 
@@ -70,7 +73,7 @@ def blatt_oeffnen(request: Request, person_id: int):
     return _blatt_antwort(request, person_id)
 
 
-@router.post("/personen/{person_id}/kontakte")
+@router.post("/personen/{person_id}/kontakte", dependencies=SCHREIBEN)
 def kontakt_eintragen(request: Request, person_id: int,
                       formular: dict = Depends(formular_lesen)):
     person_oder_404(request, person_id)
@@ -150,7 +153,7 @@ def _verlauf_antwort(request: Request, person_id: int) -> HTMLResponse:
                     *aktualisierung(kontext)])
 
 
-@router.post("/kontakte/{kontakt_id}")
+@router.post("/kontakte/{kontakt_id}", dependencies=SCHREIBEN)
 def eintrag_speichern(request: Request, kontakt_id: int,
                       formular: dict = Depends(formular_lesen)):
     kontakt = _kontakt_oder_404(request, kontakt_id)
@@ -170,7 +173,7 @@ def eintrag_speichern(request: Request, kontakt_id: int,
     return _verlauf_antwort(request, kontakt["person_id"])
 
 
-@router.post("/kontakte/{kontakt_id}/loeschen")
+@router.post("/kontakte/{kontakt_id}/loeschen", dependencies=SCHREIBEN)
 def eintrag_loeschen(request: Request, kontakt_id: int):
     _kontakt_oder_404(request, kontakt_id)
     person_id = kontakte.loeschen(basis.con(request), basis.nutzer(request)["id"], kontakt_id)

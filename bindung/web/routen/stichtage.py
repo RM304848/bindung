@@ -32,6 +32,9 @@ from bindung.web.ansicht import (
 
 router = APIRouter()
 
+# Schreibende Routen nur vom eigenen Ursprung (Ticket 004); GET bleibt offen.
+SCHREIBEN = [Depends(basis.nur_eigener_ursprung)]
+
 #: Was das Formular „Stichtag hinzufügen“ vorbelegt.
 VORGABE_ART = "geburtstag"
 
@@ -81,7 +84,7 @@ def _eintrag_antwort(request: Request, zeile, vorlage: str, **mehr) -> HTMLRespo
     return antwort([teil_rendern(vorlage, kontext, **{**daten, "s": vorkommen, **mehr})])
 
 
-@router.post("/personen/{person_id}/stichtage")
+@router.post("/personen/{person_id}/stichtage", dependencies=SCHREIBEN)
 def stichtag_anlegen(request: Request, person_id: int, formular: dict = Depends(formular_lesen)):
     person_oder_404(request, person_id)
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
@@ -117,7 +120,7 @@ def eintrag_bearbeiten(request: Request, stichtag_id: int):
                             werte=_werte_aus_stichtag(zeile))
 
 
-@router.post("/stichtage/{stichtag_id}")
+@router.post("/stichtage/{stichtag_id}", dependencies=SCHREIBEN)
 def eintrag_speichern(request: Request, stichtag_id: int,
                       formular: dict = Depends(formular_lesen)):
     zeile = _stichtag_oder_404(request, stichtag_id)
@@ -137,7 +140,7 @@ def eintrag_speichern(request: Request, stichtag_id: int,
     return _abschnitt(request, zeile["person_id"])
 
 
-@router.post("/stichtage/{stichtag_id}/loeschen")
+@router.post("/stichtage/{stichtag_id}/loeschen", dependencies=SCHREIBEN)
 def eintrag_loeschen(request: Request, stichtag_id: int):
     zeile = _stichtag_oder_404(request, stichtag_id)
     try:

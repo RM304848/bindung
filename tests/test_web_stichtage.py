@@ -11,7 +11,6 @@ import re
 import pytest
 
 from bindung import angehoerige, faelligkeit, kontakte, konten, personen, stichtage
-from bindung.web import ansicht
 
 from .conftest import PASSWORT
 
@@ -586,12 +585,6 @@ def test_eine_person_zaehlt_auf_der_woche_nicht_doppelt(angemeldet, con, nid, an
     text = zeile(angemeldet.get("/?karte=woche").text, "Anna Beispiel")
     assert "Geburtstag in 2 Tagen" in text and "Einzug" not in text   # der naechste
     assert "fällig in 4 Tagen" in text
-
-
-def test_der_haken_der_ansicht_liefert_die_personen_im_vorlauf(con, nid, anna, ben):
-    stichtage.anlegen(con, nid, anna, bezeichnung="", art="geburtstag", datum="--11-13")
-    stichtage.anlegen(con, nid, ben, bezeichnung="", art="geburtstag", datum="--12-24")
-    assert ansicht.stichtag_personen(con, nid, HEUTE) == {anna}
 
 
 def test_archivierte_personen_stehen_nicht_auf_der_woche(angemeldet, con, nid, anna):

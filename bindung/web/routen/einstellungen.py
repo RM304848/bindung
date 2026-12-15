@@ -26,6 +26,9 @@ from bindung.web.ansicht import formular_lesen, teil_rendern
 
 router = APIRouter()
 
+# Schreibende Routen nur vom eigenen Ursprung (Ticket 004); GET bleibt offen.
+SCHREIBEN = [Depends(basis.nur_eigener_ursprung)]
+
 TITEL = "Einstellungen"
 ABSCHNITTE = ("passwort", "erinnern", "kalender", "darstellung", "zugang", "daten")
 
@@ -76,7 +79,7 @@ def seite(request: Request):
                        **kontext(request))
 
 
-@router.post("/einstellungen/passwort")
+@router.post("/einstellungen/passwort", dependencies=SCHREIBEN)
 def passwort(request: Request, formular: dict = Depends(formular_lesen)):
     if formular.get("neu", "") != formular.get("wiederholung", ""):
         return abschnitt_antwort(request, "passwort", 422,
@@ -90,7 +93,7 @@ def passwort(request: Request, formular: dict = Depends(formular_lesen)):
     return abschnitt_antwort(request, "passwort", gespeichert=True)
 
 
-@router.post("/einstellungen/erinnern")
+@router.post("/einstellungen/erinnern", dependencies=SCHREIBEN)
 def erinnern(request: Request, formular: dict = Depends(formular_lesen)):
     felder = ("vorgabe_intervall_tage", "vorgabe_vorlauf_tage", "zeitzone", "tagesmeldung_zeit")
     werte = {name: formular.get(name, "") for name in felder}
@@ -101,13 +104,13 @@ def erinnern(request: Request, formular: dict = Depends(formular_lesen)):
     return abschnitt_antwort(request, "erinnern", gespeichert=True)
 
 
-@router.post("/einstellungen/kalender/neu")
+@router.post("/einstellungen/kalender/neu", dependencies=SCHREIBEN)
 def kalender_neu(request: Request):
     kalender.token_erneuern(basis.con(request), basis.nutzer(request)["id"])
     return abschnitt_antwort(request, "kalender", neu=True)
 
 
-@router.post("/einstellungen/zugang/modus")
+@router.post("/einstellungen/zugang/modus", dependencies=SCHREIBEN)
 def modus(request: Request, formular: dict = Depends(formular_lesen)):
     """Zwischen "kein Login" und "eigene Passwoerter" wechseln (access.md, Login-Modi, Regel 2)."""
     if not zugriff.darf(request.state.identitaet, "verwalten"):

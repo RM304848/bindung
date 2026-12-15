@@ -154,12 +154,6 @@ def liste(con: sqlite3.Connection) -> list[sqlite3.Row]:
                        ).fetchall()
 
 
-def rollen_von(nutzer_id: int, con: sqlite3.Connection) -> frozenset[str]:
-    zeile = con.execute("SELECT zugang_id FROM nutzer WHERE id = ?", (nutzer_id,)).fetchone()
-    benutzer = zugang().store.get_user(zeile["zugang_id"]) if zeile else None
-    return benutzer.roles if benutzer else frozenset()
-
-
 # --------------------------------------------------------------------- Konten
 
 def anlegen(con: sqlite3.Connection, name: str, passwort: str | None = None,

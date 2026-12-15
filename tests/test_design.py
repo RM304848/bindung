@@ -26,7 +26,7 @@ GEFUEHL_CSS = Path(gefuehl.__file__).parent / "static" / "gefuehl.css"
 REGELN = yaml.safe_load(KONVENTIONEN.read_text(encoding="utf-8"))["regeln"]
 
 BEKANNT = {"css_ohne_farbwerte", "vorlagen_verbieten", "felder_mit_beschriftung", "nur_deutsch",
-           "datei_enthaelt", "beruehrziele", "textarea_mit_attribut"}
+           "datei_enthaelt", "beruehrziele"}
 
 
 def _mit(art: str) -> list[dict]:
@@ -195,15 +195,6 @@ def test_visible_text_is_german(regel, vorlage):
     muster = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in verboten) + r")\b")
     funde = [t for t in _lesen(vorlage).texte if muster.search(t)]
     assert not funde, f"{regel['id']}: {vorlage.name}: {funde}"
-
-
-@pytest.mark.parametrize("regel", _mit("textarea_mit_attribut"), ids=_ids)
-@pytest.mark.parametrize("vorlage", _vorlagen(), ids=lambda v: v.name)
-def test_every_textarea_carries_the_hook(regel, vorlage):
-    attribut = regel["pruefung"]["attribut"]
-    ohne = [f.get("name") for f in _lesen(vorlage).felder
-            if f["_tag"] == "textarea" and attribut not in f]
-    assert not ohne, f"{regel['id']}: {vorlage.name}: ohne {attribut}: {ohne}"
 
 
 # ------------------------------------------------------------- Dateien, Ziele

@@ -16,6 +16,9 @@ from bindung.web import basis
 
 router = APIRouter()
 
+# Schreibende Routen nur vom eigenen Ursprung (Ticket 004); GET bleibt offen.
+SCHREIBEN = [Depends(basis.nur_eigener_ursprung)]
+
 
 def daten_kennung() -> str:
     """Ein Fingerabdruck des Datenordners -- nicht der Pfad selbst.
@@ -33,7 +36,7 @@ def healthz():
                          "daten": daten_kennung()}, headers={"Cache-Control": "no-store"})
 
 
-@router.post("/api/beenden", dependencies=[Depends(basis.nur_eigener_ursprung)])
+@router.post("/api/beenden", dependencies=SCHREIBEN)
 def beenden():
     """Beendet den Server der Mac-App.
 

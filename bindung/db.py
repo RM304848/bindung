@@ -12,9 +12,10 @@ den heutigen Stand. Eine bestehende Datenbank liest schema.sql nie neu ein --
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from bindung import pfade
@@ -120,6 +121,17 @@ def _migrieren(con: sqlite3.Connection) -> None:
             continue
         con.executescript(schritt)
         con.execute("UPDATE schema_version SET version = ?", (nummer,))
+    con.commit()
+
+
+@contextlib.contextmanager
+def transaktion(con: sqlite3.Connection) -> Iterator[None]:
+    """Ein Block als Transaktion: Commit bei Erfolg, sonst Rollback und weiterwerfen."""
+    try:
+        yield
+    except Exception:
+        con.rollback()
+        raise
     con.commit()
 
 

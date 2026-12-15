@@ -14,6 +14,8 @@ import datetime as dt
 import sqlite3
 from zoneinfo import ZoneInfo
 
+from bindung import db
+
 #: Die Felder der Person, die `aendern` kennt (alle ausser Nummer und Zeitstempel).
 FELDER = ("name", "firma", "rolle", "telefon", "email", "ort", "herkunft", "profilnotiz",
           "intervall_tage", "naechster_termin")
@@ -342,7 +344,7 @@ def mehrere_hinzufuegen(con: sqlite3.Connection, nutzer_id: int, text: str, *,
         datum = (heute(con, nutzer_id)
                  - dt.timedelta(days=GROBER_KONTAKT[grober_kontakt])).isoformat()
     ids: list[int] = []
-    try:
+    with db.transaktion(con):
         for name, firma in zeilen:
             person_id = con.execute(
                 "INSERT INTO person (nutzer_id, name, firma) VALUES (?, ?, ?)",
@@ -355,8 +357,4 @@ def mehrere_hinzufuegen(con: sqlite3.Connection, nutzer_id: int, text: str, *,
                 con.execute(
                     "INSERT INTO kontakt (nutzer_id, person_id, datum, art) "
                     "VALUES (?, ?, ?, 'schaetzung')", (nutzer_id, person_id, datum))
-    except Exception:
-        con.rollback()
-        raise
-    con.commit()
     return ids

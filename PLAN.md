@@ -516,7 +516,8 @@ the review asked for, recorded with WP2 above: "a few months ago" is now 90 days
 - **One query for the lead window.** `kontext_bauen` reads `stichtage.im_vorlauf`
   once and derives both the card set and the row badges from it;
   `ansicht.stichtag_personen` keeps its signature as the single-purpose view of the
-  same list.
+  same list. (Removed on 15.12.2026, ticket 004: only tests still
+  called it; `kontext_bauen` is the one place that reads the lead window.)
 
 Small decisions taken while building WP4, where the plan was silent:
 
