@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -26,7 +27,17 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-PORT = 8798
+
+def _freier_port() -> int:
+    """Ein Port, auf dem gerade niemand lauscht: feste Nummern stoessen auf dem Heimserver
+    mit anderen Apps zusammen (8797 Horizon, 8798 Aufstieg)."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+#: Der Port der gebauten App und der von `bindung serve`, den sie nicht belegen darf.
+PORT, SERVE_PORT = _freier_port(), _freier_port()
 BASIS = f"http://127.0.0.1:{PORT}"
 NAME, PASSWORT = "Rauchtest", "rauchtest-passwort"
 
@@ -165,7 +176,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         daten = Path(tmp) / "daten"
         umgebung = {**os.environ, "BINDUNG_DATEN": str(daten), "BINDUNG_KEIN_BROWSER": "1",
-                    "BINDUNG_APP_PORT": str(PORT), "BINDUNG_PORT": "8797",
+                    "BINDUNG_APP_PORT": str(PORT), "BINDUNG_PORT": str(SERVE_PORT),
                     "BINDUNG_TAGESAUFGABE": "0"}
         lauf = subprocess.Popen([str(programm)], env=umgebung, cwd=tmp,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
