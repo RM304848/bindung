@@ -17,7 +17,7 @@ dependencies = [
     "python-multipart>=0.0.9",   # FastAPI-Formulare (Anmeldung)
     "melden==0.1.0",             # Web-Push (Schluessel, Abos, Senden, Block); gebautes Paket in vendor/
     "zugang==0.3.3",             # Anmeldung; gebautes Paket in vendor/ (docs/release.md)
-    "gefuehl==0.13.0",            # Design (Shell, Bausteine, Manifest); gebautes Paket in vendor/
+    "gefuehl==0.14.0",            # Design (Shell, Bausteine, Manifest); gebautes Paket in vendor/
     "pyobjc-framework-Cocoa>=10; sys_platform == 'darwin'",  # Symbol in der Menueleiste
 ]
 
