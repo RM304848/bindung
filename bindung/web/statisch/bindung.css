@@ -218,7 +218,11 @@ summary::-webkit-details-marker { display: none; }
   background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text);
 }
 .chip-wahl input:focus-visible + span, .segment input:focus-visible + span { outline: 3px solid var(--fokus); outline-offset: 2px; }
-.faelligkeit { display: flex; flex-direction: column; gap: 2px; margin-block: var(--abstand-1); }
+.faelligkeit {
+  display: flex; flex-direction: column; gap: 2px;
+  /* Innenabstand und Radius fuer den Schein nach dem Speichern; der negative Rand haelt den Text an seiner Stelle. */
+  padding: var(--abstand-1) var(--abstand-2); margin-inline: calc(-1 * var(--abstand-2)); border-radius: var(--radius-klein);
+}
 .faelligkeit-zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--abstand-1) var(--abstand-3); }
 
 /* Verlauf, Angehoerige, Stichtage */
