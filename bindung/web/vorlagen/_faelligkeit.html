@@ -1,5 +1,5 @@
 {# Der Stand der Person in zwei Zeilen: Zustand mit Wort und Fälligkeit, darunter der letzte Touchpoint. Wird nach jeder Änderung, die ihn berührt, neu gezeichnet. #}
-<div id="faelligkeit" class="faelligkeit" role="status"{% if oob_faelligkeit %} hx-swap-oob="true"{% endif %}>
+<div id="faelligkeit" class="faelligkeit" role="status"{% if oob_faelligkeit %} hx-swap-oob="true"{% endif %}{% if gespeichert %} data-gf-puls="glow"{% endif %}>
   {% if person.archiviert_am %}
   <p class="hilfe">Im Archiv: keine Erinnerung.</p>
   {% elif bindung.letzter_kontakt %}

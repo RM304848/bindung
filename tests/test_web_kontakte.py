@@ -594,6 +594,17 @@ def test_nach_dem_speichern_sagt_die_seite_es_und_markiert_den_eintrag(angemelde
     assert "Touchpoint gespeichert" not in angemeldet.get(f"/?person={pid}").text
 
 
+def test_der_schein_sitzt_am_zustand_nur_nach_dem_speichern(angemeldet, con, nid):
+    pid = person_mit(con, nid, "Anna Beispiel", 70)
+    text = angemeldet.post(f"/personen/{pid}/kontakte", headers=hx(f"/?person={pid}"),
+                           data={"art": "anruf", "datum": "2026-11-11", "notiz": "Neu."}).text
+    assert re.search(r'<div id="faelligkeit"[^>]*data-gf-puls="glow"', text)
+    bestaetigung = re.search(r'<p class="bestaetigung"[^>]*>', text).group(0)
+    assert "data-gf-puls" not in bestaetigung
+    # Die Person bloss zu oeffnen laesst nichts leuchten.
+    assert "data-gf-puls" not in angemeldet.get(f"/?person={pid}").text
+
+
 def test_die_ueberschrift_nennt_die_offene_karte(angemeldet, fuenf):
     text = angemeldet.get("/?karte=woche").text
     assert re.search(r'id="listentitel"[^>]*>Diese Woche<', text)
