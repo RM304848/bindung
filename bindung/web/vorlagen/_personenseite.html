@@ -84,7 +84,7 @@
     <button type="button" class="gf-knopf gf-knopf--haupt gf-knopf--voll" hx-get="{{ B }}/personen/{{ person.id }}/kontakt/neu" hx-target="#personenseite" hx-swap="outerHTML">Touchpoint eintragen</button>
   </div>
   {% endif %}
-  {% if gespeichert %}<p class="bestaetigung" role="status">Touchpoint gespeichert.</p>{% endif %}
+  {% if gespeichert %}<p class="bestaetigung" data-gf-puls="glow" role="status">Touchpoint gespeichert.</p>{% endif %}
 
   {% include "_verlauf.html" %}
 

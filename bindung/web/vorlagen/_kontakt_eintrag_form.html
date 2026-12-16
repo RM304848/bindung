@@ -5,7 +5,7 @@
     <div class="felder">
       <div class="gf-feld">
         <label for="kontakt-datum-{{ k.id }}">{% if k.art == "schaetzung" %}Geschätztes Datum{% else %}Datum{% endif %}</label>
-        <input type="date" id="kontakt-datum-{{ k.id }}" name="datum" value="{{ werte.datum }}" max="{{ heute.isoformat() }}" required>
+        <input type="date" id="kontakt-datum-{{ k.id }}" name="datum" value="{{ werte.datum }}" max="{{ heute.isoformat() }}" required autofocus>
       </div>
       {% if k.art != "schaetzung" %}
       <div class="gf-feld">

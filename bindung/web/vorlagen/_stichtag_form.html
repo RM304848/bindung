@@ -13,7 +13,7 @@
     </fieldset>
     <div class="gf-feld">
       <label for="stichtag-bezeichnung-{{ s.id }}">Bezeichnung</label>
-      <input type="text" id="stichtag-bezeichnung-{{ s.id }}" name="bezeichnung" value="{{ werte.bezeichnung }}" maxlength="100" autocomplete="off">
+      <input type="text" id="stichtag-bezeichnung-{{ s.id }}" name="bezeichnung" value="{{ werte.bezeichnung }}" maxlength="100" autocomplete="off" autofocus>
     </div>
     {{ datumsfelder("stichtag-" ~ s.id, werte, monate, "Datum") }}
     <div class="gf-feld">

@@ -43,11 +43,34 @@
 
   // Das Blatt „Touchpoint eintragen“ liegt ueber der Seite: Abbrechen, Escape und ein Klick
   // daneben schliessen es, ohne den Server zu fragen (nichts wurde gespeichert).
+  // Solange das Blatt offen ist, ist nur das Blatt bedienbar: alle Geschwister entlang des Weges
+  // vom Blatt bis body werden inert. Was schon inert war, lassen wir; was wir setzen, markieren
+  // wir, damit blattFreigeben genau das wieder zurücknimmt.
+  function blattSperren(blatt) {
+    var el = blatt;
+    while (el && el.parentElement && el !== document.body) {
+      var geschwister = el.parentElement.children;
+      for (var i = 0; i < geschwister.length; i++) {
+        var g = geschwister[i];
+        if (g === el || g.hasAttribute("inert")) { continue; }
+        g.setAttribute("inert", "");
+        g.setAttribute("data-inert-durch-blatt", "");
+      }
+      el = el.parentElement;
+    }
+  }
+  function blattFreigeben() {
+    document.querySelectorAll("[data-inert-durch-blatt]").forEach(function (g) {
+      g.removeAttribute("inert");
+      g.removeAttribute("data-inert-durch-blatt");
+    });
+  }
   function blattSchliessen() {
     var blatt = document.querySelector("[data-blatt]");
     if (blatt) {
       blatt.remove();
     }
+    blattFreigeben();
   }
   document.addEventListener("click", function (ereignis) {
     if (ereignis.target.closest("[data-schliessen]") || ereignis.target.matches("[data-blatt]")) {
@@ -152,6 +175,10 @@
   // Nach jedem Tausch: der Titel des Tabs nennt, was offen ist, und ein gerade gespeicherter
   // Touchpoint ist zu sehen.
   document.addEventListener("htmx:afterSettle", function (ereignis) {
+    // Nach dem Tausch gilt die Sperre neu: ist kein Blatt mehr da, wird alles freigegeben.
+    blattFreigeben();
+    var blatt = document.querySelector("[data-blatt]");
+    if (blatt) { blattSperren(blatt); }
     var titel = document.querySelector("#personenseite .person-name") || document.getElementById("listentitel");
     if (titel) { document.title = titel.textContent.trim() + " · Bindung"; }
     if (ereignis.target.id === "personenseite") {

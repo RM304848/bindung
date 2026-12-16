@@ -249,7 +249,7 @@ a.posten-name { color: var(--text); }
 .blatt-fenster {
   display: flex; flex-direction: column; gap: var(--abstand-4); width: 100%; max-width: 520px;
   max-height: 100%; overflow-y: auto; padding: var(--abstand-6); border-radius: var(--radius-gross);
-  background: var(--flaeche-hoch); border: 1px solid var(--trennlinie);
+  background: var(--flaeche-hoch); border: 1px solid var(--trennlinie); overscroll-behavior: contain;
 }
 .blatt-fenster .gf-feld { margin-top: 0; }
 .blatt-kopf { display: flex; flex-direction: column; }

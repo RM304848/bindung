@@ -694,3 +694,20 @@ def test_javascript_kennt_beide_wege():
     # Beide Wege nach oben: das Dokument (Browser) und der Inhalt .gf-huelle (installierte App).
     assert "window.scrollTo(0, 0)" in js
     assert 'document.querySelector(".gf-huelle")' in js and "huelle.scrollTop = 0" in js
+
+
+def test_inline_formulare_haben_je_genau_ein_autofocus():
+    from bindung.web.basis import VORLAGEN
+
+    for name in ("_kontakt_eintrag_form.html", "_angehoeriger_form.html", "_stichtag_form.html"):
+        text = (VORLAGEN / name).read_text(encoding="utf-8")
+        assert text.count("autofocus") == 1, name
+
+
+def test_blatt_fenster_haelt_das_scrollen_bei_sich():
+    from bindung.web.basis import STATISCH
+
+    css = (STATISCH / "bindung.css").read_text(encoding="utf-8")
+    start = css.index(".blatt-fenster {")
+    regel = css[start:css.index("}", start)]
+    assert "overscroll-behavior: contain" in regel
