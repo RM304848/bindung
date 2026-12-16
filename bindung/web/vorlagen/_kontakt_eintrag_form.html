@@ -5,7 +5,7 @@
     <div class="felder">
       <div class="gf-feld">
         <label for="kontakt-datum-{{ k.id }}">{% if k.art == "schaetzung" %}Geschätztes Datum{% else %}Datum{% endif %}</label>
-        <input type="date" id="kontakt-datum-{{ k.id }}" name="datum" value="{{ werte.datum }}" max="{{ heute.isoformat() }}" required autofocus>
+        <input type="date" id="kontakt-datum-{{ k.id }}" name="datum" value="{{ werte.datum }}" max="{{ heute.isoformat() }}" required>
       </div>
       {% if k.art != "schaetzung" %}
       <div class="gf-feld">
@@ -18,7 +18,7 @@
       </div>
       <div class="gf-feld feld-breit">
         <label for="kontakt-notiz-{{ k.id }}">Notiz</label>
-        <textarea id="kontakt-notiz-{{ k.id }}" name="notiz" rows="5">{{ werte.notiz }}</textarea>
+        <textarea id="kontakt-notiz-{{ k.id }}" name="notiz" rows="5" autofocus>{{ werte.notiz }}</textarea>
       </div>
       {% endif %}
     </div>
