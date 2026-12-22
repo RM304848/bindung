@@ -9,12 +9,12 @@
       </div>
       {% if k.art != "schaetzung" %}
       <div class="gf-feld">
-        <label for="kontakt-art-{{ k.id }}">Art</label>
-        <select id="kontakt-art-{{ k.id }}" name="art">
+        <fieldset class="gf-segmente">
+          <legend>Art</legend>
           {% for schluessel, name in arten.items() %}
-          <option value="{{ schluessel }}"{% if werte.art == schluessel %} selected{% endif %}>{{ name }}</option>
+          <label class="gf-segment"><input type="radio" name="art" value="{{ schluessel }}"{% if werte.art == schluessel or (werte.art not in arten and loop.first) %} checked{% endif %}><span>{{ name }}</span></label>
           {% endfor %}
-        </select>
+        </fieldset>
       </div>
       <div class="gf-feld feld-breit">
         <label for="kontakt-notiz-{{ k.id }}">Notiz</label>

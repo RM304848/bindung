@@ -286,7 +286,8 @@ def test_eintrag_bearbeiten_formular_und_abbrechen(angemeldet, con, nid):
     form = angemeldet.get(f"/kontakte/{kid}/bearbeiten", headers=hx())
     assert form.status_code == 200
     assert f'id="kontakt-{kid}"' in form.text and f'hx-post="/kontakte/{kid}"' in form.text
-    assert re.search(r'<option value="treffen" selected>', form.text) and "Mit Kuchen." in form.text
+    assert re.search(r'name="art" value="treffen" checked', form.text)
+    assert "Mit Kuchen." in form.text
     zurueck = angemeldet.get(f"/kontakte/{kid}", headers=hx())
     assert f'id="kontakt-{kid}"' in zurueck.text and "Mit Kuchen." in zurueck.text
     assert "<form" not in zurueck.text

@@ -95,7 +95,7 @@ def test_die_abschnitte_bieten_die_formulare_an(angemeldet, anna):
     assert f'hx-post="/personen/{anna}/angehoerige"' in familie
     assert "Angehörigen hinzufügen" in familie
     for rolle in ("Partner/in", "Kind", "Elternteil", "Geschwister", "Sonstiges"):
-        assert f">{rolle}</option>" in familie
+        assert f"<span>{rolle}</span>" in familie
     assert 'name="tag"' in familie and 'name="monat"' in familie and 'name="jahr"' in familie
     assert "In der App" in familie
     termine = speicher(text, "stichtage")
@@ -182,7 +182,7 @@ def test_angehoerigen_bearbeiten_und_speichern(angemeldet, con, nid, anna):
     assert formular.status_code == 200
     assert f'<li class="posten posten-bearbeiten" id="angehoeriger-{aid}">' in formular.text
     assert 'value="Mia"' in formular.text
-    assert re.search(r'<option value="kind" selected>', formular.text)
+    assert re.search(r'name="rolle" value="kind" checked', formular.text)
     assert re.search(r'<option value="11" selected>', formular.text)
     assert 'name="jahr" value="2019"' in formular.text
     antwort = angemeldet.post(f"/angehoerige/{aid}", headers=hx(),

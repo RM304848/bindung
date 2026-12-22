@@ -17,7 +17,7 @@
       </div>
       <div class="gf-feld feld-breit">
         <label for="erinnern-zeitzone">Zeitzone</label>
-        <select id="erinnern-zeitzone" name="zeitzone">
+        <select id="erinnern-zeitzone" name="zeitzone" data-gf-combobox>
           {% for zone in s_erinnern.zonen %}
           <option value="{{ zone }}"{% if zone == w.zeitzone %} selected{% endif %}>{{ zone }}</option>
           {% endfor %}

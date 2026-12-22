@@ -23,12 +23,12 @@
           <input type="text" id="angehoeriger-neu-name" name="name" value="{{ w.name }}" maxlength="200" autocomplete="off">
         </div>
         <div class="gf-feld">
-          <label for="angehoeriger-neu-rolle">Rolle</label>
-          <select id="angehoeriger-neu-rolle" name="rolle">
+          <fieldset class="gf-segmente">
+            <legend>Rolle</legend>
             {% for schluessel, wort in rollen.items() %}
-            <option value="{{ schluessel }}"{% if w.rolle == schluessel %} selected{% endif %}>{{ wort }}</option>
+            <label class="gf-segment"><input type="radio" name="rolle" value="{{ schluessel }}"{% if w.rolle == schluessel or (w.rolle not in rollen and loop.first) %} checked{% endif %}><span>{{ wort }}</span></label>
             {% endfor %}
-          </select>
+          </fieldset>
         </div>
         <div class="gf-feld feld-breit">
           <label for="angehoeriger-neu-rolle-text">Bei „Sonstiges“: was ist die Person für sie?</label>
