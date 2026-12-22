@@ -735,16 +735,15 @@ Found in the review of WP6:
 
 Decided while building WP7 (Mac app, PWA, first release):
 
-- **The symbol is two overlapping rings** (`statisch/symbol.svg`), accent colour on
-  transparent, no text: it reads at 16 px in a tab and at 512 px on the Home Screen.
-  The SVG carries both accents (light and dark) in a `prefers-color-scheme` block, so the tab
-  icon follows the theme. The PNGs (`symbol-180`, `-192`, `-512`, `-maskable-512`,
+- **The symbol is two overlapping rings** (`statisch/symbol.svg`), one petrol,
+  one yellow, on a dark ground, no text: it reads at 16 px in a tab and at 512 px on the Home
+  Screen. The colour sits in the rings because iOS blackens the ground of dark icons. The PNGs (`symbol-180`, `-192`, `-512`, `-maskable-512`,
   `-menue`) are written by `werkzeuge/symbole/erzeugen.py`, which draws the rings and the
   rounded square itself with the standard library (about 100 lines, no dependency).
   Reason: `cairosvg` needs the native cairo library (not on this Mac), `rsvg-convert` is not
   installed, and `qlmanage -t` returns an opaque white background and renders in the
-  colours of the current light or dark system appearance. The app icons are an accent
-  square with white rings: `symbol-180` and `-maskable-512` full bleed (iOS and Android
+  colours of the current light or dark system appearance. The app icons are a dark
+  square with the two rings: `symbol-180` and `-maskable-512` full bleed (iOS and Android
   round or crop them), `-192` and `-512` and the `.icns` with rounded corners and
   transparent edges. The `.icns` is built on demand by `bauen.sh` (`iconutil`) and not
   committed; the PNGs are committed, and `tests/test_web_manifest.py` compares them byte

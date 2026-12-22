@@ -11,16 +11,16 @@ nach hellem oder dunklem System in anderen Farben. Hier gibt es dafuer keine
 Abhaengigkeit, die Pixel sind jedes Mal dieselben, und die Ecken sind wirklich
 durchsichtig.
 
-Die Zahlen der Ringe stehen im SVG und werden hier daraus gelesen; die Farben
-kommen aus der Palette von gefuehl (Hell) (`--akzent`, `--akzent-text`), nicht aus
-einer eigenen Liste. `tests/test_web_manifest.py` prueft, dass die Dateien
-vorhanden sind und das SVG und das Stylesheet dieselbe Farbe nennen.
+Zahlen und Farben der Ringe stehen im SVG und werden hier daraus gelesen: dunkler
+Grund, ein Ring in Petrol, einer in Gelb, wie im Satz aller Apps (`werkzeuge/symbole.py`
+in gefuehl). Das iPhone schwaerzt bei dunklen Symbolen den Grund; die Farbe steckt
+deshalb in den Ringen. `tests/test_web_manifest.py` prueft Dateien und Farben.
 
 Erzeugt werden:
 
 * `symbol-180.png`           apple-touch-icon: deckend, bis zum Rand (iOS rundet selbst)
 * `symbol-192.png`, `symbol-512.png`
-                             abgerundetes Quadrat in Akzentfarbe, weisse Ringe
+                             abgerundetes Quadrat im dunklen Grund, farbige Ringe
 * `symbol-maskable-512.png`  deckend bis zum Rand, Ringe in der sicheren Mitte
                              (Android schneidet beliebig zu)
 * `symbol-menue.png`         schwarze Ringe auf durchsichtig, als Vorlage fuer die
@@ -42,11 +42,11 @@ STATISCH = WURZEL / "bindung" / "web" / "statisch"
 SVG = STATISCH / "symbol.svg"
 
 
-def palette() -> dict[str, tuple[int, int, int]]:
-    """Die Farben von Hell aus gefuehl (`gefuehl.tokens`): dort stehen sie, und nur dort."""
-    from gefuehl import tokens
-    return {f"--{name}": _hex(wert) for name, wert in tokens.MODES["Hell"].items()
-            if re.fullmatch(r"#[0-9a-fA-F]{6}", wert)}
+def farben() -> tuple[tuple[int, int, int], list[tuple[int, int, int]]]:
+    """(Grund, [linker Ring, rechter Ring]) aus dem SVG."""
+    svg = SVG.read_text(encoding="utf-8")
+    grund = re.search(r'<rect[^>]*fill="(#[0-9a-f]{6})"', svg).group(1)
+    return _hex(grund), [_hex(f) for f in re.findall(r'<circle[^>]*stroke="(#[0-9a-f]{6})"', svg)]
 
 
 def _hex(text: str) -> tuple[int, int, int]:
@@ -78,13 +78,19 @@ def _rundquadrat(x: float, y: float, mitte: float, halb: float, radius: float) -
     return aussen + min(max(qx, qy), 0.0) - radius
 
 
-def zeichnen(groesse: int, *, grund: str, ring_faktor: float, vordergrund: tuple[int, int, int],
+def _mischen(unten: tuple[int, ...], oben: tuple[int, ...], a: float) -> tuple[int, ...]:
+    return tuple(round(u * (1 - a) + o * a) for u, o in zip(unten, oben, strict=True))
+
+
+def zeichnen(groesse: int, *, grund: str, ring_faktor: float,
+             vordergrund: list[tuple[int, int, int]],
              hintergrund: tuple[int, int, int] | None, rand: float = 0.0,
              rundung: float = 0.0) -> bytes:
     """Ein Bild als RGBA-Bytes.
 
     grund        "voll" (bis zum Rand), "rund" (abgerundetes Quadrat) oder "keiner"
     ring_faktor  Groesse des Zeichens im Verhaeltnis zum Entwurf (1.0 = wie im SVG)
+    vordergrund  Farbe des linken und des rechten Rings
     rand         Abstand des Quadrats vom Bildrand als Bruchteil (nur "rund")
     rundung      Eckenradius als Bruchteil der Bildkante (nur "rund")
     """
@@ -103,9 +109,8 @@ def zeichnen(groesse: int, *, grund: str, ring_faktor: float, vordergrund: tuple
         y = j + 0.5
         for i in range(groesse):
             x = i + 0.5
-            d_ring = min(abs(math.hypot(x - mx, y - my) - r) - halbe_breite
-                         for mx, my, r in ringe_px)
-            a_ring = _abdeckung(d_ring)
+            links, rechts = (_abdeckung(abs(math.hypot(x - mx, y - my) - r) - halbe_breite)
+                             for mx, my, r in ringe_px)
             if grund == "keiner":
                 a_grund = 0.0
             elif grund == "voll":
@@ -113,11 +118,15 @@ def zeichnen(groesse: int, *, grund: str, ring_faktor: float, vordergrund: tuple
             else:
                 a_grund = _abdeckung(_rundquadrat(x, y, mitte, halb, radius))
             if hintergrund is None:
-                farbe, alpha = vordergrund, a_ring
+                farbe, alpha = vordergrund[0], max(links, rechts)
             else:
                 alpha = a_grund
-                farbe = tuple(round(h * (1 - a_ring) + v * a_ring)
-                              for h, v in zip(hintergrund, vordergrund, strict=True))
+                farbe = _mischen(_mischen(hintergrund, vordergrund[0], links),
+                                 vordergrund[1], rechts)
+                # Oben liegt der linke Ring vorn (im SVG das kurze Stueck am Schluss).
+                winkel = math.degrees(math.atan2(y - ringe_px[0][1], x - ringe_px[0][0]))
+                if -75 <= winkel <= -25:
+                    farbe = _mischen(farbe, vordergrund[0], links)
             zeilen += bytes((*farbe, round(alpha * 255)))
     return bytes(zeilen)
 
@@ -136,23 +145,22 @@ def png(groesse: int, rohdaten: bytes) -> bytes:
 # ------------------------------------------------------------ Satz
 
 def app_symbol(groesse: int, art: str) -> bytes:
-    farben = palette()
-    akzent, weiss = farben["--akzent"], farben["--akzent-text"]
+    dunkel, paar = farben()
     if art == "voll":
-        roh = zeichnen(groesse, grund="voll", ring_faktor=1.0, vordergrund=weiss,
-                       hintergrund=akzent)
+        roh = zeichnen(groesse, grund="voll", ring_faktor=1.0, vordergrund=paar,
+                       hintergrund=dunkel)
     elif art == "maskable":
-        roh = zeichnen(groesse, grund="voll", ring_faktor=0.8, vordergrund=weiss,
-                       hintergrund=akzent)
+        roh = zeichnen(groesse, grund="voll", ring_faktor=0.8, vordergrund=paar,
+                       hintergrund=dunkel)
     elif art == "icns":   # wie die Vorlage von Apple: Quadrat mit Luft ringsum
-        roh = zeichnen(groesse, grund="rund", ring_faktor=0.92, vordergrund=weiss,
-                       hintergrund=akzent, rand=0.098, rundung=0.18)
+        roh = zeichnen(groesse, grund="rund", ring_faktor=0.92, vordergrund=paar,
+                       hintergrund=dunkel, rand=0.098, rundung=0.18)
     elif art == "menue":
-        roh = zeichnen(groesse, grund="keiner", ring_faktor=0.94, vordergrund=(0, 0, 0),
+        roh = zeichnen(groesse, grund="keiner", ring_faktor=0.94, vordergrund=[(0, 0, 0)] * 2,
                        hintergrund=None)
     else:   # "rund": 192 und 512 fuer das Manifest
-        roh = zeichnen(groesse, grund="rund", ring_faktor=0.9, vordergrund=weiss,
-                       hintergrund=akzent, rand=0.0, rundung=0.22)
+        roh = zeichnen(groesse, grund="rund", ring_faktor=0.9, vordergrund=paar,
+                       hintergrund=dunkel, rand=0.0, rundung=0.22)
     return png(groesse, roh)
 
 

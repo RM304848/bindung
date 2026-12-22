@@ -554,7 +554,7 @@ regeln:
     regel: >
       Die PNGs neben `symbol.svg` (`symbol-180`, `-192`, `-512`, `-maskable-512`, `-menue`) werden
       nur von `werkzeuge/symbole/erzeugen.py` geschrieben, nie von Hand bearbeitet. Das Skript liest
-      die Ringe aus `symbol.svg` und die Farben aus gefuehl (Hell). Das Zeichen traegt keinen Text.
+      Ringe und Farben aus `symbol.svg` (Satz aller Apps in gefuehl). Das Zeichen traegt keinen Text.
     warum: >
       Zwei Ringe sind bei 16 und bei 512 Pixeln lesbar, ein Schriftzug nicht. Wuerde jemand ein PNG
       anders einfaerben, stimmten Browser-Tab, Home-Bildschirm und Mac-Symbol nicht mehr
@@ -564,7 +564,7 @@ regeln:
     pruefung:
       art: datei_enthaelt
       datei: werkzeuge/symbole/erzeugen.py
-      muster: ['STATISCH / "symbol\.svg"', 'gefuehl', 'palette\(\)']
+      muster: ['STATISCH / "symbol\.svg"', 'gefuehl', 'farben\(\)']
 
   - id: beenden-gibt-es-nur-in-der-mac-app
     regel: >

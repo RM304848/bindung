@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bindung">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bindung">
   <title>Bindung</title>
-  <style>
-    .ring { fill: none; stroke: #0b5561; stroke-width: 44; }
-    @media (prefers-color-scheme: dark) { .ring { stroke: #ffe04a; } }
-  </style>
-  <circle class="ring" cx="190" cy="256" r="116"/>
-  <circle class="ring" cx="322" cy="256" r="116"/>
+  <style>.ring { fill: none; stroke-width: 44; }</style>
+  <rect width="512" height="512" rx="112" fill="#0a2227"/>
+  <circle class="ring" cx="198" cy="256" r="94" stroke="#4a9aa5"/>
+  <circle class="ring" cx="314" cy="256" r="94" stroke="#ffe04a"/>
+  <!-- oben liegt der linke Ring vorn: so greifen die beiden ineinander -->
+  <path class="ring" d="M222.3 165.2 A94 94 0 0 1 283.2 216.3" stroke="#4a9aa5"/>
 </svg>

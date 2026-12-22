@@ -95,9 +95,9 @@ def test_the_icon_files_are_the_sizes_the_pages_promise():
     assert b"tRNS" not in daten
 
 
-def test_the_svg_symbol_uses_the_accent_of_gefuehl():
+def test_the_svg_symbol_uses_the_dark_ground_and_accent_of_gefuehl():
     svg = (STATISCH / "symbol.svg").read_text(encoding="utf-8")
-    assert _farben("Hell")["akzent"] in svg and _farben("Dunkel")["akzent"] in svg
+    assert _farben("Dunkel")["grund"] in svg and _farben("Dunkel")["akzent"] in svg
     assert "<text" not in svg
 
 
