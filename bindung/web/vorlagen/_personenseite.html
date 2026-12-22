@@ -1,3 +1,4 @@
+{% import "gefuehl/komponenten.html" as k %}
 {# Eine Person, zum Lesen zuerst (PLAN.md, "Decision change 2026-12-04: read before edit"): Kopf mit Name, Stand und Kontakt, „Angaben bearbeiten“ (zugeklappt), der Knopf, Zuletzt besprochen, Angehörige, Stichtage.
    Formulare dürfen nicht ineinander stehen, und die Tags sind selbst Formulare; darum sind es mehrere Formulare derselben Art (alle auf POST /personen/<id>, jedes mit seinen Feldern), die beim Verlassen eines Feldes speichern. #}
 <article class="person"{% if not person.archiviert_am %} data-person="{{ person.id }}"{% endif %}>
@@ -9,7 +10,7 @@
     </form>
   </div>
   {% endif %}
-  {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
+  {% if meldung %}{{ k.meldung(meldung, "fehler") }}{% endif %}
 
   {% include "_personenkopf.html" %}
 
@@ -84,7 +85,7 @@
     <button type="button" class="gf-knopf gf-knopf--haupt gf-knopf--voll" hx-get="{{ B }}/personen/{{ person.id }}/kontakt/neu" hx-target="#personenseite" hx-swap="outerHTML">Touchpoint eintragen</button>
   </div>
   {% endif %}
-  {% if gespeichert %}<p class="bestaetigung" role="status">Touchpoint gespeichert.</p>{% endif %}
+  {% if gespeichert %}{{ k.meldung("Touchpoint gespeichert.", "erfolg") }}{% endif %}
 
   {% include "_verlauf.html" %}
 

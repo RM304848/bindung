@@ -1,8 +1,9 @@
+{% import "gefuehl/komponenten.html" as k %}
 {# Ein Angehöriger zum Bearbeiten, an Ort und Stelle. Das Gegenstück bei der anderen Person bleibt unberührt. #}
 {% from "_makros.html" import datumsfelder %}
 <li class="posten posten-bearbeiten" id="angehoeriger-{{ a.id }}">
   <form class="posten-formular" hx-post="{{ B }}/angehoerige/{{ a.id }}" hx-target="#angehoerige" hx-swap="outerHTML">
-    {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
+    {% if meldung %}{{ k.meldung(meldung, "fehler") }}{% endif %}
     <div class="felder">
       <div class="gf-feld">
         <label for="angehoeriger-name-{{ a.id }}">Name</label>

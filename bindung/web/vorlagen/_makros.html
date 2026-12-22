@@ -1,10 +1,9 @@
-{# Tags als Chips zum An- und Abwaehlen: ein Kontrollkaestchen im Label, die Optik am Span. #}
-{% macro tagwahl(tags, gewaehlt) %}
-<div class="chips">
-  {% for t in tags %}
-  <label class="chip-wahl"><input type="checkbox" name="tag_id" value="{{ t.id }}"{% if t.id in gewaehlt %} checked{% endif %}><span>{{ t.name }}</span></label>
-  {% endfor %}
-</div>
+{% import "gefuehl/komponenten.html" as k %}
+{# Tags zum An- und Abwaehlen: gefuehl-Chips (je ein Kontrollkaestchen). `label` ist die einzige Beschriftung der Gruppe. #}
+{% macro tagwahl(tags, gewaehlt, id, label) %}
+{% set ns = namespace(optionen=[]) %}
+{% for t in tags %}{% set ns.optionen = ns.optionen + [(t.id, t.name)] %}{% endfor %}
+{{ k.chips(id, label, "tag_id", ns.optionen, gewaehlt) }}
 {% endmacro %}
 
 {# Ein Datum mit oder ohne Jahr: Tag, Monat, Jahr (optional). `praefix` macht die Kennungen eindeutig, `werte` hat tag, monat, jahr als Text. #}

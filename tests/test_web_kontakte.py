@@ -588,7 +588,7 @@ def test_nach_dem_speichern_sagt_die_seite_es_und_markiert_den_eintrag(angemelde
     pid = person_mit(con, nid, "Anna Beispiel", 70)
     text = angemeldet.post(f"/personen/{pid}/kontakte", headers=hx(f"/?person={pid}"),
                            data={"art": "anruf", "datum": "2026-11-11", "notiz": "Neu."}).text
-    assert 'role="status">Touchpoint gespeichert.<' in text
+    assert 'gf-meldung--erfolg" role="status"' in text and "Touchpoint gespeichert." in text
     assert text.count("verlauf-neu") == 1
     assert 'id="hinweisplatz" class="hinweisplatz" hx-swap-oob="true"' in text
     assert "Anna Beispiel wartet" not in text and 'id="hinweis"' not in text   # niemand wartet mehr
@@ -600,7 +600,7 @@ def test_der_schein_sitzt_am_zustand_nur_nach_dem_speichern(angemeldet, con, nid
     text = angemeldet.post(f"/personen/{pid}/kontakte", headers=hx(f"/?person={pid}"),
                            data={"art": "anruf", "datum": "2026-11-11", "notiz": "Neu."}).text
     assert re.search(r'<div id="faelligkeit"[^>]*data-gf-puls="glow"', text)
-    bestaetigung = re.search(r'<p class="bestaetigung"[^>]*>', text).group(0)
+    bestaetigung = re.search(r'<div class="gf-meldung gf-meldung--erfolg"[^>]*>', text).group(0)
     assert "data-gf-puls" not in bestaetigung
     # Die Person bloss zu oeffnen laesst nichts leuchten.
     assert "data-gf-puls" not in angemeldet.get(f"/?person={pid}").text

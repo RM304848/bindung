@@ -1,3 +1,4 @@
+{% import "gefuehl/komponenten.html" as k %}
 {# Touchpoint eintragen: das Blatt über der Personenseite. Art als Auswahl aus fünf Feldern, Datum (heute), Notiz. #}
 <div class="ueberzug" data-blatt role="dialog" aria-modal="true" aria-labelledby="kontaktblatt-titel">
   <form class="blatt-fenster" id="kontaktblatt" hx-post="{{ B }}/personen/{{ person.id }}/kontakte" hx-target="#personenseite" hx-swap="outerHTML">
@@ -7,7 +8,7 @@
         <p class="hilfe">{{ person.name }}</p>
       </div>
     </header>
-    {% if blatt_meldung %}<p class="gf-meldung" role="alert">{{ blatt_meldung }}</p>{% endif %}
+    {% if blatt_meldung %}{{ k.meldung(blatt_meldung, "fehler") }}{% endif %}
     <fieldset class="gf-segmente">
       <legend>Art</legend>
         {% for schluessel, name in arten.items() %}

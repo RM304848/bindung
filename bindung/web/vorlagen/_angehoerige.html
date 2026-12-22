@@ -1,8 +1,9 @@
+{% import "gefuehl/komponenten.html" as k %}
 {# Angehörige der Person. Jede Änderung zeichnet den ganzen Abschnitt neu; „Hinzufügen“ ist ein aufklappbares Formular. #}
 {% from "_makros.html" import datumsfelder %}
 <section id="angehoerige" class="personenabschnitt" aria-label="Angehörige"{% if oob_angehoerige %} hx-swap-oob="true"{% endif %}>
   <h3 class="zwischentitel">Angehörige</h3>
-  {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
+  {% if meldung %}{{ k.meldung(meldung, "fehler") }}{% endif %}
   {% if angehoerige %}
   <ul class="posten-liste">
     {% for a in angehoerige %}

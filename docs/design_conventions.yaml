@@ -93,7 +93,7 @@ regeln:
       speichert Unsinn.
     pruefung:
       art: beruehrziele
-      selektoren: ['.eintrag', '.karte', '.zeile', '.kreis-knopf', '.option', '.chip-wahl span',
+      selektoren: ['.eintrag', '.karte', '.zeile', '.kreis-knopf', '.option',
                    '.kontaktlinks a']
 
   - id: kein-cdn
@@ -215,9 +215,9 @@ regeln:
 
   - id: chips-sind-kontrollkaestchen
     regel: >
-      Tags zum An- und Abwaehlen sind `<label class="chip-wahl">` um ein
-      Kontrollkaestchen und einen `<span>`; die Optik haengt am
-      `input:checked + span`.
+      Tags zum An- und Abwaehlen sind der gefuehl-Baustein `chips` (`_makros.html`,
+      `tagwahl`): je ein `<label class="gf-chip">` um ein Kontrollkaestchen und einen
+      `<span>`. Die Gruppe hat ein `<legend>`, das ist die einzige Beschriftung.
     warum: >
       Ein echtes Kontrollkaestchen funktioniert mit Tastatur, Bildschirmleser
       und ohne Skript; das Label macht den ganzen Chip zum 44-px-Ziel.

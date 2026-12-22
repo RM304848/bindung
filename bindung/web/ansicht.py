@@ -329,14 +329,9 @@ def fehler_in_spalte(request: Request, kontext: dict, person, meldung: str) -> H
 
 def meldung_antwort(text: str, ziel: str) -> HTMLResponse:
     """Eine Fehlermeldung in einen festen Platz (`ziel`, eine Kennung) der Seite."""
-    teil = f'<p class="gf-meldung" role="alert">{html_maskiert(text)}</p>'
+    teil = basis.TEMPLATES.get_template("_meldung.html").render(text=text)
     return antwort([teil], status=422,
                    kopf={"HX-Retarget": f"#{ziel}", "HX-Reswap": "innerHTML"})
-
-
-def html_maskiert(text: str) -> str:
-    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            .replace('"', "&quot;"))
 
 
 def nur_htmx(request: Request, ziel: str) -> Response | None:

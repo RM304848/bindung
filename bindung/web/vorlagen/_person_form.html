@@ -1,9 +1,10 @@
+{% import "gefuehl/komponenten.html" as k %}
 {% from "_makros.html" import tagwahl %}
 <form class="blatt" hx-post="{{ B }}/personen" hx-target="#personenseite" hx-swap="outerHTML">
   <header class="kopfleiste">
     <h2 class="blatt-titel">Person hinzufügen</h2>
   </header>
-  {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
+  {% if meldung %}{{ k.meldung(meldung, "fehler") }}{% endif %}
   <div class="gf-feld">
     <label for="neu-name">Name</label>
     <input type="text" id="neu-name" name="name" value="{{ werte.name or '' }}" maxlength="200" autocomplete="off" autofocus required>
@@ -42,12 +43,7 @@
       <textarea id="neu-profilnotiz" name="profilnotiz" rows="4">{{ werte.profilnotiz or '' }}</textarea>
     </div>
   </div>
-  {% if tags %}
-  <fieldset class="gruppe">
-    <legend>Tags</legend>
-    {{ tagwahl(tags, gewaehlt) }}
-  </fieldset>
-  {% endif %}
+  {% if tags %}{{ tagwahl(tags, gewaehlt, "neu-tags", "Tags") }}{% endif %}
   <div class="gf-feld">
     <label for="neu-neuer-tag">Neuer Tag (optional)</label>
     <input type="text" id="neu-neuer-tag" name="neuer_tag" value="{{ werte.neuer_tag or '' }}" maxlength="60" autocomplete="off">

@@ -1,7 +1,8 @@
+{% from "gefuehl/komponenten.html" import meldung as gf_meldung %}
 {# Ein Touchpoint zum Bearbeiten, an Ort und Stelle. Eine Schätzung hat nur ein Datum. #}
 <li class="verlauf-eintrag verlauf-bearbeiten" id="kontakt-{{ k.id }}">
   <form class="verlauf-formular" hx-post="{{ B }}/kontakte/{{ k.id }}" hx-target="#verlauf" hx-swap="outerHTML">
-    {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
+    {% if meldung %}{{ gf_meldung(meldung, "fehler") }}{% endif %}
     <div class="felder">
       <div class="gf-feld">
         <label for="kontakt-datum-{{ k.id }}">{% if k.art == "schaetzung" %}Geschätztes Datum{% else %}Datum{% endif %}</label>

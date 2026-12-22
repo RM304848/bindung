@@ -1,20 +1,16 @@
+{% import "gefuehl/komponenten.html" as k %}
 {% from "_makros.html" import tagwahl %}
 <form class="blatt" hx-post="{{ B }}/personen/mehrere" hx-target="#personenseite" hx-swap="outerHTML">
   <header class="kopfleiste">
     <h2 class="blatt-titel">Mehrere hinzufügen</h2>
   </header>
-  {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
+  {% if meldung %}{{ k.meldung(meldung, "fehler") }}{% endif %}
   <div class="gf-feld">
     <label for="mehrere-namen">Namen, einer pro Zeile</label>
     <textarea id="mehrere-namen" name="namen" rows="8" placeholder="Anna Beispiel&#10;Ben Muster; Firma Muster" autofocus required>{{ werte.namen or '' }}</textarea>
     <p class="hilfe">Mit Semikolon kommt die Firma dazu: „Name; Firma“.</p>
   </div>
-  {% if tags %}
-  <fieldset class="gruppe">
-    <legend>Tags für alle</legend>
-    {{ tagwahl(tags, gewaehlt) }}
-  </fieldset>
-  {% endif %}
+  {% if tags %}{{ tagwahl(tags, gewaehlt, "mehrere-tags", "Tags für alle") }}{% endif %}
   <div class="gf-feld">
     <label for="mehrere-neuer-tag">Neuer Tag für alle (optional)</label>
     <input type="text" id="mehrere-neuer-tag" name="neuer_tag" value="{{ werte.neuer_tag or '' }}" maxlength="60" autocomplete="off">
