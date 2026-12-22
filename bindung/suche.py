@@ -59,6 +59,34 @@ def _einbetter():
     return einbetten
 
 
+def _nach_naehe(notizen: list[tuple[int, str]], frage: str) -> list[tuple[int, str]]:
+    """Die Notizen, die zur Frage naechste zuerst; leer ohne Modell."""
+    einbetten = _einbetter()
+    if einbetten is None:
+        return []
+    passagen = [f"passage: {notiz}" for _nummer, notiz in notizen]
+    neu = [p for p in dict.fromkeys(passagen) if p not in _vektoren]
+    for anfang in range(0, len(neu), 16):  # in Stuecken: haelt den Speicher klein
+        stueck = neu[anfang:anfang + 16]
+        _vektoren.update(zip(stueck, einbetten(stueck), strict=True))
+    vektor = einbetten([f"query: {frage}"])[0]
+    rang = sorted(zip(notizen, passagen, strict=True),
+                  key=lambda paar: -float(_vektoren[paar[1]] @ vektor))
+    return [notiz for notiz, _passage in rang]
+
+
+def eintraege(notizen: list[tuple[int, str]], frage: str) -> list[int]:
+    """Die Nummern der passenden Notizen einer Person: alle woertlichen in der gegebenen
+    Reihenfolge, dahinter die bis zu `TREFFER` naechsten nach Bedeutung.
+    """
+    getippt = " ".join(frage.split())
+    if not getippt or not notizen:
+        return []
+    gefunden = [n for n, notiz in notizen if getippt.casefold() in notiz.casefold()]
+    weitere = [n for n, _notiz in _nach_naehe(notizen, getippt) if n not in gefunden]
+    return gefunden + weitere[:TREFFER]
+
+
 def treffer(notizen: list[tuple[int, str]], frage: str,
             *, bedeutung: bool) -> list[tuple[int, str]]:
     """Je Person die eine passende Notiz, beste zuerst, hoechstens `TREFFER`.
@@ -77,16 +105,7 @@ def treffer(notizen: list[tuple[int, str]], frage: str,
             if gesucht in zeile.casefold():
                 gefunden.setdefault(person, zeile.strip())
                 break
-    einbetten = _einbetter() if bedeutung else None
-    if einbetten is not None and len(gefunden) < TREFFER:
-        passagen = [f"passage: {notiz}" for _person, notiz in notizen]
-        neu = [p for p in dict.fromkeys(passagen) if p not in _vektoren]
-        for anfang in range(0, len(neu), 16):  # in Stuecken: haelt den Speicher klein
-            stueck = neu[anfang:anfang + 16]
-            _vektoren.update(zip(stueck, einbetten(stueck), strict=True))
-        vektor = einbetten([f"query: {getippt}"])[0]
-        rang = sorted(zip(notizen, passagen, strict=True),
-                      key=lambda paar: -float(_vektoren[paar[1]] @ vektor))
-        for (person, notiz), _passage in rang:
+    if bedeutung and len(gefunden) < TREFFER:
+        for person, notiz in _nach_naehe(notizen, getippt):
             gefunden.setdefault(person, notiz.strip().split("\n")[0])
     return list(gefunden.items())[:TREFFER]

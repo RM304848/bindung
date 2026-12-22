@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from bindung import basispfad, kontakte, personen
+from bindung import suche as suche_modul
 from bindung.web import basis
 from bindung.web.ansicht import (
     aktualisierung,
@@ -139,6 +140,26 @@ def eintrag_bearbeiten(request: Request, kontakt_id: int):
     werte = {"datum": kontakt["datum"], "art": kontakt["art"], "notiz": kontakt["notiz"] or ""}
     return antwort([_eintrag_teil(request, _kontext_zu(request, kontakt),
                                   "_kontakt_eintrag_form.html", kontakt, werte=werte)])
+
+
+@router.get("/personen/{person_id}/verlauf")
+def verlauf_suchen(request: Request, person_id: int, suche: str = ""):
+    """Die Suche in den Touchpoints einer Person: nur die Eintraege werden getauscht."""
+    person = person_oder_404(request, person_id)
+    if (umleitung := nur_htmx(request, basispfad.zu(f"/?person={person_id}"))):
+        return umleitung
+    daten = person_daten(request, person)
+    if suche.strip():
+        je_nummer = {k["id"]: k for k in daten["verlauf"]}
+        nummern = suche_modul.eintraege(
+            [(k["id"], k["notiz"]) for k in daten["verlauf"] if k["notiz"]], suche)
+        daten["verlauf"] = [je_nummer[n] for n in nummern]
+    return antwort([teil_rendern("_verlauf_liste.html", _kontext_zu_person(request, person_id),
+                                 **daten, suche=suche.strip())])
+
+
+def _kontext_zu_person(request: Request, person_id: int) -> dict:
+    return kontext_bauen(request, aktuelle_ansicht(request).mit(person=person_id))
 
 
 def _verlauf_antwort(request: Request, person_id: int) -> HTMLResponse:

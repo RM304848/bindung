@@ -44,3 +44,32 @@ def test_liste_nennt_personen_aus_den_notizen(angemeldet, con):
     ohne = angemeldet.get("/liste/suche", params={"suche": "anna"},
                           headers={"HX-Request": "true"})
     assert "Aus den Notizen" not in ohne.text
+
+
+def test_eintraege_woertlich_vor_bedeutung(monkeypatch):
+    monkeypatch.setattr(suche, "_einbetter", lambda: _falsches_modell)
+    monkeypatch.setattr(suche, "_vektoren", {})
+    notizen = [(10, "Laeuft Marathon."), (11, "Kaffee."), (12, "Treibt mehr sport.")]
+    assert suche.eintraege(notizen, "sport")[0] == 12
+    assert set(suche.eintraege(notizen, "sport")) == {10, 11, 12}
+    assert suche.eintraege(notizen, " ") == []
+
+
+def test_personenseite_sucht_ab_zehn_touchpoints(angemeldet, con):
+    from bindung import kontakte, personen
+
+    nutzer_id = con.execute("SELECT id FROM nutzer").fetchone()["id"]
+    anna = personen.anlegen(con, nutzer_id, "Anna Beispiel")
+    kopf = {"HX-Request": "true"}
+    for tag in range(1, 10):
+        kontakte.eintragen(con, nutzer_id, anna, datum=f"2026-10-{tag:02}", art="anruf",
+                           notiz=f"Notiz {tag}")
+    assert "verlauf-suche" not in angemeldet.get(f"/personen/{anna}", headers=kopf).text
+    kontakte.eintragen(con, nutzer_id, anna, datum="2026-10-10", art="anruf", notiz="Zieht um.")
+    assert "verlauf-suche" in angemeldet.get(f"/personen/{anna}", headers=kopf).text
+    gefunden = angemeldet.get(f"/personen/{anna}/verlauf", params={"suche": "zieht"},
+                              headers=kopf).text
+    assert "Zieht um." in gefunden and "Notiz 1" not in gefunden
+    nichts = angemeldet.get(f"/personen/{anna}/verlauf", params={"suche": "xyz"}, headers=kopf).text
+    assert "Nichts gefunden" in nichts
+    assert angemeldet.get("/personen/9999/verlauf", headers=kopf).status_code == 404

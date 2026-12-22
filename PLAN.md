@@ -1085,3 +1085,6 @@ Das Suchfeld der Liste nennt unter „Aus den Notizen“ bis zu 5 weitere Person
 Touchpoint-Notiz zur Suche passt, woertlich und nach Bedeutung (Einbettungsmodell im Image,
 `bindung/suche.py`). Das ist die eine Ausnahme von „keine KI zur Laufzeit“. Ein einzelnes Wort,
 das schon Personen findet, sucht in den Notizen nur woertlich.
+
+Auf der Personenseite steht ab 10 Touchpoints ein Suchfeld ueber „Zuletzt besprochen“: alle
+woertlichen Treffer, dahinter bis zu 5 nach Bedeutung.
