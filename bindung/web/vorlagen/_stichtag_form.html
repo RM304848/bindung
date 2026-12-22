@@ -3,13 +3,11 @@
 <li class="posten posten-bearbeiten" id="stichtag-{{ s.id }}">
   <form class="posten-formular" hx-post="{{ B }}/stichtage/{{ s.id }}" hx-target="#stichtage" hx-swap="outerHTML">
     {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
-    <fieldset class="gruppe">
+    <fieldset class="gf-segmente">
       <legend>Art</legend>
-      <div class="segmente">
         {% for schluessel, wort in stichtag_arten.items() %}
-        <label class="segment"><input type="radio" name="art" value="{{ schluessel }}"{% if werte.art == schluessel %} checked{% endif %}><span>{{ wort }}</span></label>
+        <label class="gf-segment"><input type="radio" name="art" value="{{ schluessel }}"{% if werte.art == schluessel %} checked{% endif %}><span>{{ wort }}</span></label>
         {% endfor %}
-      </div>
     </fieldset>
     <div class="gf-feld">
       <label for="stichtag-bezeichnung-{{ s.id }}">Bezeichnung</label>

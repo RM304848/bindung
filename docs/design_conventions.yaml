@@ -94,7 +94,7 @@ regeln:
     pruefung:
       art: beruehrziele
       selektoren: ['.eintrag', '.karte', '.zeile', '.kreis-knopf', '.option', '.chip-wahl span',
-                   '.segment span', '.kontaktlinks a']
+                   '.kontaktlinks a']
 
   - id: kein-cdn
     regel: >
@@ -247,9 +247,9 @@ regeln:
   - id: segmente-sind-optionsfelder
     regel: >
       Eine Auswahl aus wenigen Moeglichkeiten (Art eines Touchpoints) sind
-      `<label class="segment">` um ein Optionsfeld (`type="radio"`) und einen
-      `<span>`; die Optik haengt am `input:checked + span`. Die Gruppe hat ein
-      `<legend>`.
+      der gefuehl-Baustein `gf-segmente`: je ein `<label class="gf-segment">` um ein
+      Optionsfeld (`type="radio"`) und einen `<span>`. Die Gruppe hat ein `<legend>`.
+      Die App gestaltet sie nicht selbst.
     warum: >
       Wie bei den Chips: ein echtes Optionsfeld funktioniert mit Tastatur,
       Bildschirmleser und ohne Skript, und genau eines ist immer gewaehlt. Ein
@@ -257,8 +257,8 @@ regeln:
       man nach dem Telefonat nicht machen will.
     pruefung:
       art: datei_enthaelt
-      dateien: [bindung/web/vorlagen/_kontakt_blatt.html, bindung/web/statisch/bindung.css]
-      muster: ['class="segment"|\.segment input:checked \+ span']
+      dateien: [bindung/web/vorlagen/_kontakt_blatt.html]
+      muster: ['class="gf-segment"']
 
   - id: blatt-ueber-der-seite
     regel: >

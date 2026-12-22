@@ -17,13 +17,11 @@
   <details class="hinzufuegen"{% if neu_offen %} open{% endif %}>
     <summary class="gf-knopf gf-knopf--zweit">Stichtag hinzufügen</summary>
     <form class="posten-formular" hx-post="{{ B }}/personen/{{ person.id }}/stichtage" hx-target="#stichtage" hx-swap="outerHTML">
-      <fieldset class="gruppe">
+      <fieldset class="gf-segmente">
         <legend>Art</legend>
-        <div class="segmente">
           {% for schluessel, wort in stichtag_arten.items() %}
-          <label class="segment"><input type="radio" name="art" value="{{ schluessel }}"{% if w.art == schluessel %} checked{% endif %}><span>{{ wort }}</span></label>
+          <label class="gf-segment"><input type="radio" name="art" value="{{ schluessel }}"{% if w.art == schluessel %} checked{% endif %}><span>{{ wort }}</span></label>
           {% endfor %}
-        </div>
       </fieldset>
       <div class="gf-feld">
         <label for="stichtag-neu-bezeichnung">Bezeichnung</label>

@@ -8,13 +8,11 @@
       </div>
     </header>
     {% if blatt_meldung %}<p class="meldung meldung-fehler" role="alert">{{ blatt_meldung }}</p>{% endif %}
-    <fieldset class="gruppe">
+    <fieldset class="gf-segmente">
       <legend>Art</legend>
-      <div class="segmente">
         {% for schluessel, name in arten.items() %}
-        <label class="segment"><input type="radio" name="art" value="{{ schluessel }}"{% if kontakt_werte.art == schluessel %} checked{% endif %}><span>{{ name }}</span></label>
+        <label class="gf-segment"><input type="radio" name="art" value="{{ schluessel }}"{% if kontakt_werte.art == schluessel %} checked{% endif %}><span>{{ name }}</span></label>
         {% endfor %}
-      </div>
     </fieldset>
     <div class="gf-feld">
       <label for="kontakt-datum">Datum</label>

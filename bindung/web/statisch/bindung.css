@@ -206,18 +206,17 @@ summary::-webkit-details-marker { display: none; }
 .person-fuss { padding-top: var(--abstand-4); border-top: 1px solid var(--trennlinie); }
 .kontakt-aktion { display: flex; }
 .kontakt-aktion .gf-knopf--voll { margin-top: 0; }
-.chips, .segmente { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
-.chip-wahl, .segment { position: relative; display: inline-flex; cursor: pointer; }
-.segment { flex: 1 1 auto; }
-.chip-wahl input, .segment input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.chip-wahl span, .segment span {
+.chips { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+.chip-wahl { position: relative; display: inline-flex; cursor: pointer; }
+.chip-wahl input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip-wahl span {
   display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: var(--ziel);
   padding: 0 var(--abstand-4); border: 1px solid var(--rand); border-radius: var(--radius-rund); background: var(--flaeche);
 }
-.chip-wahl input:checked + span, .segment input:checked + span {
+.chip-wahl input:checked + span {
   background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text);
 }
-.chip-wahl input:focus-visible + span, .segment input:focus-visible + span { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.chip-wahl input:focus-visible + span { outline: 3px solid var(--fokus); outline-offset: 2px; }
 .faelligkeit {
   display: flex; flex-direction: column; gap: 2px;
   /* Innenabstand und Radius fuer den Schein nach dem Speichern; der negative Rand haelt den Text an seiner Stelle. */
