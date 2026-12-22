@@ -18,6 +18,14 @@ RUN pip install --no-deps -r requirements.lock
 COPY vendor ./vendor
 RUN cd vendor && sha256sum -c SHA256SUMS && pip install --no-deps ./melden-*.whl ./zugang-*.whl ./gefuehl-*.whl
 
+# Das Modell der Notizsuche (intfloat/multilingual-e5-small, MIT), quantisiert, aus genau
+# dieser Revision; BuildKit prueft die Pruefsummen. 755: das Verzeichnis erbt den Modus. Laeuft trotz des Namens auch auf arm64.
+ARG E5=https://huggingface.co/intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx
+ADD --chmod=755 --checksum=sha256:dd476dd0c2514e9b9be83aeb3853fac0763e0bdf4a71645407587d77c48a2d88 \
+    ${E5}/model_qint8_avx512_vnni.onnx /app/modell/model.onnx
+ADD --chmod=755 --checksum=sha256:0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39 \
+    ${E5}/tokenizer.json /app/modell/tokenizer.json
+
 # Dann die App selbst, ohne etwas ausserhalb der Sperrliste nachzuladen.
 COPY pyproject.toml LICENSE.md ./
 COPY bindung ./bindung
@@ -34,6 +42,7 @@ USER app
 ENV BINDUNG_DATEN=/daten \
     BINDUNG_HOST=0.0.0.0 \
     BINDUNG_PORT=8785 \
+    BINDUNG_MODELL=/app/modell \
     BINDUNG_KEINE_MENUELEISTE=1 \
     BINDUNG_KEIN_BROWSER=1
 

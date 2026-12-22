@@ -22,8 +22,10 @@ Sache (Person, Kontakt, Zustand, Stichtag ...).
   stdin/stdout mit dem Client, der ihn startet. Er geht nur ueber die Funktionen der
   Seiten, nie ueber SQL, und handelt fuer genau einen Nutzer. Was ein Werkzeug
   zurueckgibt, sieht das Modell des Clients (auch Notizen); stdout gehoert dem Protokoll.
-- Keine KI zur Laufzeit. Faelligkeit, Tagesmeldung und Kalender kommen aus
-  festen Regeln. KI schreibt nur Code.
+- Keine KI zur Laufzeit, mit einer Ausnahme: die Suche in den Touchpoint-Notizen
+  nach Bedeutung (`bindung/suche.py`, ein Einbettungsmodell im Image, rechnet auf dem
+  eigenen Server). Faelligkeit, Tagesmeldung und Kalender kommen aus festen Regeln.
+  Sonst schreibt KI nur Code.
 - Keine echten Menschen im Repository: keine echten Namen, Firmen,
   Telefonnummern oder Notizen in Code, Tests, Vorlagen oder Bildschirmfotos.
   Testdaten sind erfunden. Das Repository ist oeffentlich.

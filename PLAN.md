@@ -1078,3 +1078,10 @@ Bindung's own Web-Push code (`push.py` internals, routes, `sw-push.js`, the push
 - Keys stay in `pfade.VAPID_PATH` in the same format; existing subscriptions keep working.
 - The contact is `BINDUNG_PUSH_KONTAKT`, else the public URL. Without either, nothing is sent (the old `mailto:bindung@localhost` fallback is gone, because `melden` refuses local addresses).
 - Push writes are origin-checked like `/api/beenden` (`basis.nur_eigener_ursprung`).
+
+## Suche in den Notizen (22.12.2026)
+
+Das Suchfeld der Liste nennt unter „Aus den Notizen“ bis zu 5 weitere Personen, deren
+Touchpoint-Notiz zur Suche passt, woertlich und nach Bedeutung (Einbettungsmodell im Image,
+`bindung/suche.py`). Das ist die eine Ausnahme von „keine KI zur Laufzeit“. Ein einzelnes Wort,
+das schon Personen findet, sucht in den Notizen nur woertlich.

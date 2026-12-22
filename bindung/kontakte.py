@@ -197,6 +197,13 @@ def suchen(con: sqlite3.Connection, nutzer_id: int, text: str, *,
     return [z for z in zeilen if begriff in z["notiz"].casefold()]
 
 
+def alle_notizen(con: sqlite3.Connection, nutzer_id: int) -> list[tuple[int, str]]:
+    """(Person, Notiz) aller Touchpoints mit Notiz, juengste zuerst."""
+    return [(z["person_id"], z["notiz"]) for z in con.execute(
+        "SELECT person_id, notiz FROM kontakt WHERE nutzer_id = ? AND notiz IS NOT NULL "
+        "ORDER BY datum DESC, id DESC", (nutzer_id,))]
+
+
 def letzter_kontakt(con: sqlite3.Connection, nutzer_id: int, person_id: int) -> dt.date | None:
     """Das Datum des juengsten Kontakts, oder `None`."""
     zeile = con.execute(

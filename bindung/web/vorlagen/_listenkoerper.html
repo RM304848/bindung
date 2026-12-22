@@ -44,4 +44,12 @@
   {% else %}
   <p class="leer">{{ t("bindung.leer.alle") }}</p>
   {% endif %}
+  {% if notiz_zeilen %}
+  <h3 class="gf-karte-titel">Aus den Notizen</h3>
+  <ul class="zeilen">
+    {% for z in notiz_zeilen %}
+    {% include "_zeile.html" %}
+    {% endfor %}
+  </ul>
+  {% endif %}
 </div>

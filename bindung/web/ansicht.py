@@ -31,6 +31,7 @@ from bindung import (
     kontakte,
     personen,
     stichtage,
+    suche,
     tagesmeldung,
 )
 from bindung.web import basis
@@ -156,6 +157,23 @@ def _zeilen(con, nutzer_id: int, ansicht: Ansicht, bindungen: dict,
     return zeilen
 
 
+def _notiz_zeilen(con, nutzer_id: int, ansicht: Ansicht, bindungen: dict,
+                  karten: dict[str, set[int]], vorlauf: dict, oben: list[Zeile]) -> list[Zeile]:
+    """Die Personen, die nur ueber eine Touchpoint-Notiz zur Suche passen."""
+    frage = ansicht.suche.strip()
+    if len(frage) < 3:
+        return []
+    ohne_suche = {z.person["id"]: z for z in _zeilen(
+        con, nutzer_id, ansicht.mit(suche=""), bindungen, karten, vorlauf)}
+    for z in oben:
+        ohne_suche.pop(z.person["id"], None)
+    notizen = [(p, n) for p, n in kontakte.alle_notizen(con, nutzer_id) if p in ohne_suche]
+    # Ein einzelnes Wort, das schon Personen findet, ist meist ein Name: dann nur woertlich.
+    bedeutung = not oben or len(frage.split()) > 1
+    return [replace(ohne_suche[p], notiz=notiz)
+            for p, notiz in suche.treffer(notizen, frage, bedeutung=bedeutung)]
+
+
 def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
     """Alles, was Seitenleiste, Karten und Liste zum Zeichnen brauchen."""
     con, nutzer = basis.con(request), basis.nutzer(request)
@@ -174,6 +192,7 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
     bindungen = faelligkeit.bindungen(con, nutzer_id, heute)
     vorlauf = stichtage.je_person(stichtage.im_vorlauf(con, nutzer_id, heute))
     karten = faelligkeit.karten_nummern(bindungen, set(vorlauf))
+    zeilen = _zeilen(con, nutzer_id, ansicht, bindungen, karten, vorlauf)
     return {
         "nutzer": nutzer,
         "t": t,
@@ -187,7 +206,9 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
         "tag": tag,
         "titel": titel or "Alle",
         "karten": {name: len(nummern) for name, nummern in karten.items()},
-        "zeilen": _zeilen(con, nutzer_id, ansicht, bindungen, karten, vorlauf),
+        "zeilen": zeilen,
+        "notiz_zeilen": _notiz_zeilen(con, nutzer_id, ansicht, bindungen, karten, vorlauf,
+                                      zeilen),
     }
 
 
