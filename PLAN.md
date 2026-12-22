@@ -1013,6 +1013,13 @@ login; a copy of the database is made first), migration 4 drops `passwort_hash` 
 - Alle, Noch kein Touchpoint, Archiv, the tags and "Tag hinzufügen" form one row of
   pills (phone: scrolls sideways; from 840 px: wraps). The cards are lower.
 
+## Decision change 2026-12-22: on the phone one choice button instead of the pills
+
+- Below 840 px most of the pill row was off screen. It is now one choice field that names the
+  open view with its count ("Alle (3)"): a native select up to 10 entries, gefuehl's combobox
+  above that. "Tag hinzufügen" stays beside it. From 840 px the pills stay.
+- On "Diese Woche" (card `woche`, no tag or filter) the phone shows neither.
+
 ## Decision change 2026-12-04: warm colours (gefuehl 0.5.0)
 
 Colours come from gefuehl 0.5.0: Hell is warm with a terracotta accent, Dunkel is warm

@@ -711,3 +711,36 @@ def test_blatt_fenster_haelt_das_scrollen_bei_sich():
     start = css.index(".blatt-fenster {")
     regel = css[start:css.index("}", start)]
     assert "overscroll-behavior: contain" in regel
+
+
+# ------------------------------------------------------- Auswahl am Telefon
+
+def _auswahl(text: str) -> str:
+    return text.split('<select id="ansichtwahl"')[1].split("</select>")[0]
+
+
+def test_auswahl_nennt_die_offene_ansicht_mit_zahl(angemeldet, con, nid):
+    tag = personen.tag_anlegen(con, nid, "Familie")
+    personen.anlegen(con, nid, "Anna Beispiel")
+    auswahl = _auswahl(angemeldet.get("/").text)
+    assert re.search(r'<option value="/" selected>Alle \(1\)</option>', auswahl)
+    auswahl = _auswahl(angemeldet.get(f"/?tag={tag}").text)
+    assert re.search(rf'<option value="/\?tag={tag}" selected>Familie \(0\)</option>', auswahl)
+    auswahl = _auswahl(angemeldet.get("/?karte=erkaltet").text)
+    assert re.search(r'selected disabled hidden>Erkaltet \(0\)<', auswahl)
+
+
+def test_auswahl_wird_erst_ueber_zehn_eintraegen_zur_combobox(angemeldet, con, nid):
+    for nummer in range(7):
+        personen.tag_anlegen(con, nid, f"Tag {nummer}")
+    assert "data-gf-combobox" not in _auswahl(angemeldet.get("/").text)
+    # Der achte Tag kommt ueber die Seite: auch die neu gezeichnete Leiste ist eine Combobox.
+    antwort = angemeldet.post("/tags", headers=hx(), data={"name": "Tag 7"})
+    assert "data-gf-combobox" in _auswahl(antwort.text)
+
+
+def test_auf_diese_woche_ist_die_ansicht_am_telefon_weg(angemeldet, con, nid):
+    tag = personen.tag_anlegen(con, nid, "Familie")
+    assert "seitenleiste-woche" in angemeldet.get("/?karte=woche").text
+    assert "seitenleiste-woche" not in angemeldet.get(f"/?karte=woche&tag={tag}").text
+    assert "seitenleiste-woche" not in angemeldet.get("/").text

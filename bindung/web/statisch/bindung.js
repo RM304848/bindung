@@ -21,6 +21,17 @@
     if (knopf) { zeigen(knopf.dataset.zeige); }
   });
 
+  // Die Auswahl der Ansicht am Telefon: sie klickt die (dort unsichtbare) Pille, so bewirkt sie
+  // genau dasselbe wie diese. Der Fokus geht weg, damit die Tastatur der Combobox zugeht.
+  document.addEventListener("change", function (ereignis) {
+    if (!ereignis.target.matches("[data-ansichtwahl]")) { return; }
+    var wahl = ereignis.target.value;
+    var pille = Array.from(document.querySelectorAll("#seitenleiste a.eintrag"))
+      .find(function (a) { return a.getAttribute("href") === wahl; });
+    if (document.activeElement) { document.activeElement.blur(); }
+    if (pille) { pille.click(); }
+  });
+
   // „Beenden“ gibt es nur in der Mac-App (die Seitenleiste zeigt den Knopf nur dort): der Server
   // hoert auf, und die Seite sagt, dass es vorbei ist, statt eine tote Liste stehen zu lassen.
   document.addEventListener("click", function (ereignis) {

@@ -168,6 +168,20 @@ regeln:
       datei: bindung/web/statisch/bindung.css
       muster: ['min-width: 840px', '\.app\[data-ansicht="person"\]', 'display: none']
 
+  - id: ansicht-am-telefon-als-auswahl
+    regel: >
+      Unter 840 px steht statt der Pillen der Ansicht ein Auswahlfeld mit sichtbarem Stand
+      samt Zahl („Alle (3)“): bis 10 Eintraege ein natives `select`, darueber
+      `data-gf-combobox`. Die Wahl klickt die zugehoerige Pille (`bindung.js`), hat also
+      keinen eigenen Weg. Auf „Diese Woche“ ohne Tag und Filter steht dort nichts.
+    warum: >
+      Die wischbare Reihe zeigte auf 375 px nur die ersten Eintraege. Die Combobox oeffnet
+      beim Antippen die Tastatur, was bei wenigen Eintraegen stoert.
+    pruefung:
+      art: datei_enthaelt
+      datei: bindung/web/vorlagen/_seitenleiste.html
+      muster: ['data-ansichtwahl', 'data-gf-combobox', 'seitenleiste-woche']
+
   - id: schnell-erfassen-in-der-navigation
     regel: >
       Tab-Leiste und Seitenleiste tragen „Touchpoint“ (Symbol Plus) und „+ Kontakt“

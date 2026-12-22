@@ -65,9 +65,8 @@ summary::-webkit-details-marker { display: none; }
 .leer-aktion .gf-knopf { width: 100%; overflow-wrap: anywhere; }
 
 /* Ansicht: Filter, Tags und "Tag hinzufuegen" als eine Reihe von Pillen, damit die Liste oben bleibt.
-   Auf dem Telefon wischt man seitlich; mit offenem Formular bricht die Reihe um. */
-.seitenleiste { display: flex; align-items: center; gap: var(--abstand-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.seitenleiste:has(.tag-neu[open]), .seitenleiste:has(#seitenleistenmeldung:not(:empty)) { flex-wrap: wrap; }
+   Auf dem Telefon steht statt der Pillen ein Auswahlknopf (.ansichtwahl). */
+.seitenleiste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-2); padding-bottom: 2px; }
 .eintraege { display: contents; }
 .eintraege > li, .seitenleiste > .leer, .tag-neu { flex: none; }
 .tag-neu[open] { flex-basis: 100%; }
@@ -79,10 +78,16 @@ summary::-webkit-details-marker { display: none; }
 .eintrag-aktiv { background: var(--akzent-leise); color: var(--akzent); font-weight: 600; }
 .zahl { font-variant-numeric: tabular-nums; }
 @media (min-width: 840px) {
-  /* Neben der Detailspalte brechen die Filter um; seitlich wischen gibt es nur auf dem Telefon. */
-  .seitenleiste { flex-wrap: wrap; overflow-x: visible; }
+  .ansichtwahl { display: none; }
   .eintraege > li { max-width: 100%; }
   .eintrag { overflow-wrap: anywhere; }
+}
+.ansichtwahl { flex: 1 1 12rem; min-width: 0; }
+.ansichtwahl.gf-feld { margin-top: 0; }
+@media (max-width: 839.98px) {
+  .seitenleiste .eintraege > li, .seitenleiste > .leer { display: none; }
+  /* „Diese Woche“ ist ein eigener Bereich der Leiste unten: dort nichts zu waehlen. */
+  .app[data-ansicht] > .seitenleiste-woche { display: none; }
 }
 .abschnitt {
   position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%);

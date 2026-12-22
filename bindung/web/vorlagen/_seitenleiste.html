@@ -1,12 +1,36 @@
-{# Die Ansicht der Liste: Alle, Noch kein Touchpoint, Archiv, je Tag ein Eintrag, als Reihe von Filtern ueber der Liste. Wird bei Aenderungen per hx-swap-oob neu gezeichnet. #}
+{# Die Ansicht der Liste: Alle, Noch kein Touchpoint, Archiv, je Tag ein Eintrag, als Reihe von Filtern ueber der Liste; unter 840 px statt der Reihe ein Auswahlknopf (auf „Diese Woche“ nichts). Wird bei Aenderungen per hx-swap-oob neu gezeichnet. #}
 {% macro eintrag(name, ziel, anzahl, aktiv) %}
 <li><a class="eintrag{% if aktiv %} eintrag-aktiv{% endif %}" href="{{ ziel.url() }}" hx-get="{{ ziel.url('/liste') }}" hx-target="#liste" hx-swap="outerHTML"{% if aktiv %} aria-current="page"{% endif %}><span class="eintrag-name">{{ name }}</span><span class="zahl">{{ anzahl }}</span></a></li>
 {% endmacro %}
-<nav id="seitenleiste" class="seitenleiste gf-wischen" aria-label="{{ t('bindung.liste.ansicht') }}"{% if oob_seitenleiste %} hx-swap-oob="true"{% endif %}>
+{% macro option(name, ziel, anzahl, aktiv) %}
+<option value="{{ ziel.url() }}"{% if aktiv %} selected{% endif %}>{{ name }} ({{ anzahl }})</option>
+{% endmacro %}
+{# (Name, Ziel, Zahl, aktiv): dieselben Eintraege fuer die Pillen und fuer die Auswahl. #}
+{% set feste = [
+  (t("bindung.liste.alle"), neue_ansicht(), zaehler.alle, not ansicht.tag and not ansicht.filter and not ansicht.karte),
+  (t("bindung.liste.ohne_kontakt"), neue_ansicht(filter="ohne_kontakt"), zaehler.ohne_kontakt, ansicht.filter == "ohne_kontakt"),
+  (t("bindung.liste.archiv"), neue_ansicht(filter="archiv"), zaehler.archiv, ansicht.filter == "archiv"),
+] %}
+<nav id="seitenleiste" class="seitenleiste{% if ansicht.karte == 'woche' and not ansicht.tag and not ansicht.filter %} seitenleiste-woche{% endif %}" aria-label="{{ t('bindung.liste.ansicht') }}"{% if oob_seitenleiste %} hx-swap-oob="true"{% endif %}>
+  <div class="ansichtwahl gf-feld">
+    <label class="gf-nur-sr" for="ansichtwahl">{{ t("bindung.liste.ansicht") }}</label>
+    {# Bis 10 Eintraege das native Auswahlfeld: die Combobox ist ein Textfeld und oeffnet die Tastatur. #}
+    <select id="ansichtwahl" data-ansichtwahl{% if feste|length + tags|length > 10 %} data-gf-combobox{% endif %}>
+      {# Eine Karte ohne Tag und Filter hat keine Pille: die Auswahl nennt dann die Karte. #}
+      {% if ansicht.karte and not ansicht.tag and not ansicht.filter %}
+      <option value="-" selected disabled hidden>{{ t("bindung.karte." ~ ansicht.karte) }} ({{ karten[ansicht.karte] }})</option>
+      {% endif %}
+      {% for e in feste %}{{ option(*e) }}{% endfor %}
+      {% if tags %}
+      <optgroup label="{{ t('bindung.liste.tags') }}">
+        {% for tg in tags %}{{ option(tg.name, neue_ansicht(tag=tg.id), tg.anzahl, ansicht.tag == tg.id and not ansicht.filter) }}{% endfor %}
+      </optgroup>
+      {% endif %}
+    </select>
+  </div>
+
   <ul class="eintraege">
-    {{ eintrag(t("bindung.liste.alle"), neue_ansicht(), zaehler.alle, not ansicht.tag and not ansicht.filter and not ansicht.karte) }}
-    {{ eintrag(t("bindung.liste.ohne_kontakt"), neue_ansicht(filter="ohne_kontakt"), zaehler.ohne_kontakt, ansicht.filter == "ohne_kontakt") }}
-    {{ eintrag(t("bindung.liste.archiv"), neue_ansicht(filter="archiv"), zaehler.archiv, ansicht.filter == "archiv") }}
+    {% for e in feste %}{{ eintrag(*e) }}{% endfor %}
   </ul>
 
   <h2 class="abschnitt">{{ t("bindung.liste.tags") }}</h2>
