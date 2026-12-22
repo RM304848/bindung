@@ -7,7 +7,7 @@
         <p class="hilfe">{{ person.name }}</p>
       </div>
     </header>
-    {% if blatt_meldung %}<p class="meldung meldung-fehler" role="alert">{{ blatt_meldung }}</p>{% endif %}
+    {% if blatt_meldung %}<p class="gf-meldung" role="alert">{{ blatt_meldung }}</p>{% endif %}
     <fieldset class="gf-segmente">
       <legend>Art</legend>
         {% for schluessel, name in arten.items() %}

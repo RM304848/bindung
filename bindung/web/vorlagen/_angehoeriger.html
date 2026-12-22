@@ -15,11 +15,11 @@
   <p class="posten-zeile">In der App: <a href="{{ ansicht.mit(person=a.verknuepfte_person_id).url() }}" hx-get="{{ B }}/personen/{{ a.verknuepfte_person_id }}" hx-target="#personenseite" hx-swap="outerHTML">{{ a.verknuepft_name }}</a>{% if a.verknuepft_archiviert %} <span class="hilfe">(im Archiv)</span>{% endif %}</p>
   {% endif %}
   <div class="posten-aktionen">
-    <button type="button" class="gf-knopf gf-knopf--zweit" hx-get="{{ B }}/angehoerige/{{ a.id }}/bearbeiten" hx-target="#angehoeriger-{{ a.id }}" hx-swap="outerHTML">Bearbeiten</button>
+    <button type="button" class="gf-knopf gf-knopf--text" hx-get="{{ B }}/angehoerige/{{ a.id }}/bearbeiten" hx-target="#angehoeriger-{{ a.id }}" hx-swap="outerHTML">Bearbeiten</button>
     {% if a.verknuepfte_person_id %}
-    <button type="button" class="gf-knopf gf-knopf--zweit" hx-post="{{ B }}/angehoerige/{{ a.id }}/entknuepfen" hx-target="#angehoerige" hx-swap="outerHTML" hx-confirm="Die Verknüpfung mit {{ a.verknuepft_name }} lösen? Der Eintrag bei {{ a.verknuepft_name }} wird dabei entfernt.">Verknüpfung lösen</button>
+    <button type="button" class="gf-knopf gf-knopf--text" hx-post="{{ B }}/angehoerige/{{ a.id }}/entknuepfen" hx-target="#angehoerige" hx-swap="outerHTML" hx-confirm="Die Verknüpfung mit {{ a.verknuepft_name }} lösen? Der Eintrag bei {{ a.verknuepft_name }} wird dabei entfernt.">Verknüpfung lösen</button>
     {% endif %}
-    <button type="button" class="gf-knopf gf-knopf--zweit knopf-gefahr" hx-post="{{ B }}/angehoerige/{{ a.id }}/loeschen" hx-target="#angehoerige" hx-swap="outerHTML" hx-confirm="{{ a.name }} aus den Angehörigen löschen?{% if a.verknuepfte_person_id %} Der Eintrag bei {{ a.verknuepft_name }} wird mit gelöscht.{% endif %}{% if a.geburtstag %} Der Geburtstag verschwindet aus den Stichtagen.{% endif %}">Löschen</button>
+    <button type="button" class="gf-knopf gf-knopf--text knopf-gefahr" hx-post="{{ B }}/angehoerige/{{ a.id }}/loeschen" hx-target="#angehoerige" hx-swap="outerHTML" hx-confirm="{{ a.name }} aus den Angehörigen löschen?{% if a.verknuepfte_person_id %} Der Eintrag bei {{ a.verknuepft_name }} wird mit gelöscht.{% endif %}{% if a.geburtstag %} Der Geburtstag verschwindet aus den Stichtagen.{% endif %}">Löschen</button>
   </div>
   {% if not a.verknuepfte_person_id %}
   <details class="hinzufuegen">

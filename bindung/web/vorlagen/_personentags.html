@@ -2,7 +2,7 @@
 {% from "_makros.html" import tagwahl %}
 <section id="personentags" class="personentags" aria-label="Tags"{% if oob_tags %} hx-swap-oob="true"{% endif %}>
   <h3 class="zwischentitel">Tags</h3>
-  {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
+  {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
   {% if tags %}
   <form hx-post="{{ B }}/personen/{{ person.id }}/tags" hx-trigger="change" hx-target="#personentags" hx-swap="outerHTML" hx-sync="this:queue last">
     {{ tagwahl(tags, gewaehlt) }}

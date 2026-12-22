@@ -1,7 +1,7 @@
 <div id="listenkoerper" class="listenkoerper"{% if oob_listenkoerper %} hx-swap-oob="true"{% endif %}>
   {% if tag %}
   <details class="tag-verwalten">
-    <summary class="gf-knopf gf-knopf--zweit">Tag bearbeiten</summary>
+    <summary class="gf-knopf gf-knopf--text">Tag bearbeiten</summary>
     <form class="tag-verwalten-formular" hx-post="{{ B }}/tags/{{ tag.id }}" hx-swap="none">
       <div class="gf-feld">
         <label for="tag-umbenennen">Neuer Name</label>

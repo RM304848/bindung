@@ -3,7 +3,7 @@
 <section id="einstellung-erinnern" class="einstellung" aria-labelledby="einstellung-erinnern-titel">
   <h2 id="einstellung-erinnern-titel" class="einstellung-titel">Erinnern</h2>
   <form class="formular" method="post" action="{{ B }}/einstellungen/erinnern" hx-post="{{ B }}/einstellungen/erinnern" hx-target="#einstellung-erinnern" hx-swap="outerHTML">
-    {% if s_erinnern.meldung %}<p class="meldung meldung-fehler" role="alert">{{ s_erinnern.meldung }}</p>{% endif %}
+    {% if s_erinnern.meldung %}<p class="gf-meldung" role="alert">{{ s_erinnern.meldung }}</p>{% endif %}
     <div class="felder">
       <div class="gf-feld">
         <label for="erinnern-intervall">Intervall in Tagen</label>

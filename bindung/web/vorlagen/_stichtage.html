@@ -2,7 +2,7 @@
 {% from "_makros.html" import datumsfelder %}
 <section id="stichtage" class="personenabschnitt" aria-label="Stichtage"{% if oob_stichtage %} hx-swap-oob="true"{% endif %}>
   <h3 class="zwischentitel">Stichtage</h3>
-  {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
+  {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
   {% if stichtage %}
   <ul class="posten-liste">
     {% for s in stichtage %}

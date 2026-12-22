@@ -308,7 +308,7 @@ def fehler_in_spalte(request: Request, kontext: dict, person, meldung: str) -> H
 
 def meldung_antwort(text: str, ziel: str) -> HTMLResponse:
     """Eine Fehlermeldung in einen festen Platz (`ziel`, eine Kennung) der Seite."""
-    teil = f'<p class="meldung meldung-fehler" role="alert">{html_maskiert(text)}</p>'
+    teil = f'<p class="gf-meldung" role="alert">{html_maskiert(text)}</p>'
     return antwort([teil], status=422,
                    kopf={"HX-Retarget": f"#{ziel}", "HX-Reswap": "innerHTML"})
 

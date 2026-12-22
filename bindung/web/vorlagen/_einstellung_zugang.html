@@ -6,7 +6,7 @@
   <p class="hilfe">Die Anmeldung läuft über Pocket ID. Das stellt der Server ein, nicht diese Seite.</p>
   {% else %}
   <form class="formular" method="post" action="{{ B }}/einstellungen/zugang/modus" hx-post="{{ B }}/einstellungen/zugang/modus" hx-target="#einstellung-zugang" hx-swap="outerHTML">
-    {% if s_zugang.meldung %}<p class="meldung meldung-fehler" role="alert">{{ s_zugang.meldung }}</p>{% endif %}
+    {% if s_zugang.meldung %}<p class="gf-meldung" role="alert">{{ s_zugang.meldung }}</p>{% endif %}
     <fieldset class="gf-segmente">
       <legend>Wie meldet man sich an?</legend>
         <label class="gf-segment"><input type="radio" name="modus" value="none"{% if s_zugang.modus == "none" %} checked{% endif %}><span>Ohne Anmeldung</span></label>

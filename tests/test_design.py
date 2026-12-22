@@ -226,3 +226,18 @@ def test_touch_targets_are_at_least_44px(regel):
                                          or "min-height: var(--zeile)" in inhalt)
                         for koepfe, inhalt in regeln)]
     assert not fehlt, f"{regel['id']}: ohne min-height: var(--ziel): {fehlt}"
+
+
+def test_pages_use_only_known_gf_classes(angemeldet, con):
+    from gefuehl import pruefung
+
+    from bindung import personen
+
+    nid = con.execute("SELECT id FROM nutzer").fetchone()[0]
+    person = personen.anlegen(con, nid, "Alex Beispiel")
+    con.commit()
+    seiten = ("/", "/einstellungen", "/personen/neu", "/personen/mehrere", f"/personen/{person}")
+    for pfad in seiten:
+        antwort = angemeldet.get(pfad, follow_redirects=True)
+        assert antwort.status_code == 200, pfad
+        assert pruefung.unbekannte_klassen(antwort.text) == set(), pfad

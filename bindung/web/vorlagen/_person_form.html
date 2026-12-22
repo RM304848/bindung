@@ -3,14 +3,14 @@
   <header class="kopfleiste">
     <h2 class="blatt-titel">Person hinzufügen</h2>
   </header>
-  {% if meldung %}<p class="meldung meldung-fehler" role="alert">{{ meldung }}</p>{% endif %}
+  {% if meldung %}<p class="gf-meldung" role="alert">{{ meldung }}</p>{% endif %}
   <div class="gf-feld">
     <label for="neu-name">Name</label>
     <input type="text" id="neu-name" name="name" value="{{ werte.name or '' }}" maxlength="200" autocomplete="off" autofocus required>
   </div>
   {% set mehr_offen = werte.firma or werte.rolle or werte.telefon or werte.email or werte.ort or werte.herkunft or werte.profilnotiz or werte.neuer_tag %}
   <details class="mehr"{% if mehr_offen %} open{% endif %}>
-  <summary class="gf-knopf gf-knopf--zweit">Mehr Angaben</summary>
+  <summary class="gf-knopf gf-knopf--text">Mehr Angaben</summary>
   <div class="mehr-inhalt">
   <div class="felder">
     <div class="gf-feld">
