@@ -251,9 +251,14 @@ def ohne_touchpoint_formular(request: Request):
 def ohne_touchpoint_speichern(request: Request, formular: dict = Depends(formular_lesen)):
     con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
     ansicht = aktuelle_ansicht(request).mit(person=None)
-    auswahl = {int(name[len(OHNE_TOUCHPOINT_FELD):]): wert for name, wert in formular.items()
-               if name.startswith(OHNE_TOUCHPOINT_FELD)
-               and name[len(OHNE_TOUCHPOINT_FELD):].isdigit()}
+    auswahl = {}
+    for name, wert in formular.items():
+        if not name.startswith(OHNE_TOUCHPOINT_FELD):
+            continue
+        nummer = name[len(OHNE_TOUCHPOINT_FELD):]
+        # Nur Ziffern (nicht „²“), und nur so viele, dass SQLite die Zahl annimmt.
+        if nummer.isdecimal() and len(nummer) <= 18:
+            auswahl[int(nummer)] = wert
     try:
         anzahl = kontakte.ohne_touchpoint_eintragen(con, nutzer_id, auswahl)
     except personen.EingabeFehler as fehler:

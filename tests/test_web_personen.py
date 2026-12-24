@@ -830,3 +830,13 @@ def test_ohne_touchpoint_ohne_personen_ist_ein_leerer_zustand(angemeldet, con, n
     assert "Zu allen ist ein Touchpoint eingetragen." in text
     assert 'hx-post="/personen/ohne-touchpoint"' not in text
     assert "ohne letzten Touchpoint" not in angemeldet.get("/").text
+
+
+def test_ohne_touchpoint_unsinnige_nummern_sind_kein_fehler(angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    antwort = angemeldet.post("/personen/ohne-touchpoint", headers=hx(), data={
+        "grober_kontakt_²": "vor_monaten", f"grober_kontakt_{'9' * 40}": "vor_monaten",
+        f"grober_kontakt_{'9' * 19}": "vor_monaten", f"grober_kontakt_{anna}": "vor_monaten"})
+    assert antwort.status_code == 200
+    zeilen = con.execute("SELECT person_id FROM kontakt").fetchall()
+    assert [z["person_id"] for z in zeilen] == [anna]
