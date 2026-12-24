@@ -188,7 +188,9 @@ def gefuehl(request: Request) -> Gefuehl:
 #: `/healthz` fragt der Starter der Mac-App, ob schon eine Bindung antwortet. Keines enthaelt Daten.
 #: Die Seiten von zugang (`/einrichten`, `/anmeldung`, `/abmelden`, `/auth/*`) regelt zugang selbst.
 OFFENE_PFADE = ("/anmeldung", "/sw.js", "/manifest.webmanifest", "/healthz", "/einrichten",
-                "/abmelden", "/auth/login", "/auth/callback", "/gefuehl/offline")
+                "/abmelden", "/auth/login", "/auth/callback", "/gefuehl/offline",
+                # Die Zeile fuers Launchpad: prueft ihren Schluessel selbst (zugang), sonst nichts.
+                "/launchpad/zeile")
 OFFENE_PRAEFIXE = ("/statisch/", "/gefuehl/static/")
 #: Die Kalenderadresse (`/kalender/<geheimnis>.ics`) traegt ihr Geheimnis in der URL und
 #: ist offen. `/kalender/herunterladen` (ohne `.ics`) bleibt hinter der Anmeldung.

@@ -112,6 +112,11 @@ def _wartende(con: sqlite3.Connection, nutzer_id: int, heute: dt.date) -> list[s
         wartend, key=lambda i: faelligkeit.sortierschluessel(wartend[i], namen[i]))]
 
 
+def wartende_anzahl(con: sqlite3.Connection, nutzer_id: int, heute: dt.date) -> int:
+    """Wie viele Personen heute warten: dieselbe Zahl wie in der Tagesmeldung und im Launchpad."""
+    return len(_wartende(con, nutzer_id, heute))
+
+
 def bauen(con: sqlite3.Connection, nutzer_id: int, heute: dt.date) -> Tagesmeldung | None:
     """Die Tagesmeldung des Nutzers fuer `heute`, oder `None`, wenn nichts zu sagen ist."""
     namen = _wartende(con, nutzer_id, heute)

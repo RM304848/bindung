@@ -18,7 +18,8 @@ from fastapi.staticfiles import StaticFiles
 from melden import STATISCH as MELDEN_STATISCH
 from zugang import Zugang
 
-from bindung import db, konten, push, tagesaufgabe, zugriff
+from bindung import db, konten, push, tagesaufgabe, tagesmeldung, zugriff
+from bindung import personen as personenregeln
 from bindung.web import basis
 from bindung.web.routen import (
     angehoerige,
@@ -59,6 +60,27 @@ def _verweigert(request: Request) -> Response:
     return basis.schlichte_seite(request, "verweigert.html", status_code=403)
 
 
+def _launchpad_zeile(user) -> str | None:
+    """Die Zeile fuers Launchpad: wie viele Personen heute dran sind, ohne Namen; sonst nichts.
+
+    Liest nur. Die Zahl kommt von `tagesmeldung.wartende_anzahl`, derselben Rechnung wie die
+    Tagesmeldung.
+    """
+    con = db.verbinden()
+    try:
+        zeile = con.execute("SELECT id FROM nutzer WHERE zugang_id = ?", (user.id,)).fetchone()
+        if zeile is None:
+            return None
+        nutzer_id = zeile["id"]
+        anzahl = tagesmeldung.wartende_anzahl(con, nutzer_id,
+                                              personenregeln.heute(con, nutzer_id))
+    finally:
+        con.close()
+    if not anzahl:
+        return None
+    return "1 Person ist dran" if anzahl == 1 else f"{anzahl} Personen sind dran"
+
+
 def bauen(z: Zugang | None = None) -> FastAPI:
     """Baut die App. Ohne `z` gilt das `Zugang` der echten Datenbank (`konten.zugang()`)."""
     z = z or konten.zugang()
@@ -69,6 +91,8 @@ def bauen(z: Zugang | None = None) -> FastAPI:
     # Cookie mit den anderen Apps; sonst bleibt beides auf diesem Computer.
     g = basis.gefuehl_fuer(bool(z.config.pocket_id))
     app.state.gefuehl = g
+    # Die Zeile unter der Kachel im Launchpad; es gibt sie nur mit Pocket ID und LAUNCHPAD_KEY.
+    z.launchpad_line(app, _launchpad_zeile)
     # Vor dem Ordner `statisch`: das Skript der Bibliothek liegt unter `/statisch/melden/`.
     app.mount("/statisch/melden", StaticFiles(directory=str(MELDEN_STATISCH)), name="melden")
     app.mount("/statisch", StaticFiles(directory=str(basis.STATISCH)), name="statisch")
