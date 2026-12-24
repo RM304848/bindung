@@ -1,5 +1,4 @@
 {# Die Personenseite: leer, eine Person, oder ein Formular als Blatt. #}
-{% import "gefuehl/komponenten.html" as k %}
 <section id="personenseite" class="personenseite" aria-label="Personenseite"{% if oob_pane %} hx-swap-oob="true"{% endif %}>
   {% if modus == "neu" %}
     {% include "_person_form.html" %}
@@ -12,7 +11,6 @@
   {% elif person %}
     {% include "_personenseite.html" %}
   {% else %}
-  {% if meldung %}{{ k.meldung(meldung, "erfolg") }}{% endif %}
   <p class="leer">{{ t("bindung.leer.person") }}</p>
   {% endif %}
 </section>

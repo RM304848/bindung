@@ -272,8 +272,10 @@ def ohne_touchpoint_speichern(request: Request, formular: dict = Depends(formula
     else:
         meldung = "Niemand gewählt, nichts eingetragen."
     kontext = kontext_bauen(request, ansicht)
-    return antwort([spalte_bauen(request, kontext, "leer", meldung=meldung),
-                    *aktualisierung(kontext)], ersetzen=ansicht.url(), spalte="liste")
+    return antwort([spalte_bauen(request, kontext, "leer"), *aktualisierung(kontext),
+                    teil_rendern("_listenmeldung.html", kontext, meldung=meldung,
+                                 oob_listenmeldung=True)],
+                   ersetzen=ansicht.url(), spalte="liste")
 
 
 @router.get("/personen/{person_id}")

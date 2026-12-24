@@ -306,6 +306,7 @@ def aktualisierung(kontext: dict, *, seitenleiste: bool = True, liste: bool = Tr
         teile.append(teil_rendern("_hinweisplatz.html", kontext, oob_hinweis=True))
         teile.append(teil_rendern("_ohne_touchpoint_hinweis.html", kontext,
                                   oob_ohne_touchpoint=True))
+        teile.append(teil_rendern("_listenmeldung.html", kontext, oob_listenmeldung=True))
         teile.append(teil_rendern("_karten.html", kontext, oob_karten=True))
         teile.append(teil_rendern("_listenkoerper.html", kontext, oob_listenkoerper=True))
     return teile

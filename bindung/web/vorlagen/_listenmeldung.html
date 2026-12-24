@@ -1,0 +1,3 @@
+{% import "gefuehl/komponenten.html" as k %}
+{# Der Platz fuer Meldungen der Liste, ganz oben unter dem Kopf: sichtbar auf dem Telefon und am Computer, ohne zu scrollen. Eine Bestaetigung kommt als `meldung`; `oob_listenmeldung` tauscht den Platz bei jeder Teilaktualisierung leer. #}
+<div id="listenmeldung" aria-live="polite"{% if oob_listenmeldung %} hx-swap-oob="true"{% endif %}>{% if meldung %}{{ k.meldung(meldung, "erfolg") }}{% endif %}</div>

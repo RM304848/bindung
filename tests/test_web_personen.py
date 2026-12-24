@@ -776,6 +776,9 @@ def test_ohne_touchpoint_speichern_traegt_nur_die_gewaehlten_ein(angemeldet, con
     assert antwort.status_code == 200
     assert _spalte(antwort) == "liste"
     assert "Letzter Touchpoint für 1 Person eingetragen." in antwort.text
+    # Die Bestaetigung steht im Listenplatz (sichtbar auf dem Telefon), nicht in der Personenseite.
+    assert antwort.text.index('id="listenmeldung"') < antwort.text.index(
+        "Letzter Touchpoint für 1 Person eingetragen.")
     zeilen = con.execute("SELECT person_id, art FROM kontakt").fetchall()
     assert [(z["person_id"], z["art"]) for z in zeilen] == [(anna, "schaetzung")]
 
