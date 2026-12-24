@@ -125,6 +125,31 @@ def schaetzung_eintragen(con: sqlite3.Connection, nutzer_id: int, person_id: int
     return kontakt_id
 
 
+def ohne_touchpoint(con: sqlite3.Connection, nutzer_id: int) -> list[sqlite3.Row]:
+    """Die aktiven Personen ohne jeden Touchpoint, nach Name (Liste „Ohne letzten Touchpoint“)."""
+    return personen.liste(con, nutzer_id, ohne_kontakt=True)
+
+
+def ohne_touchpoint_eintragen(con: sqlite3.Connection, nutzer_id: int,
+                              auswahl: dict[int, str]) -> int:
+    """Traegt je gewaehlter Person eine Schaetzung ein; gibt die Anzahl zurueck.
+
+    `auswahl` ordnet Personennummern einen Schluessel aus `personen.GROBER_KONTAKT` zu, oder
+    `unbekannt` (dann bleibt die Person unberuehrt). Nummern, die nicht (mehr) zu den
+    `ohne_touchpoint` gehoeren -- fremde, archivierte, oder die inzwischen einen Touchpoint
+    haben -- werden still ausgelassen. Alle Angaben werden vor dem ersten Schreiben geprueft.
+    """
+    offen = {z["id"] for z in ohne_touchpoint(con, nutzer_id)}
+    gewuenscht = [(person_id, grob) for person_id, grob in auswahl.items()
+                  if person_id in offen and grob != personen.UNBEKANNT]
+    for _, grob in gewuenscht:
+        if grob not in personen.GROBER_KONTAKT:
+            raise EingabeFehler("Unbekannte Angabe zum letzten Touchpoint.")
+    for person_id, grob in gewuenscht:
+        schaetzung_eintragen(con, nutzer_id, person_id, grob)
+    return len(gewuenscht)
+
+
 def aendern(con: sqlite3.Connection, nutzer_id: int, kontakt_id: int, **felder) -> None:
     """Korrigiert Datum, Art oder Notiz; was nicht genannt ist, bleibt.
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 
-from bindung import basispfad, personen
+from bindung import basispfad, kontakte, personen
 from bindung.web import basis
 from bindung.web.ansicht import (
     Ansicht,
@@ -228,6 +228,47 @@ def mehrere_anlegen(request: Request, namen: str = Form(""), tag_id: list[int] =
         [spalte_bauen(request, kontext, "person", person, angelegt=len(ids)),
          *aktualisierung(kontext)],
         push=ansicht.url(), spalte="person")
+
+
+# ------------------------------------------------- Ohne letzten Touchpoint
+
+#: Vor dem Schluessel steht die Nummer der Person: `grober_kontakt_<Nummer>`.
+OHNE_TOUCHPOINT_FELD = "grober_kontakt_"
+
+
+@router.get("/personen/ohne-touchpoint")
+def ohne_touchpoint_formular(request: Request):
+    """„Ohne letzten Touchpoint“ eintragen: je Person eine grobe Angabe, vorbelegt „Unbekannt“."""
+    if (umleitung := nur_htmx(request, basispfad.zu("/"))):
+        return umleitung
+    ansicht = aktuelle_ansicht(request).mit(person=None)
+    kontext = kontext_bauen(request, ansicht)
+    auswahl = kontakte.ohne_touchpoint(basis.con(request), basis.nutzer(request)["id"])
+    return antwort([spalte_bauen(request, kontext, "ohne", auswahl=auswahl)], spalte="person")
+
+
+@router.post("/personen/ohne-touchpoint", dependencies=SCHREIBEN)
+def ohne_touchpoint_speichern(request: Request, formular: dict = Depends(formular_lesen)):
+    con, nutzer_id = basis.con(request), basis.nutzer(request)["id"]
+    ansicht = aktuelle_ansicht(request).mit(person=None)
+    auswahl = {int(name[len(OHNE_TOUCHPOINT_FELD):]): wert for name, wert in formular.items()
+               if name.startswith(OHNE_TOUCHPOINT_FELD)
+               and name[len(OHNE_TOUCHPOINT_FELD):].isdigit()}
+    try:
+        anzahl = kontakte.ohne_touchpoint_eintragen(con, nutzer_id, auswahl)
+    except personen.EingabeFehler as fehler:
+        kontext = kontext_bauen(request, ansicht)
+        return antwort([spalte_bauen(request, kontext, "ohne", meldung=str(fehler),
+                                     auswahl=kontakte.ohne_touchpoint(con, nutzer_id))],
+                       status=422)
+    if anzahl:
+        meldung = (f"Letzter Touchpoint für {anzahl} "
+                   f"{'Person' if anzahl == 1 else 'Personen'} eingetragen.")
+    else:
+        meldung = "Niemand gewählt, nichts eingetragen."
+    kontext = kontext_bauen(request, ansicht)
+    return antwort([spalte_bauen(request, kontext, "leer", meldung=meldung),
+                    *aktualisierung(kontext)], ersetzen=ansicht.url(), spalte="liste")
 
 
 @router.get("/personen/{person_id}")

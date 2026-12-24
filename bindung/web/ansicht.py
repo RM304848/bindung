@@ -190,6 +190,7 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
     # Die Tagesmeldung steht nur auf der Startliste: nichts gefiltert, nichts gesucht.
     startliste = not (ansicht.tag or ansicht.filter or ansicht.karte or ansicht.suche)
     bindungen = faelligkeit.bindungen(con, nutzer_id, heute)
+    zaehler = personen.zaehler(con, nutzer_id)
     vorlauf = stichtage.je_person(stichtage.im_vorlauf(con, nutzer_id, heute))
     karten = faelligkeit.karten_nummern(bindungen, set(vorlauf))
     zeilen = _zeilen(con, nutzer_id, ansicht, bindungen, karten, vorlauf)
@@ -197,11 +198,13 @@ def kontext_bauen(request: Request, ansicht: Ansicht) -> dict:
         "nutzer": nutzer,
         "t": t,
         "hinweis": hinweis_bauen(request) if startliste else None,
+        # Die Zeile „ohne letzten Touchpoint“ steht nur auf der Startliste, und nur mit Personen.
+        "ohne_touchpoint": zaehler["ohne_kontakt"] if startliste else 0,
         "kein_login": basis.kein_login(request),
         "ansicht": ansicht,
         "neue_ansicht": Ansicht,
         "heute": heute,
-        "zaehler": personen.zaehler(con, nutzer_id),
+        "zaehler": zaehler,
         "tags": personen.tags_mit_zaehlern(con, nutzer_id),
         "tag": tag,
         "titel": titel or "Alle",
@@ -301,6 +304,8 @@ def aktualisierung(kontext: dict, *, seitenleiste: bool = True, liste: bool = Tr
         teile.append(teil_rendern("_seitenleiste.html", kontext, oob_seitenleiste=True))
     if liste:
         teile.append(teil_rendern("_hinweisplatz.html", kontext, oob_hinweis=True))
+        teile.append(teil_rendern("_ohne_touchpoint_hinweis.html", kontext,
+                                  oob_ohne_touchpoint=True))
         teile.append(teil_rendern("_karten.html", kontext, oob_karten=True))
         teile.append(teil_rendern("_listenkoerper.html", kontext, oob_listenkoerper=True))
     return teile

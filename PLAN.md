@@ -1087,3 +1087,14 @@ das schon Personen findet, sucht in den Notizen nur woertlich.
 
 Auf der Personenseite steht ab 10 Touchpoints ein Suchfeld ueber „Zuletzt besprochen“: alle
 woertlichen Treffer, dahinter bis zu 5 nach Bedeutung.
+
+## Entscheidungsänderung 2026-12-24: Ohne letzten Touchpoint nachtragen
+
+- Die Startliste zeigt bei Personen ohne Touchpoint eine leise Zeile „N Personen ohne letzten
+  Touchpoint · Eintragen“ (nur auf der Startliste, leer bei null). „Eintragen“ öffnet die
+  Personen dieser Liste mit je einem Auswahlfeld: Unbekannt (Vorgabe, lässt die Person
+  unberührt), Diesen Monat, Vor ein paar Monaten, Über ein Jahr her. Gespeichert wird je
+  gewählter Person `kontakte.schaetzung_eintragen`; fremde, archivierte oder inzwischen
+  eingetragene Personen werden übergangen.
+- Anders als bei „Mehrere hinzufügen“ sind es Auswahlfelder statt Optionsfelder: vier
+  Optionsfelder je Zeile sind auf dem Telefon zu viel.

@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from bindung import konten, personen
+from bindung import kontakte, konten, personen
 from bindung.web.server import bauen
 
 from .conftest import PASSWORT
@@ -744,3 +744,89 @@ def test_auf_diese_woche_ist_die_ansicht_am_telefon_weg(angemeldet, con, nid):
     assert "seitenleiste-woche" in angemeldet.get("/?karte=woche").text
     assert "seitenleiste-woche" not in angemeldet.get(f"/?karte=woche&tag={tag}").text
     assert "seitenleiste-woche" not in angemeldet.get("/").text
+
+
+# ----------------------------------------------- Ohne letzten Touchpoint
+
+def test_ohne_touchpoint_formular_listet_nur_die_offenen(angemeldet, con, nid, fremde_daten):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    kontakte_mit = personen.anlegen(con, nid, "Cem Probe")
+    kontakte.eintragen(con, nid, kontakte_mit, datum="2026-11-02", art="anruf")
+    archiv = personen.anlegen(con, nid, "Dora Test")
+    personen.archivieren(con, nid, archiv)
+    antwort = angemeldet.get("/personen/ohne-touchpoint", headers=HX)
+    assert antwort.status_code == 200
+    text = antwort.text
+    assert 'hx-post="/personen/ohne-touchpoint"' in text
+    assert f'name="grober_kontakt_{anna}"' in text and f'name="grober_kontakt_{ben}"' in text
+    assert f'name="grober_kontakt_{kontakte_mit}"' not in text
+    assert f'name="grober_kontakt_{archiv}"' not in text
+    assert "Fremd Beispiel" not in text
+    for wert, name in (("diesen_monat", "Diesen Monat"), ("vor_monaten", "Vor ein paar Monaten"),
+                       ("ueber_ein_jahr", "Über ein Jahr her"), ("unbekannt", "Unbekannt")):
+        assert f'value="{wert}"' in text and name in text
+
+
+def test_ohne_touchpoint_speichern_traegt_nur_die_gewaehlten_ein(angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    antwort = angemeldet.post("/personen/ohne-touchpoint", headers=hx(), data={
+        f"grober_kontakt_{anna}": "vor_monaten", f"grober_kontakt_{ben}": "unbekannt"})
+    assert antwort.status_code == 200
+    assert _spalte(antwort) == "liste"
+    assert "Letzter Touchpoint für 1 Person eingetragen." in antwort.text
+    zeilen = con.execute("SELECT person_id, art FROM kontakt").fetchall()
+    assert [(z["person_id"], z["art"]) for z in zeilen] == [(anna, "schaetzung")]
+
+
+def test_ohne_touchpoint_fremde_und_archivierte_ids_bleiben_unberuehrt(
+        angemeldet, con, nid, fremde_daten):
+    fremd = fremde_daten["person"]
+    archiv = personen.anlegen(con, nid, "Dora Test")
+    personen.archivieren(con, nid, archiv)
+    angemeldet.post("/personen/ohne-touchpoint", headers=hx(), data={
+        f"grober_kontakt_{fremd}": "diesen_monat", f"grober_kontakt_{archiv}": "diesen_monat"})
+    assert con.execute("SELECT COUNT(*) FROM kontakt").fetchone()[0] == 0
+
+
+def test_ohne_touchpoint_setzt_keine_schaetzung_wenn_inzwischen_ein_touchpoint_da_ist(
+        angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    formular = angemeldet.get("/personen/ohne-touchpoint", headers=HX).text
+    assert f'name="grober_kontakt_{anna}"' in formular
+    kontakte.eintragen(con, nid, anna, datum="2026-11-02", art="anruf")
+    angemeldet.post("/personen/ohne-touchpoint", headers=hx(), data={
+        f"grober_kontakt_{anna}": "diesen_monat", f"grober_kontakt_{ben}": "vor_monaten"})
+    zeilen = con.execute("SELECT person_id, art FROM kontakt ORDER BY person_id").fetchall()
+    assert [(z["person_id"], z["art"]) for z in zeilen] == [(anna, "anruf"), (ben, "schaetzung")]
+
+
+def test_ohne_touchpoint_fremder_ursprung_wird_abgelehnt(angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    antwort = angemeldet.post("/personen/ohne-touchpoint", headers={
+        **hx(), "Origin": "https://fremd.example"}, data={f"grober_kontakt_{anna}": "vor_monaten"})
+    assert antwort.status_code == 403
+    assert con.execute("SELECT COUNT(*) FROM kontakt").fetchone()[0] == 0
+
+
+def test_ohne_touchpoint_hinweis_zaehlt_und_verschwindet_bei_null(angemeldet, con, nid):
+    anna = personen.anlegen(con, nid, "Anna Beispiel")
+    personen.anlegen(con, nid, "Ben Muster")
+    text = angemeldet.get("/").text
+    assert "2 Personen ohne letzten Touchpoint" in text
+    assert 'hx-get="/personen/ohne-touchpoint"' in text
+    angemeldet.post("/personen/ohne-touchpoint", headers=hx(), data={
+        f"grober_kontakt_{anna}": "diesen_monat"})
+    assert "1 Person ohne letzten Touchpoint" in angemeldet.get("/").text
+    for person in personen.liste(con, nid, ohne_kontakt=True):
+        kontakte.schaetzung_eintragen(con, nid, person["id"], "vor_monaten")
+    assert "ohne letzten Touchpoint" not in angemeldet.get("/").text
+
+
+def test_ohne_touchpoint_ohne_personen_ist_ein_leerer_zustand(angemeldet, con, nid):
+    text = angemeldet.get("/personen/ohne-touchpoint", headers=HX).text
+    assert "Zu allen ist ein Touchpoint eingetragen." in text
+    assert 'hx-post="/personen/ohne-touchpoint"' not in text
+    assert "ohne letzten Touchpoint" not in angemeldet.get("/").text

@@ -246,3 +246,48 @@ def test_schaetzung_lehnt_ab(con, nid, anna):
     with pytest.raises(personen.NichtGefunden):
         kontakte.schaetzung_eintragen(con, nid, 9999, "vor_monaten")
     assert kontakte.liste(con, nid, anna) == []
+
+
+# ------------------------------------------- Ohne letzten Touchpoint (Sammeln)
+
+def test_ohne_touchpoint_listet_nur_aktive_personen_ohne_kontakt(con, nid, anna, fremder):
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    kontakte.eintragen(con, nid, ben, datum="2026-11-02", art="anruf")
+    cem = personen.anlegen(con, nid, "Cem Probe")
+    personen.archivieren(con, nid, cem)
+    personen.anlegen(con, fremder, "Fremd Beispiel")
+    assert [z["id"] for z in kontakte.ohne_touchpoint(con, nid)] == [anna]
+
+
+def test_ohne_touchpoint_traegt_nur_die_gewaehlten_ein(con, nid, anna):
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    anzahl = kontakte.ohne_touchpoint_eintragen(
+        con, nid, {anna: "vor_monaten", ben: personen.UNBEKANNT})
+    assert anzahl == 1
+    zeilen = con.execute("SELECT person_id, art, datum FROM kontakt").fetchall()
+    assert [(z["person_id"], z["art"], z["datum"]) for z in zeilen] == [
+        (anna, "schaetzung", "2026-08-13")]
+
+
+def test_ohne_touchpoint_ignoriert_fremde_und_archivierte_ids(con, nid, anna, fremder):
+    fremd = personen.anlegen(con, fremder, "Fremd Beispiel")
+    archiviert = personen.anlegen(con, nid, "Cem Probe")
+    personen.archivieren(con, nid, archiviert)
+    anzahl = kontakte.ohne_touchpoint_eintragen(
+        con, nid, {fremd: "diesen_monat", archiviert: "diesen_monat", anna: "unbekannt"})
+    assert anzahl == 0
+    assert con.execute("SELECT COUNT(*) FROM kontakt").fetchone()[0] == 0
+
+
+def test_ohne_touchpoint_setzt_keine_schaetzung_neben_einen_echten_kontakt(con, nid, anna):
+    kontakte.eintragen(con, nid, anna, datum="2026-11-02", art="anruf")
+    anzahl = kontakte.ohne_touchpoint_eintragen(con, nid, {anna: "vor_monaten"})
+    assert anzahl == 0
+    assert con.execute("SELECT COUNT(*) FROM kontakt").fetchone()[0] == 1
+
+
+def test_ohne_touchpoint_lehnt_unbekannte_angabe_ab_ohne_zu_schreiben(con, nid, anna):
+    ben = personen.anlegen(con, nid, "Ben Muster")
+    with pytest.raises(personen.EingabeFehler):
+        kontakte.ohne_touchpoint_eintragen(con, nid, {anna: "vor_monaten", ben: "gestern"})
+    assert con.execute("SELECT COUNT(*) FROM kontakt").fetchone()[0] == 0

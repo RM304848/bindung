@@ -1,0 +1,33 @@
+{% import "gefuehl/komponenten.html" as k %}
+{# „Ohne letzten Touchpoint“: je Person eine grobe Angabe (Auswahlfeld, vier Werte wie bei „Mehrere hinzufügen“). „Unbekannt“ laesst die Person unberuehrt. #}
+{% if auswahl %}
+<form class="blatt" hx-post="{{ B }}/personen/ohne-touchpoint" hx-target="#personenseite" hx-swap="outerHTML">
+  <header class="kopfleiste">
+    <h2 class="blatt-titel">Ohne letzten Touchpoint</h2>
+  </header>
+  {% if meldung %}{{ k.meldung(meldung, "fehler") }}{% endif %}
+  <p class="hilfe">Wann habt ihr zuletzt gesprochen, grob? „Unbekannt“ lässt die Person, wie sie ist.</p>
+  {% for person in auswahl %}
+    {% call k.feld("ohne-touchpoint-" ~ person.id, person.name, name="grober_kontakt_" ~ person.id, art="select") %}
+      <option value="unbekannt">Unbekannt</option>
+      <option value="diesen_monat">Diesen Monat</option>
+      <option value="vor_monaten">Vor ein paar Monaten</option>
+      <option value="ueber_ein_jahr">Über ein Jahr her</option>
+    {% endcall %}
+  {% endfor %}
+  <div class="knopfreihe">
+    <button type="submit" class="gf-knopf gf-knopf--haupt">Speichern</button>
+    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="{{ B }}/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">Abbrechen</button>
+  </div>
+</form>
+{% else %}
+<div class="blatt">
+  <header class="kopfleiste">
+    <h2 class="blatt-titel">Ohne letzten Touchpoint</h2>
+  </header>
+  <p class="leer">{{ t("bindung.leer.ohne_kontakt") }}</p>
+  <div class="knopfreihe">
+    <button type="button" class="gf-knopf gf-knopf--rand" hx-get="{{ B }}/personen/leer" hx-target="#personenseite" hx-swap="outerHTML">Zurück</button>
+  </div>
+</div>
+{% endif %}

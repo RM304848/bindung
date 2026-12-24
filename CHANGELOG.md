@@ -5,6 +5,8 @@ Release bekommt einen eigenen Abschnitt, geschrieben vor dem Taggen.
 
 ## Unveröffentlicht
 
+- **Ohne letzten Touchpoint nachtragen.** Auf der Startliste steht eine Zeile, wie viele Personen noch keinen Touchpoint haben, mit „Eintragen“. Dort gibst du für jede grob an, wann ihr zuletzt gesprochen habt; „Unbekannt“ lässt die Person, wie sie ist. Die Zeile verschwindet, wenn niemand mehr fehlt.
+
 ## 0.6.1 (2026-12-15)
 
 Die Mac-App startet wieder. Für die Web-App ändert sich nichts gegenüber 0.6.0, dort steht, was neu ist.
